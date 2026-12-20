@@ -60,11 +60,16 @@ domain can be bought later from profits and pointed at the same deployment.
    `.env`, `.env*.local` and `.dev.vars*` are git-ignored; only
    `.env.example` (placeholders) is tracked.
 2. **Supabase** (database + login) — create a project at supabase.com, open
-   SQL Editor, paste and run `supabase/schema.sql`. Then copy the Project URL,
-   anon key and service-role key into your environment variables (see
-   `.env.example`). The schema enforces the model in the database itself:
-   lessons free for signed-in students; resources/community paid-only;
-   admin role manages everything.
+   SQL Editor, paste and run `supabase/schema.sql` (once; it also installs
+   the signup trigger that creates each student's profile row). Then copy
+   the Project URL, anon key and service-role key into your environment
+   variables (see `.env.example`) — the service-role key is a master key:
+   it goes straight into Cloudflare's encrypted secrets, never into chat,
+   email or the repo. After Sam signs up on the live site once, promote
+   him to admin with the one-line update at the end of `schema.sql`. The
+   schema enforces the model in the database itself: lessons free for
+   signed-in students; resources/community paid-only; admin role manages
+   everything.
 3. **Paystack** (payments) — create/verify your account at paystack.com
    (identity + bank details — only you can do this). Start with **test keys**
    (`sk_test_...`), test a full purchase, then switch to **live keys**.

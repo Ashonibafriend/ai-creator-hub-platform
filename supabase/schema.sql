@@ -367,3 +367,39 @@ on conflict (key) do nothing;
 -- bumps updatedAt, so the new version shows expanded again. Students
 -- update their own profile row (profiles_update_self); admin reads all.
 alter table public.profiles add column if not exists welcome_dismissed_for text default '';
+
+-- Signup -> profile (added 2026-12-20, before first production run) -------
+-- Without this, a new student account exists in auth.users but has no
+-- profiles row, so role/progress/onboarding have nowhere to live and
+-- is_admin() can never match. The trigger creates the profile the moment
+-- someone signs up; the insert policy covers any client-side fallback.
+create policy profiles_insert_self on public.profiles for insert
+  with check (id = auth.uid());
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, name)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    coalesce(new.raw_user_meta_data ->> 'name', '')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Making Sam the admin (run ONCE, after Sam has signed up on the live
+-- site with his own email — replace the address, then run this one line
+-- in the SQL Editor):
+--   update public.profiles set role = 'admin'
+--   where email = 'sam@example.com';
