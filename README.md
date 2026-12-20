@@ -61,7 +61,10 @@ domain can be bought later from profits and pointed at the same deployment.
    `.env.example` (placeholders) is tracked.
 2. **Supabase** (database + login) — create a project at supabase.com, open
    SQL Editor, paste and run `supabase/schema.sql` (once; it also installs
-   the signup trigger that creates each student's profile row). Then copy
+   the signup trigger that creates each student's profile row). Then run
+   `supabase/seed-lessons.sql` once to load the 9 free lessons into the
+   database (the schema alone creates empty tables; the seed is idempotent
+   and never overwrites later Admin edits or video links). Then copy
    the Project URL, anon key and service-role key into your environment
    variables (see `.env.example`) — the service-role key is a master key:
    it goes straight into Cloudflare's encrypted secrets, never into chat,
