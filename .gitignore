@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*.local
+.env
+.open-next
+.wrangler
+.dev.vars
+.dev.vars.*
+!.env.example
+preview

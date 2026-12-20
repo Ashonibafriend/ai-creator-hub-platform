@@ -1,0 +1,49 @@
+"use client";
+import { useState } from "react";
+import { useStore } from "@/components/store";
+import { NeedLogin } from "@/components/ui";
+import { GOALS, LEVELS, WEEKLY_TIME } from "@/lib/features";
+import { ReferralCard } from "@/components/owner";
+export default function Profile(){
+  const {s,set}=useStore(); const [name,setName]=useState(""); const [saved,setSaved]=useState(false);
+  if(!s.user) return <NeedLogin what="see your profile"/>;
+  return <section><div className="wrap form">
+    <h1>Your profile</h1>
+    <p><strong>Name:</strong> {s.user.name}<br/><strong>Email:</strong> {s.user.email}<br/>
+    <strong>Account type:</strong> {s.user.role==="admin"?"Admin":"Student"}</p>
+    <p><strong>Access:</strong> Free course
+      {s.access.resources && " · Resources + Community"}{s.access.cohort && " · Cohort"}{s.access.private && " · Private lessons"}</p>
+    <p><strong>Progress:</strong> {s.completed.length} of 9 lessons completed</p>
+    <form onSubmit={e=>{e.preventDefault(); if(name.trim()) set(x=>({...x,user:{...x.user!,name}})); setSaved(true);}}>
+      <label htmlFor="name">Change display name</label>
+      <input id="name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder={s.user.name}/>
+      <button className="btn" type="submit">Save changes</button>
+      {saved && <p className="form-status" role="status">Saved. Your display name is updated.</p>}
+    </form>
+    <h2>Your learning path</h2>
+    <p className="small muted">From your setup answers — change anytime; your dashboard path updates.</p>
+    <label htmlFor="goal">Your main goal</label>
+    <select id="goal" value={s.onboarding?.goal||""}
+      onChange={e=>set(x=>({...x,onboarding:{goal:e.target.value,level:x.onboarding?.level||"",
+        weeklyTime:x.onboarding?.weeklyTime||"",done:true,skipped:false}}))}>
+      <option value="">Choose your goal…</option>
+      {GOALS.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}
+    </select>
+    <label htmlFor="level">Your level</label>
+    <select id="level" value={s.onboarding?.level||""}
+      onChange={e=>set(x=>({...x,onboarding:{goal:x.onboarding?.goal||"",level:e.target.value,
+        weeklyTime:x.onboarding?.weeklyTime||"",done:!!x.onboarding?.goal,skipped:false}}))}>
+      <option value="">Choose your level…</option>
+      {LEVELS.map(l=><option key={l} value={l}>{l}</option>)}
+    </select>
+    <label htmlFor="weekly">Time you can give it</label>
+    <select id="weekly" value={s.onboarding?.weeklyTime||""}
+      onChange={e=>set(x=>({...x,onboarding:{goal:x.onboarding?.goal||"",level:x.onboarding?.level||"",
+        weeklyTime:e.target.value,done:!!x.onboarding?.goal,skipped:false}}))}>
+      <option value="">Choose…</option>
+      {WEEKLY_TIME.map(w=><option key={w} value={w}>{w}</option>)}
+    </select>
+    <ReferralCard/>
+    <p className="small muted">Demo preview: profile changes are saved on this device only.</p>
+  </div></section>;
+}

@@ -1,0 +1,155 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useStore, recordEvent } from "./store";
+import { PRODUCTS, ProductId, naira } from "@/lib/config";
+import type { Lesson } from "@/lib/seed";
+import { IconBook, IconCard, IconChart, IconCheck, IconDashboard, IconFolder,
+  IconLock, IconPlay, IconSettings, IconUser, IconUsers } from "./icons";
+
+const STUDENT_NAV = [
+  ["/dashboard", "Dashboard", IconDashboard],
+  ["/course", "Lessons", IconBook],
+  ["/resources", "Resources", IconFolder],
+  ["/community", "Community", IconUsers],
+  ["/profile", "Profile", IconUser],
+] as const;
+const ADMIN_NAV = [
+  ["/admin", "KPIs", IconChart],
+  ["/admin/lessons", "Lessons", IconPlay],
+  ["/admin/students", "Students", IconUsers],
+  ["/admin/payments", "Payments", IconCard],
+  ["/admin/settings", "Settings", IconSettings],
+] as const;
+
+function isActive(path: string, href: string) {
+  return href === "/dashboard" || href === "/admin"
+    ? path === href
+    : path === href || path.startsWith(href + "/");
+}
+
+export function Header() {
+  const { s, set } = useStore(); const router = useRouter(); const path = usePathname() || "/";
+  const cur = (href: string) => isActive(path, href) ? "page" as const : undefined;
+  return <>
+    <header className="site"><div className="wrap nav">
+      <Link className="logo" href="/" aria-label="AI Creator Hub — home">AI CREATOR&nbsp;<span>HUB</span></Link>
+      <nav aria-label="Main">
+        <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
+        <Link className="hide-mobile" href="/pricing" aria-current={cur("/pricing")}>Resources</Link>
+        <Link className="hide-mobile" href="/community" aria-current={cur("/community")}>Community</Link>
+        <Link className="hide-mobile" href="/cohort" aria-current={cur("/cohort")}>Cohort</Link>
+        <Link className="hide-mobile" href="/private" aria-current={cur("/private")}>Private Lessons</Link>
+        {s.user ? <>
+          <Link className="hide-mobile" href="/dashboard" aria-current={cur("/dashboard")}>My Dashboard</Link>
+          {s.user.role === "admin" && <Link className="hide-mobile" href="/admin" aria-current={cur("/admin")}>Admin</Link>}
+          <a href="#" onClick={e => { e.preventDefault(); set(x => ({ ...x, user: null })); router.push("/"); }}>
+            Log out ({s.user.name.split(" ")[0]})</a>
+        </> : <><Link href="/login" aria-current={cur("/login")}>Log in</Link>
+          <Link href="/signup" aria-current={cur("/signup")}><strong>Start Free</strong></Link></>}
+      </nav></div></header>
+    {s.user && <nav className="bottom-nav" aria-label={s.user.role === "admin" ? "Admin" : "Student"}>
+      {(s.user.role === "admin" ? ADMIN_NAV : STUDENT_NAV).map(([href, label, Icon]) =>
+        <Link key={href} href={href} aria-current={cur(href)}>
+          <Icon size={23} />{label}
+        </Link>)}
+    </nav>}
+  </>;
+}
+export function Footer() {
+  return <footer className="site"><div className="wrap">
+    <p><strong>AI Creator Hub</strong> — learn how to create videos with AI, step by step.</p>
+    <p><Link href="/course">Free Course</Link><Link href="/pricing">Resources + Community</Link>
+      <Link href="/cohort">Cohort</Link><Link href="/private">Private Lessons</Link><Link href="/about">About Sam</Link></p>
+    <p className="small muted"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/refund">Refund Policy</Link></p>
+    <p className="small muted">© {new Date().getFullYear()} AI Creator Hub. Built by Sam.</p>
+  </div></footer>;
+}
+export function LessonCard({ lesson }: { lesson: Lesson }) {
+  const { s } = useStore(); const done = s.completed.includes(lesson.slug);
+  return <article className="card">
+    <img src={lesson.image} alt={`Illustration for Lesson ${lesson.n}: ${lesson.title}`} loading="lazy" />
+    <p className="small muted">Lesson {lesson.n} of 9 {done && <span className="badge"><IconCheck size={14} /> Completed</span>}</p>
+    <h3>{lesson.title}</h3>
+    {lesson.subtitle && <p className="muted">{lesson.subtitle}</p>}
+    <p>{lesson.intro[0]}</p>
+    <Link className="btn small" href={`/learn/${lesson.slug}`}
+      aria-label={`Watch free lesson ${lesson.n}: ${lesson.title}`}>Watch free lesson</Link>
+  </article>;
+}
+export function Price({ product }: { product: ProductId }) {
+  const { s } = useStore();
+  return <span>{naira(s.settings.prices[product])}</span>;
+}
+// Demo checkout: in production this calls /api/paystack/initialize and
+// Paystack confirms payment by webhook before access is granted. The
+// server re-validates price + coupon (lib/server/checkout.ts) — the
+// amount here is display/demo only and is never trusted in production.
+export function BuyButton({ product, label, amount, couponCode, orderBump }:
+  { product: ProductId; label?: string; amount?: number; couponCode?: string; orderBump?: boolean }) {
+  const { s, set } = useStore(); const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const price = amount ?? s.settings.prices[product];
+  if (s.access[product]) return <span className="badge"><IconCheck size={14} /> You have access</span>;
+  const buy = () => {
+    if (!s.user) { router.push(`/signup?next=/pricing`); return; }
+    if (!confirm(`DEMO CHECKOUT — no real money will move.\n\nUnlock "${PRODUCTS[product].name}" for ${naira(price)}${couponCode ? ` with code ${couponCode}` : ""}?`)) return;
+    setBusy(true);
+    const email = s.user.email; const today = new Date().toISOString().slice(0, 10);
+    set(x => recordEvent({
+      ...x, access: { ...x.access, [product]: true },
+      purchases: [{ id: Math.random().toString(36).slice(2, 10), product, amount: price,
+        date: new Date().toISOString(), reference: "DEMO-" + Date.now(),
+        couponCode, orderBump }, ...x.purchases],
+      coupons: couponCode ? x.coupons.map(c =>
+        c.code.toUpperCase() === couponCode.toUpperCase() ? { ...c, used: c.used + 1 } : c) : x.coupons,
+      // Keep the CRM in step so referral conversions + segments stay true.
+      students: x.students.map(st => st.email === email ? {
+        ...st, lastActive: today,
+        products: st.products.includes(product) ? st.products : [...st.products, product],
+        purchases: [...st.purchases, { product, amount: price, date: today, couponCode }],
+      } : st),
+    }, "purchase", { product }));
+    router.push(`/payment-success?product=${product}${orderBump ? "&bump=1" : ""}`);
+  };
+  return <button className="btn" onClick={buy} disabled={busy} aria-busy={busy}>
+    {busy && <span className="spinner" aria-hidden="true" />}
+    {busy ? "Unlocking…" : (label || `Unlock — ${naira(price)}`)}</button>;
+}
+// First-party page-view tracking for the funnel (public pages only).
+// No third-party analytics, no tracking cookies. Production inserts into
+// public.events; demo records into local state.
+const PUBLIC_PATHS = ["/", "/course", "/pricing", "/cohort", "/private", "/about", "/signup", "/login"];
+export function PageViewTracker() {
+  const { set, ready } = useStore(); const path = usePathname() || "/";
+  const last = useRef("");
+  useEffect(() => {
+    if (!ready || last.current === path || !PUBLIC_PATHS.includes(path)) return;
+    last.current = path;
+    set(x => recordEvent(x, "page_view", { path }));
+  }, [path, ready, set]);
+  return null;
+}
+export function LockedBox({ title, children }: { title: string; children?: React.ReactNode }) {
+  return <div className="locked" role="note">
+    <p className="lock-icon" aria-hidden="true"><IconLock size={30} /></p>
+    <h3>{title}</h3>{children}
+    <p><BuyButton product="resources" label="Unlock Resources + Community" /></p>
+    <p className="small muted">The lessons stay free forever. This unlock is for the prompts, guides and community.</p>
+  </div>;
+}
+export function NeedLogin({ what }: { what: string }) {
+  return <div className="wrap"><section><h1>Log in first</h1>
+    <p className="lead">Create a free account or log in to {what}. The course itself is free.</p>
+    <p><Link className="btn" href="/signup">Create free account</Link>{" "}
+      <Link className="btn ghost" href="/login">Log in</Link></p></section></div>;
+}
+
+export function CopyButton({ text, label = "Copy text" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  return <button className="btn ghost small" aria-live="polite"
+    onClick={async () => { try { await navigator.clipboard?.writeText(text); } catch {}
+      setCopied(true); setTimeout(() => setCopied(false), 2000); }}>
+    {copied ? <><IconCheck size={15} /> Copied</> : label}</button>;
+}
