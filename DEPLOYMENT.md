@@ -15,9 +15,13 @@ time — never into chat, git, or this file.
   dormant until first transaction (2026-12-24)
   - Live public key: pk_live_1b16c8d90e5484d8bdbc69f08f7d9ac85c25db28
 
+- HighLevel connected in Muse 2026-12-24; one sub-account found
+  - Location ID: ooaam9Mv55824MEWn6cY
+  - Still needed at deploy: Private Integration token -> Cloudflare secret
+
 ## Still to do
 2. Fix Paystack trading name capitalisation: Ai -> AI Creator Hub
-3. Verify HighLevel access + location ID
+3. Create HighLevel Private Integration token (deploy-day secret)
 4. Resend free account (system email; student-facing needs future domain)
 5. Cloudflare deploy (free workers.dev): set env vars + encrypted secrets,
    remove demo shortcuts, server-side dashboard redirect
