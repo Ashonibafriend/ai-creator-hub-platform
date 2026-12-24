@@ -20,15 +20,15 @@ time — never into chat, git, or this file.
   - Still needed at deploy: Private Integration token -> Cloudflare secret
 
 - Brevo sender Gmail created by Sam 2026-12-24: hi.aicreatorhub@gmail.com
-  (account name "AI Creator Hub"; verify as Brevo sender, use for Brevo signup)
+  (account name "AI Creator Hub"; Brevo account created and sender VERIFIED 2026-12-24;
+  DKIM/DMARC warning expected for a Gmail sender until a domain is authenticated)
 
 ## Still to do
-2. Fix Paystack trading name capitalisation: Ai -> AI Creator Hub
-3. Create HighLevel Private Integration token (deploy-day secret)
-4. Brevo free account (system email; verified single sender, no domain needed)
-5. Cloudflare deploy (free workers.dev): set env vars + encrypted secrets,
+1. Fix Paystack trading name capitalisation: Ai -> AI Creator Hub
+2. Create HighLevel Private Integration token (deploy-day secret)
+3. Cloudflare deploy (free workers.dev): set env vars + encrypted secrets,
    remove demo shortcuts, server-side dashboard redirect
-6. Paystack webhook -> https://<live-site>/api/paystack/webhook
-7. Supabase Auth site/redirect URLs for the live address
-8. Sam signs up on live site, then run admin-promotion line from schema.sql
-9. Small live test payment (also reactivates dormant Paystack account)
+4. Paystack webhook -> https://<live-site>/api/paystack/webhook
+5. Supabase Auth site/redirect URLs for the live address
+6. Sam signs up on live site, then run admin-promotion line from schema.sql
+7. Small live test payment (also reactivates dormant Paystack account)
