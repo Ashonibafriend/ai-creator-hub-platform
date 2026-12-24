@@ -17,7 +17,8 @@ import { welcomeExpanded } from "@/lib/welcome";
 export default function Dashboard(){
   const {s,ready}=useStore(); const router=useRouter();
   const needsOnboarding = ready && s.user?.role==="student" && !s.onboarding;
-  useEffect(()=>{ if(needsOnboarding) router.replace("/onboarding"); },[needsOnboarding,router]);
+  useEffect(()=>{ if(ready && s.user?.role==="admin") router.replace("/admin");
+    else if(needsOnboarding) router.replace("/onboarding"); },[ready,s.user,needsOnboarding,router]);
   if(!s.user) return <NeedLogin what="see your dashboard"/>;
   const total=s.lessons.length;
   const done=s.lessons.filter(l=>s.completed.includes(l.slug)).length;

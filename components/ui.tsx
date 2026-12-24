@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useStore, recordEvent } from "./store";
+import { useStore, recordEvent, PRODUCTION } from "./store";
+import { freshSession, signOut } from "@/lib/supabase";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import type { Lesson } from "@/lib/seed";
 import { IconBook, IconCard, IconChart, IconCheck, IconDashboard, IconFolder,
@@ -44,7 +45,10 @@ export function Header() {
         {s.user ? <>
           <Link className="hide-mobile" href="/dashboard" aria-current={cur("/dashboard")}>My Dashboard</Link>
           {s.user.role === "admin" && <Link className="hide-mobile" href="/admin" aria-current={cur("/admin")}>Admin</Link>}
-          <a href="#" onClick={e => { e.preventDefault(); set(x => ({ ...x, user: null })); router.push("/"); }}>
+          <a href="#" onClick={async e => { e.preventDefault();
+            if (PRODUCTION) await signOut();
+            set(x => ({ ...x, user: null })); router.push("/");
+            if (PRODUCTION) window.location.href = "/"; }}>
             Log out ({s.user.name.split(" ")[0]})</a>
         </> : <><Link href="/login" aria-current={cur("/login")}>Log in</Link>
           <Link href="/signup" aria-current={cur("/signup")}><strong>Start Free</strong></Link></>}
@@ -92,8 +96,38 @@ export function BuyButton({ product, label, amount, couponCode, orderBump }:
   const [busy, setBusy] = useState(false);
   const price = amount ?? s.settings.prices[product];
   if (s.access[product]) return <span className="badge"><IconCheck size={14} /> You have access</span>;
-  const buy = () => {
+  const [error, setError] = useState("");
+  const buy = async () => {
     if (!s.user) { router.push(`/signup?next=/pricing`); return; }
+    if (PRODUCTION) {
+      // Real checkout: server decides the amount (price/coupon/bump from
+      // the database), Paystack collects, webhook/verify grants access.
+      setBusy(true); setError("");
+      try {
+        const session = await freshSession();
+        if (!session) { router.push("/login"); return; }
+        if (product !== "resources")
+          fetch("/api/highlevel/sync", { method: "POST",
+            headers: { "Content-Type": "application/json",
+              Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ name: s.user.name, tag: PRODUCTS[product].tag }),
+          }).catch(() => {});
+        const res = await fetch("/api/paystack/initialize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ product, couponCode, bump: !!orderBump }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.authorizationUrl)
+          throw new Error(data.error || "Could not start checkout. Try again.");
+        window.location.href = data.authorizationUrl;
+      } catch (err: any) {
+        setError(err.message || "Could not start checkout. Try again.");
+        setBusy(false);
+      }
+      return;
+    }
     if (!confirm(`DEMO CHECKOUT — no real money will move.\n\nUnlock "${PRODUCTS[product].name}" for ${naira(price)}${couponCode ? ` with code ${couponCode}` : ""}?`)) return;
     setBusy(true);
     const email = s.user.email; const today = new Date().toISOString().slice(0, 10);
@@ -113,9 +147,11 @@ export function BuyButton({ product, label, amount, couponCode, orderBump }:
     }, "purchase", { product }));
     router.push(`/payment-success?product=${product}${orderBump ? "&bump=1" : ""}`);
   };
-  return <button className="btn" onClick={buy} disabled={busy} aria-busy={busy}>
+  return <><button className="btn" onClick={buy} disabled={busy} aria-busy={busy}>
     {busy && <span className="spinner" aria-hidden="true" />}
-    {busy ? "Unlocking…" : (label || `Unlock — ${naira(price)}`)}</button>;
+    {busy ? (PRODUCTION ? "Opening secure checkout…" : "Unlocking…")
+          : (label || `Unlock — ${naira(price)}`)}</button>
+    {error && <p className="field-error" role="alert">{error}</p>}</>;
 }
 // First-party page-view tracking for the funnel (public pages only).
 // No third-party analytics, no tracking cookies. Production inserts into
@@ -140,6 +176,9 @@ export function LockedBox({ title, children }: { title: string; children?: React
   </div>;
 }
 export function NeedLogin({ what }: { what: string }) {
+  const { ready } = useStore();
+  if (!ready) return <div className="wrap"><section>
+    <p className="lead" role="status">Loading…</p></section></div>;
   return <div className="wrap"><section><h1>Log in first</h1>
     <p className="lead">Create a free account or log in to {what}. The course itself is free.</p>
     <p><Link className="btn" href="/signup">Create free account</Link>{" "}

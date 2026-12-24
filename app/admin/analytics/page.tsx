@@ -5,7 +5,7 @@
 // Every bar carries its count and conversion % as text — never colour alone.
 import { useState } from "react";
 import { AdminShell } from "@/components/admin";
-import { useStore } from "@/components/store";
+import { useStore, PRODUCTION } from "@/components/store";
 import { funnelSteps } from "@/lib/owner";
 import { IconChart } from "@/components/icons";
 
@@ -27,7 +27,7 @@ export default function AdminAnalytics() {
         aria-pressed={range === r.days} onClick={() => setRange(r.days)}>{r.label}</button>)}
     </div>
     <div className="card">
-      <h3>Your funnel <span className="badge lock">Example events + this device</span></h3>
+      <h3>Your funnel {!PRODUCTION && <span className="badge lock">Example events + this device</span>}</h3>
       {steps.map((step, i) => <div className="funnel-step" key={step.id}>
         <div className="bar-row">
           <span>{i + 1}. {step.label}</span>
@@ -51,14 +51,14 @@ export default function AdminAnalytics() {
         Many completions but few payments = the ₦1,500 offer page.</p>
     </div>
     <div className="kpi-grid">
-      <div className="kpi"><div className="num">{exampleCount}</div>
-        <div className="label">Example events (seeded for preview)</div></div>
+      {!PRODUCTION && <div className="kpi"><div className="num">{exampleCount}</div>
+        <div className="label">Example events (seeded for preview)</div></div>}
       <div className="kpi"><div className="num">{realCount}</div>
-        <div className="label">Real events recorded on this device</div></div>
+        <div className="label">{PRODUCTION ? "Real events recorded" : "Real events recorded on this device"}</div></div>
     </div>
     <p className="small muted">What is counted: public page views, free signups,
       lesson completions and purchases — stored in your own database
       (public.events) with no third-party trackers or advertising cookies.
-      Example events are removed before launch; then every number is a real student.</p>
+      {!PRODUCTION && " Example events are removed before launch; then every number is a real student."}</p>
   </AdminShell>;
 }

@@ -134,7 +134,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
             The lesson above stays free.</p></LockedBox>}
       <div className="card" style={{marginTop:16}}>
         <h3><IconNote size={18}/> Your private notes</h3>
-        <p className="small muted">Only you see these. Saved on this device in the demo.</p>
+        <p className="small muted">Only you see these.</p>
         <label htmlFor="lesson-notes">Notes for Lesson {lesson.n}</label>
         <textarea id="lesson-notes" value={s.notes[slug]||""}
           placeholder="Ideas, prompts that worked, things to try…"

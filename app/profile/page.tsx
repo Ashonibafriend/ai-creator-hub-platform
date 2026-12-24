@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useStore } from "@/components/store";
+import { useStore, PRODUCTION } from "@/components/store";
 import { NeedLogin } from "@/components/ui";
 import { GOALS, LEVELS, WEEKLY_TIME } from "@/lib/features";
 import { ReferralCard } from "@/components/owner";
@@ -44,6 +44,6 @@ export default function Profile(){
       {WEEKLY_TIME.map(w=><option key={w} value={w}>{w}</option>)}
     </select>
     <ReferralCard/>
-    <p className="small muted">Demo preview: profile changes are saved on this device only.</p>
+    {!PRODUCTION && <p className="small muted">Demo preview: profile changes are saved on this device only.</p>}
   </div></section>;
 }

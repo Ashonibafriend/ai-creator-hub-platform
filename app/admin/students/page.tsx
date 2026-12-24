@@ -6,7 +6,7 @@
 // admin RLS policy on access_grants permits exactly this grant/revoke.
 import { Fragment, useMemo, useState } from "react";
 import { AdminShell } from "@/components/admin";
-import { useStore } from "@/components/store";
+import { useStore, PRODUCTION } from "@/components/store";
 import { PRODUCTS, naira } from "@/lib/config";
 import { SEGMENTS, Segment, accessLabel, csvCell, inSegment } from "@/lib/owner";
 import { IconCheck, IconDownload, IconLock, IconSearch } from "@/components/icons";
@@ -108,7 +108,7 @@ export default function AdminStudents() {
           </td></tr>}
         </Fragment>)}</tbody>
       </table></div>}
-    <p className="small muted">Demo preview: changes save on this device. Live, grant/revoke
-      writes to the access_grants table (admin-only by database rules) and takes effect immediately.</p>
+    {!PRODUCTION && <p className="small muted">Demo preview: changes save on this device. Live, grant/revoke
+      writes to the access_grants table (admin-only by database rules) and takes effect immediately.</p>}
   </AdminShell>;
 }

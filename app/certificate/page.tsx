@@ -4,7 +4,7 @@
 // (canvas PNG download + print-to-PDF). No paid service, no external fonts.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useStore } from "@/components/store";
+import { useStore, PRODUCTION } from "@/components/store";
 import { NeedLogin, CopyButton } from "@/components/ui";
 import { IconAward, IconCheck, IconDownload, IconShare } from "@/components/icons";
 
@@ -34,11 +34,11 @@ export default function Certificate() {
       <div style={{ width: `${total ? done / total * 100 : 0}%` }} /></div>
     <p><strong>{done} of {total} lessons completed.</strong></p>
     <p><Link className="btn" href="/dashboard">Continue learning</Link></p>
-    <div className="card"><h3>Demo preview shortcut</h3>
+    {!PRODUCTION && <div className="card"><h3>Demo preview shortcut</h3>
       <p className="small muted">For checking this page before launch only:</p>
       <button className="btn ghost small" onClick={() =>
         set(x => ({ ...x, completed: x.lessons.map(l => l.slug) }))}>
-        Demo: mark all {total} lessons complete</button></div>
+        Demo: mark all {total} lessons complete</button></div>}
   </div></section>;
 
   const cert = s.certificate || { id: makeId(s.user.email), name: s.user.name, issuedAt: new Date().toISOString() };

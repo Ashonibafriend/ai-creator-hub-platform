@@ -3,7 +3,7 @@
 // referral link card (tracking only — no reward promised unless Sam turns
 // one on), coupon checkout box, and the post-purchase order bump.
 import { useState } from "react";
-import { useStore } from "./store";
+import { useStore, PRODUCTION } from "./store";
 import { BuyButton, CopyButton } from "./ui";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import { announcementLive, announcementMatches, couponError, discountedPrice,
@@ -63,6 +63,13 @@ export function CouponCheckout({ product }: { product: ProductId }) {
   if (s.access[product])
     return <p><span className="badge"><IconCheck size={14} /> You have access</span></p>;
   const apply = () => {
+    if (PRODUCTION) {
+      // Coupon codes are not readable from the browser (by design);
+      // the server validates the code and amount at checkout.
+      const clean = code.trim().toUpperCase();
+      if (!clean) { setError("Enter a code first."); return; }
+      setError(""); setApplied(clean); return;
+    }
     const c = findCoupon(s.coupons, code);
     const err = couponError(c, product);
     if (err) { setError(err); setApplied(""); return; }
@@ -78,10 +85,13 @@ export function CouponCheckout({ product }: { product: ProductId }) {
       <button type="button" className="btn ghost" onClick={apply}>Apply code</button>
     </div>
     {error && <p className="field-error" id={`coupon-${product}-error`} role="alert">{error}</p>}
+    {PRODUCTION && applied && <p className="form-status" role="status">
+      Code <strong>{applied}</strong> will be checked at checkout — if it is
+      valid, the discount is applied before you pay.</p>}
     {coupon && total < price && <p className="form-status" role="status">
       Code <strong>{coupon.code}</strong> applied: {naira(price)} → <strong>{naira(total)}</strong>
       {" "}(you save {naira(price - total)}).</p>}
-    <BuyButton product={product} amount={total} couponCode={coupon && total < price ? coupon.code : undefined}
+    <BuyButton product={product} amount={total} couponCode={PRODUCTION ? (applied || undefined) : (coupon && total < price ? coupon.code : undefined)}
       label={`Unlock — ${naira(total)}`} />
   </div>;
 }
@@ -97,7 +107,7 @@ export function OrderBumpCard() {
   const normal = s.settings.prices.cohort;
   return <div className="card bump" style={{ textAlign: "left", marginTop: 24 }}>
     <span className="badge">One-time offer</span>{" "}
-    <span className="badge lock">Example price — Sam sets the real one in Admin → Coupons</span>
+    {!PRODUCTION && <span className="badge lock">Example price — Sam sets the real one in Admin → Coupons</span>}
     <h3>{bump.headline}</h3>
     <p>{PRODUCTS.cohort.blurb}</p>
     <p className="lead"><strong>{naira(bump.price)}</strong>
@@ -107,7 +117,7 @@ export function OrderBumpCard() {
         label={`Yes — add my cohort seat for ${naira(bump.price)}`} />{" "}
       <button type="button" className="btn ghost" onClick={() => setDeclined(true)}>
         No thanks</button></p>
-    <p className="small muted">Demo preview: no real payment is taken. Live, this is a
-      normal Paystack checkout at the price Sam set.</p>
+    {!PRODUCTION && <p className="small muted">Demo preview: no real payment is taken. Live, this is a
+      normal Paystack checkout at the price Sam set.</p>}
   </div>;
 }

@@ -1,23 +1,42 @@
 "use client";
 import { Suspense, useState } from "react"; import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useStore, recordEvent, uid } from "@/components/store";
+import { useStore, recordEvent, uid, PRODUCTION } from "@/components/store";
 import { referralCodeFor } from "@/lib/owner";
+import { signUp } from "@/lib/supabase";
 function Inner(){
-  const {s,set}=useStore(); const router=useRouter(); const q=useSearchParams();
-  // Referral attribution: ?ref=CODE from a student's share link.
+  const {s,set,refresh}=useStore(); const router=useRouter(); const q=useSearchParams();
   const ref=(q.get("ref")||"").trim().toUpperCase();
   const referrer=ref ? s.students.find(st=>st.referralCode.toUpperCase()===ref) : undefined;
-  const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [pw,setPw]=useState(""); const [error,setError]=useState("");
-  const submit=(e:React.FormEvent)=>{ e.preventDefault();
+  const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [pw,setPw]=useState("");
+  const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  const [confirmSent,setConfirmSent]=useState(false);
+  const submit=async(e:React.FormEvent)=>{ e.preventDefault();
     if(!name.trim()){setError("Please enter your name.");return;}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setError("Enter a valid email address, e.g. you@example.com.");return;}
     if(pw.length<6){setError("Your password needs at least 6 characters.");return;}
     setError("");
+    if(PRODUCTION){
+      setBusy(true);
+      try{
+        const session=await signUp(email.trim(),pw,
+          { name:name.trim(), referred_by:ref });
+        if(!session){ setConfirmSent(true); return; }
+        await refresh();
+        fetch("/api/highlevel/sync",{method:"POST",
+          headers:{"Content-Type":"application/json",
+            Authorization:`Bearer ${session.access_token}`},
+          body:JSON.stringify({name:name.trim(),email:email.trim(),tag:"free-student"})}).catch(()=>{});
+        router.push("/onboarding");
+      }catch(err:any){
+        setError(/already|registered|exists/i.test(err.message||"")
+          ? "An account with this email already exists. Log in instead."
+          : (err.message||"Could not create your account. Check your connection and try again."));
+      }finally{ setBusy(false); }
+      return;
+    }
     const today=new Date().toISOString().slice(0,10);
     const myCode=referralCodeFor(email);
-    // DEMO MODE: creates a local demo account. Production uses Supabase Auth
-    // and stores referral_code / referred_by on the profile at signup.
     set(x=>recordEvent({...x,
       user:{name:name||"Student",email,role:"student"}, onboarding:null,
       referralCode:myCode, referredBy:ref,
@@ -29,6 +48,13 @@ function Inner(){
             referralCode:myCode, referredBy:ref, purchases:[] }],
     },"signup"));
     router.push("/onboarding"); };
+  if(confirmSent) return <section><div className="wrap form">
+    <h1>Check your email</h1>
+    <p className="lead">We sent a confirmation link to <strong>{email}</strong>.
+      Tap it to activate your free account, then log in.</p>
+    <p className="small muted">No email after a few minutes? Check spam/promotions.</p>
+    <p><Link className="btn" href="/login">Go to log in</Link></p>
+  </div></section>;
   return <section><div className="wrap form">
     <h1>Create your free account</h1>
     <p>Watch all 9 lessons free. No card needed.</p>
@@ -45,9 +71,10 @@ function Inner(){
       <input id="pw" type="password" required minLength={6} value={pw} onChange={e=>setPw(e.target.value)} autoComplete="new-password" aria-describedby="pw-hint"/>
       <p className="field-hint" id="pw-hint">At least 6 characters. A password manager can fill this for you.</p>
       {error && <p className="field-error" role="alert">{error}</p>}
-      <button className="btn" type="submit" style={{width:"100%"}}>Create free account</button>
+      <button className="btn" type="submit" style={{width:"100%"}} disabled={busy} aria-busy={busy}>
+        {busy?"Creating your account…":"Create free account"}</button>
     </form>
-    <p className="small muted">Demo preview: this account is saved on this device only. Live accounts use secure email login.</p>
+    {!PRODUCTION && <p className="small muted">Demo preview: this account is saved on this device only. Live accounts use secure email login.</p>}
     <p>Already have an account? <Link href="/login">Log in</Link></p>
   </div></section>;
 }

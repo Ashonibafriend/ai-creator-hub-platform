@@ -1,5 +1,5 @@
 "use client";
-import { useStore } from "@/components/store";
+import { useStore, PRODUCTION } from "@/components/store";
 import { AdminShell } from "@/components/admin";
 import { VIDEO_PROVIDERS, VideoProvider, buildEmbed } from "@/lib/video";
 import { IconAlert, IconCheck } from "@/components/icons";
@@ -24,6 +24,6 @@ export default function AdminLessons(){
         {embed && <p className="small muted">Embed: {embed.src}</p>}
         <p className="small"><a href={`/learn/${l.slug}`}>Preview lesson page →</a></p>
       </div>);})}
-    <p className="small muted">Demo preview: changes save on this device. Live changes save to the database for all students.</p>
+    {!PRODUCTION && <p className="small muted">Demo preview: changes save on this device. Live changes save to the database for all students.</p>}
   </AdminShell>;
 }

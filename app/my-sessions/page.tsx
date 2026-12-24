@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react"; import Link from "next/link";
-import { useStore, uid } from "@/components/store";
+import { useStore, uid, PRODUCTION } from "@/components/store";
 import { NeedLogin } from "@/components/ui";
 export default function MySessions(){
   const {s,set}=useStore(); const [date,setDate]=useState(""); const [note,setNote]=useState(""); const [error,setError]=useState(""); const [sent,setSent]=useState(false);
@@ -24,7 +24,7 @@ export default function MySessions(){
       {error && <p className="field-error" role="alert">{error}</p>}
       <button className="btn" type="submit">Request this time</button>
       {sent && <p className="form-status" role="status">Request sent. It appears under Your requests below.</p>}
-      <p className="small muted">Demo preview: requests are saved on this device. Live bookings sync to Sam&apos;s calendar/CRM.</p>
+      {!PRODUCTION && <p className="small muted">Demo preview: requests are saved on this device. Live bookings sync to Sam&apos;s calendar/CRM.</p>}
     </form>
     <h2 style={{marginTop:32}}>Your requests</h2>
     {s.bookings.length===0 ? <div className="empty"><p><strong>No session requests yet.</strong></p><p>Choose a time above and Sam will confirm.</p></div>

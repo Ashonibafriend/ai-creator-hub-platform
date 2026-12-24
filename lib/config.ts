@@ -15,4 +15,4 @@ export const PRODUCTS = {
 } as const;
 export type ProductId = keyof typeof PRODUCTS;
 export const naira = (n:number) => "₦" + n.toLocaleString("en-NG");
-export const DEMO_MODE = !process.env.NEXT_PUBLIC_SUPABASE_URL;
+export const DEMO_MODE = !(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);

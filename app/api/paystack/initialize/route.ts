@@ -2,14 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { PRODUCTS, ProductId } from "@/lib/config";
 import { paystackConfigured } from "@/lib/server/paystack";
 import { resolveAmount } from "@/lib/server/checkout";
-import { dbConfigured, dbInsert } from "@/lib/server/db";
+import { dbConfigured, dbInsert, dbSelect } from "@/lib/server/db";
+import { requireUser } from "@/lib/server/auth";
 // Start a Paystack checkout. Amount is decided on the server, never by the browser.
 export async function POST(req:NextRequest){
   if(!paystackConfigured())
     return NextResponse.json({error:"Payments not configured yet (demo mode). Add PAYSTACK_SECRET_KEY."},{status:501});
-  const { email, product, userId, name, couponCode, bump } = await req.json().catch(()=>({}));
-  if(!email || !(product in PRODUCTS))
-    return NextResponse.json({error:"email and a valid product are required"},{status:400});
+  const user = await requireUser(req);
+  if(!user) return NextResponse.json(
+    {error:"Please log in first, then try checkout again."},{status:401});
+  const { product, couponCode, bump } = await req.json().catch(()=>({}));
+  if(!(product in PRODUCTS))
+    return NextResponse.json({error:"a valid product is required"},{status:400});
+  const email = user.email, userId = user.id;
+  let name = "";
+  if (dbConfigured()) {
+    const rows = await dbSelect("profiles",
+      `id=eq.${userId}&select=name`).catch(()=>[]);
+    name = rows?.[0]?.name || "";
+  }
   // Amount decided here: list price, coupon and order bump all validated
   // against the database. Any amount sent by the browser is ignored.
   const resolved = await resolveAmount(product as ProductId, { couponCode, bump: !!bump });

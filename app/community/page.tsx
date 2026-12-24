@@ -22,7 +22,7 @@ export default function Community(){
     set(x=>({...x,posts:[{id:uid(),author:x.user!.name,title,body,category:cat,likes:[],createdAt:new Date().toISOString()},...x.posts]}));
     setTitle(""); setBody(""); setPosted(true); };
   const like=(id:string)=>set(x=>({...x,posts:x.posts.map(p=>p.id===id
-    ? {...p,likes:p.likes.includes(x.user!.email)?p.likes.filter(l=>l!==x.user!.email):[...p.likes,x.user!.email]}:p)}));
+    ? {...p,likes:p.likes.includes(x.user!.id||x.user!.email)?p.likes.filter(l=>l!==(x.user!.id||x.user!.email)):[...p.likes,x.user!.id||x.user!.email]}:p)}));
   return <section><div className="wrap">
     <h1>Student community</h1>
     <p className="lead">Post your first result. Ask your question. Help somebody else. That is how this room works.</p>
@@ -50,9 +50,9 @@ export default function Community(){
       <p className="small muted">By {p.author} · {new Date(p.createdAt).toLocaleDateString("en-NG")} ·{" "}
         {s.comments.filter(c=>c.postId===p.id).length} comments</p>
       <button className="btn ghost small like-btn" onClick={()=>like(p.id)}
-        aria-pressed={p.likes.includes(s.user!.email)}
-        aria-label={`${p.likes.includes(s.user!.email)?"Remove like from":"Like"} post: ${p.title}`}>
-        <IconHeart size={17} filled={p.likes.includes(s.user!.email)}/> {p.likes.length}</button>{" "}
+        aria-pressed={p.likes.includes(s.user!.id||s.user!.email)}
+        aria-label={`${p.likes.includes(s.user!.id||s.user!.email)?"Remove like from":"Like"} post: ${p.title}`}>
+        <IconHeart size={17} filled={p.likes.includes(s.user!.id||s.user!.email)}/> {p.likes.length}</button>{" "}
       <Link className="btn ghost small" href={`/community/${p.id}`}>Join discussion</Link>
     </article>)}</div>
   </div></section>;

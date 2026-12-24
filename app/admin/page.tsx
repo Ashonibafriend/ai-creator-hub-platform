@@ -10,7 +10,7 @@
 // live data instead: students/progress/community from Supabase, revenue and
 // purchases from Paystack-confirmed payments.
 import Link from "next/link";
-import { useStore } from "@/components/store";
+import { useStore, PRODUCTION } from "@/components/store";
 import { AdminShell } from "@/components/admin";
 import { accessLabel } from "@/lib/owner";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
@@ -47,7 +47,11 @@ export default function Admin(){
 
   // --- Revenue ---
   // Example revenue: example students' access valued at Sam's real prices.
-  const exampleByOffer=(Object.keys(PRODUCTS) as ProductId[]).map(id=>({
+  const exampleByOffer=(Object.keys(PRODUCTS) as ProductId[]).map(id=> PRODUCTION ? ({
+    id, name:PRODUCTS[id].name,
+    count:s.purchases.filter(p=>p.product===id).length,
+    amount:s.purchases.filter(p=>p.product===id).reduce((a,p)=>a+p.amount,0),
+  }) : ({
     id, name:PRODUCTS[id].name,
     count:students.filter(st=>st.products.includes(id)).length,
     amount:students.filter(st=>st.products.includes(id)).length*s.settings.prices[id],
@@ -76,12 +80,13 @@ export default function Admin(){
   const recentPayments=s.purchases.slice(0,5);
 
   return <AdminShell title="Lecturer dashboard">
-    <p className="lead">Your KPIs at a glance. Student figures below are{" "}
-      <strong>example data</strong> (prices are your real ones) — once Supabase
-      and Paystack are connected, this dashboard reads
-      live students, progress, community and payments automatically.</p>
+    <p className="lead">Your KPIs at a glance.{PRODUCTION
+      ? " Live students, progress, community and Paystack-confirmed payments."
+      : <> Student figures below are <strong>example data</strong> (prices are
+        your real ones) — once Supabase and Paystack are connected, this
+        dashboard reads live data automatically.</>}</p>
 
-    <h2>Students <span className="badge lock">Example data</span></h2>
+    <h2>Students {!PRODUCTION && <span className="badge lock">Example data</span>}</h2>
     <div className="kpi-grid">
       <Kpi num={String(students.length)} label="Total students"/>
       <Kpi num={String(freeStudents)} label="Free students"/>
@@ -91,9 +96,9 @@ export default function Admin(){
         sub={`${avgProgress.toFixed(1)} of ${totalLessons} lessons per student`}/>
       <Kpi num={String(finished)} label="Finished all lessons"/>
       <Kpi num={String(cohortMembers)} label="Cohort members"
-        sub={s.access.cohort?"Plus your demo account is in the cohort":""}/>
+        sub={!PRODUCTION && s.access.cohort?"Plus your demo account is in the cohort":""}/>
       <Kpi num={String(privateBookings)} label="Private session requests"
-        sub="Booked on this device (demo)"/>
+        sub={PRODUCTION?"Requested by private students":"Booked on this device (demo)"}/>
     </div>
     <div className="card">
       <h3>Free vs paid</h3>
@@ -107,25 +112,25 @@ export default function Admin(){
       <p className="small muted"><Link href="/admin/students">See all students →</Link></p>
     </div>
 
-    <h2 style={{marginTop:36}}>Revenue <span className="badge lock">Example data · real prices</span></h2>
+    <h2 style={{marginTop:36}}>Revenue {!PRODUCTION && <span className="badge lock">Example data · real prices</span>}</h2>
     <div className="kpi-grid">
-      <Kpi num={naira(exampleRevenue)} label="Example revenue"
-        sub="Example students at your real prices — not real sales"/>
-      <Kpi num={String(examplePurchases)} label="Example purchases"/>
+      <Kpi num={naira(exampleRevenue)} label={PRODUCTION?"Total revenue":"Example revenue"}
+        sub={PRODUCTION?"Paystack-confirmed payments":"Example students at your real prices — not real sales"}/>
+      <Kpi num={String(examplePurchases)} label={PRODUCTION?"Purchases":"Example purchases"}/>
       <Kpi num={examplePurchases?naira(Math.round(exampleRevenue/examplePurchases)):"₦0"}
-        label="Example average order"/>
-      <Kpi num={naira(demoRevenue)} label="Demo checkout revenue (this device)"
-        sub={`${s.purchases.length} demo purchase${s.purchases.length===1?"":"s"} · no real money moved`}/>
+        label={PRODUCTION?"Average order":"Example average order"}/>
+      {!PRODUCTION && <Kpi num={naira(demoRevenue)} label="Demo checkout revenue (this device)"
+        sub={`${s.purchases.length} demo purchase${s.purchases.length===1?"":"s"} · no real money moved`}/>}
     </div>
     <div className="card">
-      <h3>Example revenue by offer</h3>
+      <h3>{PRODUCTION?"Revenue by offer":"Example revenue by offer"}</h3>
       {exampleByOffer.map(o=><Bar key={o.id} label={o.name}
         pct={o.amount/maxExample*100}
         display={`${naira(o.amount)} · ${o.count} sale${o.count===1?"":"s"}`}/>)}
-      <h3 style={{marginTop:20}}>Demo checkouts on this device, by offer</h3>
+      {!PRODUCTION && <><h3 style={{marginTop:20}}>Demo checkouts on this device, by offer</h3>
       {demoByOffer.map(o=><Bar key={o.id} label={o.name} tan
         pct={demoRevenue?o.amount/demoRevenue*100:0}
-        display={`${naira(o.amount)} · ${o.count}`}/>)}
+        display={`${naira(o.amount)} · ${o.count}`}/>)}</>}
       <p className="small muted">Live revenue comes from Paystack-confirmed payments.
         Your prices: Resources + Community {naira(s.settings.prices.resources)},
         Cohort {naira(s.settings.prices.cohort)}, Private {naira(s.settings.prices.private)} —
@@ -137,7 +142,7 @@ export default function Admin(){
       <Kpi num={`${videosAdded}/${totalLessons}`} label="Lessons with video added"
         sub={videosAdded<totalLessons?`${totalLessons-videosAdded} still to record/add`:"All videos in"}/>
       <Kpi num={String(s.resources.length)} label="Resources (prompt packs + guides)"
-        sub={`${realResources} real · ${exampleResources} example still to replace`}/>
+        sub={PRODUCTION?`${realResources} in the library`:`${realResources} real · ${exampleResources} example still to replace`}/>
       <Kpi num={String(visiblePosts)} label="Community posts"
         sub={hiddenPosts?`${hiddenPosts} hidden by moderation`:"None hidden"}/>
       <Kpi num={String(s.comments.length)} label="Community comments"
@@ -165,7 +170,7 @@ export default function Admin(){
         <Link href="/admin/analytics">Funnel analytics →</Link></p>
     </div>
 
-    <h2 style={{marginTop:36}}>Recent students <span className="badge lock">Example data</span></h2>
+    <h2 style={{marginTop:36}}>Recent students {!PRODUCTION && <span className="badge lock">Example data</span>}</h2>
     <div className="table-wrap"><table>
       <thead><tr><th>Name</th><th>Access</th><th>Joined</th><th>Progress</th></tr></thead>
       <tbody>{recentStudents.map(st=><tr key={st.email}>
@@ -174,10 +179,11 @@ export default function Admin(){
         <td>{st.progress}/{totalLessons} lessons</td></tr>)}</tbody>
     </table></div>
 
-    <h2 style={{marginTop:36}}>Recent payments <span className="badge lock">Demo, this device</span></h2>
+    <h2 style={{marginTop:36}}>Recent payments {!PRODUCTION && <span className="badge lock">Demo, this device</span>}</h2>
     {recentPayments.length===0
-      ? <p className="muted">No demo purchases yet on this device. Try the demo checkout
-          on the Pricing page, or wait for live Paystack payments after launch.</p>
+      ? <p className="muted">{PRODUCTION
+          ? "No payments yet. They appear here as students pay through Paystack."
+          : "No demo purchases yet on this device. Try the demo checkout on the Pricing page, or wait for live Paystack payments after launch."}</p>
       : <div className="table-wrap"><table>
           <thead><tr><th>Product</th><th>Amount</th><th>Date</th><th>Reference</th></tr></thead>
           <tbody>{recentPayments.map(p=><tr key={p.id}>
@@ -192,7 +198,7 @@ export default function Admin(){
         <li>Set cohort dates in Settings (prices are set: ₦1,500 / ₦25,000 / ₦65,000)</li>
         <li>Add the {totalLessons} lesson videos ({videosAdded}/{totalLessons} done)</li>
         <li>Replace example prompts with yours ({exampleResources} example resources left)</li>
-        <li>Connect Supabase, Paystack and HighLevel — then these KPIs go live</li>
+        {!PRODUCTION && <li>Connect Supabase, Paystack and HighLevel — then these KPIs go live</li>}
       </ul>
       <Link href="/admin/settings">Open settings →</Link>
     </div>

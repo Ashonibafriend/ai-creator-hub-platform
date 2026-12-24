@@ -5,7 +5,7 @@
 // change or disable; it is not presented as his decision anywhere.
 import { useState } from "react";
 import { AdminShell } from "@/components/admin";
-import { useStore, uid } from "@/components/store";
+import { useStore, uid, PRODUCTION } from "@/components/store";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import { Coupon } from "@/lib/owner";
 import { IconCheck, IconTag } from "@/components/icons";
@@ -120,8 +120,8 @@ export default function AdminCoupons() {
           <input id="bump-headline" value={bump.headline}
             onChange={e => setBump({ headline: e.target.value })} /></div>
       </div>
-      <p className="small muted">Demo preview: settings save on this device. Live, the bump price
-        is read from the settings table on the server at checkout — never trusted from the browser.</p>
+      {!PRODUCTION && <p className="small muted">Demo preview: settings save on this device. Live, the bump price
+        is read from the settings table on the server at checkout — never trusted from the browser.</p>}
     </div>
   </AdminShell>;
 }

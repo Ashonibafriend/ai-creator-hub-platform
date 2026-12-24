@@ -1,4 +1,4 @@
-# AI Creator Hub — 37 pages checklist
+# AI Creator Hub — 38 pages checklist
 
 | # | Page | Route |
 |---|------|-------|
@@ -11,6 +11,7 @@
 | 7 | Sign up | `/signup` |
 | 8 | Log in | `/login` |
 | 9 | Forgot / reset password | `/forgot-password` |
+| 9b | Set new password (reset-email landing) | `/reset-password` |
 | 10 | Student dashboard (welcome message at top — text + optional tap-to-play video, collapsible to a slim bar — then announcements, progress hero: % complete, next lesson, access status, recent community) | `/dashboard` |
 | 11 | Lesson player (9 lessons) | `/learn/[slug]` e.g. `/learn/talking-head-videos` |
 | 12 | Resources library | `/resources` |

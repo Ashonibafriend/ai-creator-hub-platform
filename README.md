@@ -5,7 +5,7 @@ they pay to unlock **per-lesson resources (prompts/guides) + the student
 community**; upsells are a **1-month cohort/challenge** and **private 1-on-1
 lessons**. Design: plain white, deep brown accent, premium and clean.
 
-All **37 pages** are built — see `ROUTES.md`.
+All **38 pages** are built — see `ROUTES.md`.
 
 **Dashboard-first:** the first screen after login is a dashboard. A logged-in
 student landing on `/` goes straight to `/dashboard` (progress hero: % and
@@ -40,6 +40,28 @@ admin area (Log in → "Continue as demo admin").
 > Sam) **₦25,000**, Private 1-on-1 **₦65,000**. Change them in
 > Admin → Settings (demo) or `lib/config.ts`.
 
+## Production mode (wired 2026-12-24)
+
+Set `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the
+publishable key works as the anon key) and the app switches to
+production: real Supabase Auth (signup/login/logout/password reset via
+`/reset-password`), state hydrated from Postgres, and every page change
+diffed and written back (`lib/prod.ts`). Demo shortcuts, the demo bar
+and ALL example data disappear; the example order bump is forced off
+until Sam sets a real one in Admin → Coupons. The Supabase client is
+plain `fetch` (Auth + PostgREST, `lib/supabase.ts`) — no extra
+dependency, small Workers bundle; RLS in Postgres is the security
+boundary. Route protection is a client guard (session in localStorage,
+refreshed automatically) because SSR session cookies are impractical
+with this fetch client on Workers; RLS still blocks data access for
+anyone unauthenticated, so the guard is UX, not the security layer.
+Checkout requires a logged-in session: identity comes from the verified
+Supabase token server-side, amounts from the database, access granted
+only by Paystack verify/webhook. Tests: `npm test` (incl. mocked-
+Supabase hydrate/diff tests) and `scripts/verify-production.mjs`
+(browser smoke with mocked Supabase; build with dummy Supabase env
+first — see the script header).
+
 ## Video hosts
 
 Each lesson has a video-host picker in **Admin → Lessons**. Paste a link or ID
@@ -64,7 +86,16 @@ domain can be bought later from profits and pointed at the same deployment.
    the signup trigger that creates each student's profile row). Then run
    `supabase/seed-lessons.sql` once to load the 9 free lessons into the
    database (the schema alone creates empty tables; the seed is idempotent
-   and never overwrites later Admin edits or video links). Then copy
+   and never overwrites later Admin edits or video links). Then run
+   `supabase/production-wiring.sql` once (idempotent): author-name
+   columns, student prefs, public read for published lessons, admin
+   progress read for the CRM, a trigger blocking students from changing
+   their own role/referral columns, referral-code generation + signup
+   funnel event in the signup trigger, and switching OFF the example
+   order bump. In Supabase → Authentication → URL Configuration set
+   Site URL to the live address and add redirect URLs
+   `https://<live-site>/reset-password` and `https://<live-site>/**`.
+   Then copy
    the Project URL, anon key and service-role key into your environment
    variables (see `.env.example`) — the service-role key is a master key:
    it goes straight into Cloudflare's encrypted secrets, never into chat,
@@ -77,7 +108,7 @@ domain can be bought later from profits and pointed at the same deployment.
    (identity + bank details — only you can do this). Start with **test keys**
    (`sk_test_...`), test a full purchase, then switch to **live keys**.
    In Paystack → Settings → API Keys & Webhooks, set the webhook URL to
-   `https://ai-creator-hub.<your-cloudflare-account>.workers.dev/api/paystack/webhook`
+   `https://ai.creatorhub.workers.dev/api/paystack/webhook`
    (use the exact `workers.dev` address Cloudflare gives you at deploy time;
    later, swap in your custom domain). Access unlocks only after
    Paystack confirms payment (signature-checked webhook, idempotent).
@@ -110,9 +141,10 @@ domain can be bought later from profits and pointed at the same deployment.
    GitHub repo (Workers Builds) or locally with `npm run deploy`
    (`npm run preview` runs it locally in the Workers runtime first).
    Cloudflare assigns the exact address, in the form
-   `https://ai-creator-hub.<your-cloudflare-account>.workers.dev` — the
-   name in `wrangler.jsonc` is `ai-creator-hub`, but no specific
-   subdomain is reserved until you deploy. Add every variable from
+   `https://ai.creatorhub.workers.dev` — the worker name in
+   `wrangler.jsonc` is `ai` (Sam's choice, 2026-12-24); claim the
+   `creatorhub` account subdomain at Cloudflare signup (availability is
+   only confirmed then). Add every variable from
    `.env.example` in the Worker's settings (secrets as encrypted secrets,
    never in the repo), and set `NEXT_PUBLIC_SITE_URL` to the assigned
    `workers.dev` address. When profits allow, buy a custom domain, attach
@@ -121,10 +153,13 @@ domain can be bought later from profits and pointed at the same deployment.
 7. **Before launch checklist**
    - [x] Prices set (₦1,500 / ₦25,000 / ₦65,000 — Admin → Settings / `lib/config.ts` / settings table)
    - [ ] Record and add the 9 lesson videos (Admin → Lessons)
-   - [ ] Replace every "Example content" resource with your real prompts/guides
+   - [ ] Add real resources in Admin → Resources (production starts empty —
+         no example content is loaded; Sam's draft packs are ready to load)
    - [ ] Set cohort dates; review Terms/Privacy/Refund drafts
-   - [ ] Switch Paystack test keys → live keys; make one real test purchase
-   - [ ] Remove demo shortcuts from the login page
+   - [ ] Set a real order-bump price/headline in Admin → Coupons, or leave it off
+   - [ ] Run `supabase/production-wiring.sql`; set Supabase Auth URLs + Brevo SMTP
+   - [ ] Make one real ₦1,500 test purchase end to end
+   - [x] Demo shortcuts/example data: hidden automatically in production
 
 ## Costs (lean stack)
 
@@ -146,7 +181,7 @@ a custom domain (~$11/year) and, once students are paying, Supabase
   `ASSETS` binding). `npm run preview` builds and previews in the Workers
   runtime; `npm run deploy` builds and deploys; `npm run cf-typegen`
   regenerates Cloudflare binding types.
-- `npm test` runs the video/owner/welcome tests. `npm run build` builds all routes.
+- `npm test` runs the video/owner/welcome/production-wiring tests. `npm run build` builds all routes.
 
 ## UI/UX upgrade (2026-12-20)
 Guided by the UI UX Pro Max skill (ux/style/typography/chart/icons domains +

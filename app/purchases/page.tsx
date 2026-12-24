@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useStore } from "@/components/store";
+import { useStore, PRODUCTION } from "@/components/store";
 import { NeedLogin } from "@/components/ui";
 import { PRODUCTS, naira } from "@/lib/config";
 export default function Purchases(){
@@ -14,6 +14,6 @@ export default function Purchases(){
       : <table><thead><tr><th>Product</th><th>Amount</th><th>Date</th><th>Reference</th><th>Status</th></tr></thead>
         <tbody>{s.purchases.map(p=><tr key={p.id}><td>{PRODUCTS[p.product].name}</td><td>{naira(p.amount)}</td>
           <td>{new Date(p.date).toLocaleDateString("en-NG")}</td><td>{p.reference}</td><td>✓ Active</td></tr>)}</tbody></table>}
-    <p className="small muted">Demo preview purchases are marked DEMO. Live purchases are confirmed by Paystack and emailed as receipts.</p>
+    {!PRODUCTION && <p className="small muted">Demo preview purchases are marked DEMO. Live purchases are confirmed by Paystack and emailed as receipts.</p>}
   </div></section>;
 }

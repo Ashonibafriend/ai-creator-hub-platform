@@ -1,5 +1,5 @@
 "use client";
-import { useStore, type WelcomeSettings } from "@/components/store";
+import { useStore, type WelcomeSettings, PRODUCTION } from "@/components/store";
 import { AdminShell } from "@/components/admin";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import { VIDEO_PROVIDERS, VideoProvider, buildEmbed } from "@/lib/video";
@@ -104,6 +104,6 @@ export default function AdminSettings(){
       <a href="/admin/announcements">Announcements →</a><br/>
       <a href="/admin/analytics">Funnel analytics →</a></p>
     </div>
-    <p className="small muted">Demo preview: settings save on this device. Live settings save to the database.</p>
+    {!PRODUCTION && <p className="small muted">Demo preview: settings save on this device. Live settings save to the database.</p>}
   </AdminShell>;
 }

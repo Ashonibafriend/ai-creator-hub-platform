@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useStore, uid } from "@/components/store";
+import { useStore, uid, PRODUCTION } from "@/components/store";
 import { AdminShell } from "@/components/admin";
 export default function AdminResources(){
   const {s,set}=useStore();
@@ -9,7 +9,7 @@ export default function AdminResources(){
   const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [msg,setMsg]=useState("");
   const update=(id:string,patch:object)=>set(x=>({...x,resources:x.resources.map(r=>r.id===id?{...r,...patch,example:false}:r)}));
   return <AdminShell title="Resources">
-    <p className="lead">These are the paid prompts and guides. Replace the example content with your real prompts before launch.</p>
+    <p className="lead">{PRODUCTION ? "These are the paid prompts and guides students unlock. Add yours below — students see them immediately." : "These are the paid prompts and guides. Replace the example content with your real prompts before launch."}</p>
     <form className="card" onSubmit={e=>{e.preventDefault(); if(!title.trim())return;
       set(x=>({...x,resources:[...x.resources,{id:uid(),lessonSlug,kind,title,body}]})); setTitle(""); setBody(""); setMsg("Resource added below.");}}>
       <h3>Add a resource</h3>

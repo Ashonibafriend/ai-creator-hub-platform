@@ -1,7 +1,7 @@
 import lessonsJson from "./lessons-data.json";
 import type { VideoProvider } from "./video";
 import type { Announcement, Coupon, CrmStudent, DemoEvent } from "./owner";
-export interface Lesson { n:number; slug:string; title:string; subtitle:string; intro:string[];
+export interface Lesson { id?:string; n:number; slug:string; title:string; subtitle:string; intro:string[];
   definitionTitle:string; definition:string[]; definitionPoints:[string,string][]; definitionClose:string;
   purposeLead:string; purpose:[string,string][]; audienceLead:string; audience:string[]; audienceClose:string;
   steps:[string,string][]; image:string; videoProvider:VideoProvider; videoId:string; }
@@ -16,8 +16,8 @@ export const SEED_RESOURCES: Resource[] = SEED_LESSONS.flatMap(l=>[
     title:`${l.title} — step-by-step checklist`,
     body:`EXAMPLE CONTENT (replace before launch).\n\n` + l.steps.map((s,i)=>`${i+1}. ${s[0]} — ${s[1]}`).join("\n\n") + `\n\nBefore you post: check the face is consistent, captions are clear, and the first 3 seconds make somebody stop scrolling.` },
 ]);
-export interface Post { id:string; author:string; title:string; body:string; category:string; likes:string[]; createdAt:string; hidden?:boolean; example?:boolean }
-export interface Comment { id:string; postId:string; author:string; body:string; createdAt:string }
+export interface Post { id:string; authorId?:string; author:string; title:string; body:string; category:string; likes:string[]; createdAt:string; hidden?:boolean; example?:boolean }
+export interface Comment { id:string; postId:string; authorId?:string; author:string; body:string; createdAt:string }
 // Example community posts — clearly labelled, so Sam can see how the forum feels.
 export const SEED_POSTS: Post[] = [
   { id:"ex1", author:"Example — Chiamaka", category:"My first result", example:true, likes:["seed-a","seed-b"],
@@ -115,7 +115,7 @@ export const SEED_EVENTS: DemoEvent[] = (() => {
   return out;
 })();
 
-export interface Submission { id:string; lessonSlug:string; studentName:string; email:string;
+export interface Submission { id:string; userId?:string; lessonSlug:string; studentName:string; email:string;
   url:string; note:string; status:"pending"|"reviewed"; feedback:string;
   featured:boolean; createdAt:string; reviewedAt?:string; example?:boolean }
 // Example submissions — labelled, so Sam can see the feedback queue and Wins showcase.

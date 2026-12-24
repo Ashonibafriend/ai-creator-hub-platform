@@ -42,6 +42,9 @@ export async function grantAccess(opts:{reference:string;email:string;product:Pr
     user_id:opts.userId||null }).catch(()=>{});
   if(opts.userId){
     await dbInsert("access_grants", { user_id:opts.userId, product:opts.product }, "user_id,product");
+    if(opts.product==="cohort")
+      await dbInsert("cohort_members", { user_id:opts.userId })
+        .catch(()=>{});
   }
   await syncToHighLevel({ name:opts.name||opts.email, email:opts.email, tag:PRODUCTS[opts.product].tag }).catch(()=>{});
   await sendSystemEmail({ to:opts.email, subject:`Welcome — ${PRODUCTS[opts.product].name} unlocked`,
