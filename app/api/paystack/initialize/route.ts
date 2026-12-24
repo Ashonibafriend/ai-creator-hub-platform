@@ -4,6 +4,7 @@ import { paystackConfigured } from "@/lib/server/paystack";
 import { resolveAmount } from "@/lib/server/checkout";
 import { dbConfigured, dbInsert, dbSelect } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
+import { PUBLIC } from "../../../../lib/public-config";
 // Start a Paystack checkout. Amount is decided on the server, never by the browser.
 export async function POST(req:NextRequest){
   if(!paystackConfigured())
@@ -35,7 +36,7 @@ export async function POST(req:NextRequest){
     method:"POST",
     headers:{ Authorization:`Bearer ${process.env.PAYSTACK_SECRET_KEY}`, "Content-Type":"application/json" },
     body: JSON.stringify({ email, amount:resolved.amountKobo, reference, currency:"NGN",
-      callback_url:`${process.env.NEXT_PUBLIC_SITE_URL||""}/payment-success?product=${product}`,
+      callback_url:`${PUBLIC.siteUrl}/payment-success?product=${product}`,
       metadata:{ product, userId:userId||null, name:name||"", couponCode:resolved.couponCode||"", bump:!!resolved.orderBump } }),
   });
   const data = await res.json();

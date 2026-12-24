@@ -1,3 +1,4 @@
+import { PUBLIC } from "../public-config";
 // System email via Brevo free plan (300/day; switched from Resend
 // 2026-12-24 because Brevo allows a single verified sender address with
 // no domain, so student mail works before a domain is bought).
@@ -7,8 +8,8 @@
 // transactional messages the app itself sends.
 export async function sendSystemEmail(opts:{to:string;subject:string;html:string}){
   const key = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.BREVO_SENDER_EMAIL;
-  const senderName = process.env.BREVO_SENDER_NAME || "AI Creator Hub";
+  const senderEmail = PUBLIC.brevoSenderEmail;
+  const senderName = PUBLIC.brevoSenderName;
   if(!key || !senderEmail) return { skipped:true, reason:"Brevo not configured" };
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method:"POST",

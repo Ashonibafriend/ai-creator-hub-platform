@@ -4,8 +4,9 @@
 // dependencies, and every request is visible/auditable. RLS in Postgres
 // is the real security boundary either way; the anon/publishable key is
 // safe in the browser because policies decide what it can touch.
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+import { PUBLIC } from "./public-config";
+const URL_ = PUBLIC.supabaseUrl;
+const ANON = PUBLIC.supabaseAnonKey;
 export const supabaseConfigured = () => Boolean(URL_ && ANON);
 const SESSION_KEY = "ai-creator-hub-session-v1";
 

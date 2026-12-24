@@ -1,7 +1,8 @@
 // Server-only Supabase access via PostgREST with the service-role key.
 // The service role bypasses RLS, so ONLY use this in API routes after
 // verifying the request (e.g. Paystack signature). Never expose the key.
-const url = () => process.env.NEXT_PUBLIC_SUPABASE_URL;
+import { PUBLIC } from "../public-config";
+const url = () => PUBLIC.supabaseUrl;
 const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
 export const dbConfigured = () => Boolean(url() && key());
 export async function dbInsert(table:string, row:object, onConflict?:string){
