@@ -34,6 +34,8 @@ time — never into chat, git, or this file.
   Verified: npm test 19/19, demo + production builds, demo verify
   scripts, production browser smoke with mocked Supabase (8/8).
 
+- production-wiring.sql run by Sam 2026-12-24 (result: bump_enabled = false)
+
 ## Still to do (deploy day, in order)
 1. Sam runs supabase/production-wiring.sql once in Supabase SQL Editor
    (idempotent; expect lessons=9, bump_enabled=false)
