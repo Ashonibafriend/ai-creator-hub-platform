@@ -1,15 +1,25 @@
-// System email via Resend (password resets are handled by Supabase Auth
-// SMTP; receipts/welcome mail go through here). Marketing email lives in
-// HighLevel — this is only for instant transactional messages.
+// System email via Brevo free plan (300/day; switched from Resend
+// 2026-12-24 because Brevo allows a single verified sender address with
+// no domain, so student mail works before a domain is bought).
+// Password resets/signup confirmations: Supabase Auth custom SMTP
+// pointed at Brevo (smtp-relay.brevo.com). Receipts come from Paystack,
+// marketing email lives in HighLevel — this helper is only for instant
+// transactional messages the app itself sends.
 export async function sendSystemEmail(opts:{to:string;subject:string;html:string}){
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || "AI Creator Hub <hello@example.com>";
-  if(!key) return { skipped:true, reason:"Resend not configured" };
-  const res = await fetch("https://api.resend.com/emails", {
+  const key = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.BREVO_SENDER_EMAIL;
+  const senderName = process.env.BREVO_SENDER_NAME || "AI Creator Hub";
+  if(!key || !senderEmail) return { skipped:true, reason:"Brevo not configured" };
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method:"POST",
-    headers:{ Authorization:`Bearer ${key}`, "Content-Type":"application/json" },
-    body: JSON.stringify({ from, to:opts.to, subject:opts.subject, html:opts.html }),
+    headers:{ "api-key":key, "Content-Type":"application/json", Accept:"application/json" },
+    body: JSON.stringify({
+      sender:{ name:senderName, email:senderEmail },
+      to:[{ email:opts.to }],
+      subject:opts.subject,
+      htmlContent:opts.html,
+    }),
   });
-  if(!res.ok) throw new Error(`Resend failed: ${res.status} ${await res.text()}`);
+  if(!res.ok) throw new Error(`Brevo failed: ${res.status} ${await res.text()}`);
   return { skipped:false };
 }

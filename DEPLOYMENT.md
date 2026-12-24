@@ -1,7 +1,7 @@
 # AI Creator Hub — deployment state
 
 Public values only. Secrets (Supabase service-role key, Paystack secret key,
-HighLevel token, Resend key) go into Cloudflare encrypted secrets at deploy
+HighLevel token, Brevo key) go into Cloudflare encrypted secrets at deploy
 time — never into chat, git, or this file.
 
 ## Done
@@ -22,7 +22,7 @@ time — never into chat, git, or this file.
 ## Still to do
 2. Fix Paystack trading name capitalisation: Ai -> AI Creator Hub
 3. Create HighLevel Private Integration token (deploy-day secret)
-4. Resend free account (system email; student-facing needs future domain)
+4. Brevo free account (system email; verified single sender, no domain needed)
 5. Cloudflare deploy (free workers.dev): set env vars + encrypted secrets,
    remove demo shortcuts, server-side dashboard redirect
 6. Paystack webhook -> https://<live-site>/api/paystack/webhook

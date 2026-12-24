@@ -87,17 +87,19 @@ domain can be bought later from profits and pointed at the same deployment.
    in the environment variables. New students are tagged automatically:
    `free-student`, `paid-resources`, `cohort-interest`, `private-interest` —
    build your welcome/follow-up workflows on those tags.
-5. **Resend** (free tier, auth/system email only) — create an account at
-   resend.com and add the API key. Resend is only for instant system
-   messages (and as the SMTP sender for Supabase Auth password resets,
-   configured in Supabase Auth → SMTP settings); receipts come from
-   Paystack and marketing email from HighLevel. Honest limit: without a
-   verified domain of your own, Resend's test sender
-   (`onboarding@resend.dev`) can only send to your own Resend account
-   email, so student-facing system email effectively waits until you buy
-   a domain from profits and verify it in Resend. The app already skips
-   Resend gracefully when it is not configured, so this does not block
-   launching on the free subdomain.
+5. **Brevo** (free plan, 300 emails/day, auth/system email only) —
+   create an account at brevo.com, verify one sender email address
+   (no domain needed to start), and add the API key + sender address
+   to the environment variables. Brevo is only for instant system
+   messages; password resets/signup confirmations go through Supabase
+   Auth custom SMTP pointed at Brevo (`smtp-relay.brevo.com`, port 587,
+   SMTP key from Brevo Settings -> SMTP & API) configured in Supabase
+   Authentication -> Emails -> SMTP Settings. Receipts come from
+   Paystack and marketing email from HighLevel. Free-plan catches: a
+   small "Sent with Brevo" sticker on emails and account approval
+   before sending starts. When a domain is bought later, authenticate
+   it in Brevo for a cleaner sender. The app skips Brevo gracefully
+   when it is not configured.
 6. **Cloudflare Workers** (hosting, free subdomain) — this app has server
    API routes (Paystack initialize/verify/webhook, HighLevel sync), so it
    deploys to **Cloudflare Workers** via the OpenNext adapter
@@ -115,7 +117,7 @@ domain can be bought later from profits and pointed at the same deployment.
    never in the repo), and set `NEXT_PUBLIC_SITE_URL` to the assigned
    `workers.dev` address. When profits allow, buy a custom domain, attach
    it to the same Worker, update `NEXT_PUBLIC_SITE_URL` and the Paystack
-   webhook URL, and verify the domain in Resend.
+   webhook URL, and verify the domain in Brevo.
 7. **Before launch checklist**
    - [x] Prices set (₦1,500 / ₦25,000 / ₦65,000 — Admin → Settings / `lib/config.ts` / settings table)
    - [ ] Record and add the 9 lesson videos (Admin → Lessons)
@@ -128,7 +130,7 @@ domain can be bought later from profits and pointed at the same deployment.
 
 Building/testing: ₦0. Lean launch: **₦0 fixed** — Cloudflare Workers free
 plan on a free `workers.dev` subdomain (no domain purchase) + Supabase free
-tier + Resend free tier (auth/system email only; receipts via Paystack,
+tier + Brevo free tier (auth/system email only; receipts via Paystack,
 marketing via HighLevel) + Paystack per-sale fee only. Later, from profits:
 a custom domain (~$11/year) and, once students are paying, Supabase
 (~$25/mo) / Cloudflare paid plan if usage needs it.
@@ -137,7 +139,7 @@ a custom domain (~$11/year) and, once students are paying, Supabase
 
 - Next.js App Router + TypeScript, plain CSS, mobile-first.
 - Production backend: `supabase/schema.sql` (tables + RLS), Paystack
-  initialize/verify/webhook API routes, HighLevel sync helper, Resend helper.
+  initialize/verify/webhook API routes, HighLevel sync helper, Brevo helper.
 - Hosting: Cloudflare Workers via the OpenNext adapter
   (`@opennextjs/cloudflare`, `wrangler.jsonc` with `nodejs_compat` — needed
   for the Node `crypto` HMAC check in `lib/server/paystack.ts` — and the
