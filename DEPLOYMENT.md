@@ -23,6 +23,10 @@ time — never into chat, git, or this file.
   (account name "AI Creator Hub"; Brevo account created and sender VERIFIED 2026-12-24;
   DKIM/DMARC warning expected for a Gmail sender until a domain is authenticated)
 
+- Target free address chosen by Sam 2026-12-24: ai.creatorhub.workers.dev
+  (worker name "ai" set in wrangler.jsonc; Cloudflare account subdomain
+  "creatorhub" to claim at signup, availability confirmed only then)
+
 ## Still to do
 1. Fix Paystack trading name capitalisation: Ai -> AI Creator Hub
 2. Create HighLevel Private Integration token (deploy-day secret)
