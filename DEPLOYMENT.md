@@ -59,3 +59,8 @@ time — never into chat, git, or this file.
    off), creates any coupons, loads real resources, adds lesson videos,
    edits welcome text, sets cohort dates when chosen
 9. Small live test payment (also reactivates dormant Paystack account)
+
+## Live 2026-12-25
+- URL: https://ai-creator-hub-platform.hi-aicreatorhub.workers.dev (worker ai-creator-hub-platform, account hi-aicreatorhub)
+- Build: npm run build -> scripts/build.mjs recursion guard -> OpenNext. Deploy green 00:34 WAT.
+- Pending: 4 encrypted secrets, Paystack webhook, Supabase auth URLs + Brevo SMTP, admin promotion, domain aicreatorhub.com.ng (Whogohost ₦5,500 shown, purchase unconfirmed)

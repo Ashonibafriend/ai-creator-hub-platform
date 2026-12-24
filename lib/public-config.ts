@@ -4,7 +4,7 @@
 // Secrets NEVER go here: service-role, Paystack secret, HighLevel token,
 // Brevo API key live only in Cloudflare encrypted secrets.
 export const PUBLIC = {
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://ai.creatorhub.workers.dev",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://ai-creator-hub-platform.hi-aicreatorhub.workers.dev",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "https://zthozvgnnmkvdaofanip.supabase.co",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_NHQTbasMjwKuAZYqyQOxJA_Nm4XDgCb",
   paystackPublicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "pk_live_1b16c8d90e5484d8bdbc69f08f7d9ac85c25db28",
