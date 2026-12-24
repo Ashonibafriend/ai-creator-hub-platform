@@ -19,6 +19,9 @@ time — never into chat, git, or this file.
   - Location ID: ooaam9Mv55824MEWn6cY
   - Still needed at deploy: Private Integration token -> Cloudflare secret
 
+- Brevo sender Gmail created by Sam 2026-12-24: hi.aicreatorhub@gmail.com
+  (account name "AI Creator Hub"; verify as Brevo sender, use for Brevo signup)
+
 ## Still to do
 2. Fix Paystack trading name capitalisation: Ai -> AI Creator Hub
 3. Create HighLevel Private Integration token (deploy-day secret)
