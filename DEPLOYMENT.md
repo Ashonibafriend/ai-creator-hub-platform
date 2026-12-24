@@ -1,0 +1,26 @@
+# AI Creator Hub — deployment state
+
+Public values only. Secrets (Supabase service-role key, Paystack secret key,
+HighLevel token, Resend key) go into Cloudflare encrypted secrets at deploy
+time — never into chat, git, or this file.
+
+## Done
+- GitHub: private repo Ashonibafriend/ai-creator-hub-platform (branch main)
+- Supabase project created; schema.sql run (21 tables, RLS on)
+  - Project URL: https://zthozvgnnmkvdaofanip.supabase.co
+  - Publishable key: sb_publishable_NHQTbasMjwKuAZYqyQOxJA_Nm4XDgCb
+- Paystack: "Ai Creator Hub" Starter Business (no CAC), Live, Pre-Approved,
+  dormant until first transaction (2026-12-24)
+  - Live public key: pk_live_1b16c8d90e5484d8bdbc69f08f7d9ac85c25db28
+
+## Still to do
+1. Run supabase/seed-lessons.sql in Supabase SQL Editor (expect count 9)
+2. Fix Paystack trading name capitalisation: Ai -> AI Creator Hub
+3. Verify HighLevel access + location ID
+4. Resend free account (system email; student-facing needs future domain)
+5. Cloudflare deploy (free workers.dev): set env vars + encrypted secrets,
+   remove demo shortcuts, server-side dashboard redirect
+6. Paystack webhook -> https://<live-site>/api/paystack/webhook
+7. Supabase Auth site/redirect URLs for the live address
+8. Sam signs up on live site, then run admin-promotion line from schema.sql
+9. Small live test payment (also reactivates dormant Paystack account)
