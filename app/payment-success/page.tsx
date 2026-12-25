@@ -12,19 +12,27 @@ function Inner(){
     PRODUCTION ? "verifying" : "demo");
   useEffect(()=>{
     if(!PRODUCTION) return;
+    let stopped=false;
     (async()=>{
       // Paystack redirects back with ?reference=...; verify server-side
       // (the webhook is the source of truth, this is the fast path).
-      if(reference){
-        try{
-          const res=await fetch(`/api/paystack/verify?reference=${encodeURIComponent(reference)}`);
-          const data=await res.json().catch(()=>({}));
-          if(data.verified){ await refresh(); setStatus("verified"); return; }
-        }catch{}
+      // Poll automatically so access unlocks on this page with no
+      // manual refresh: every 3s for up to 2 minutes.
+      for(let attempt=0; attempt<40 && !stopped; attempt++){
+        if(reference){
+          try{
+            const res=await fetch(`/api/paystack/verify?reference=${encodeURIComponent(reference)}`);
+            const data=await res.json().catch(()=>({}));
+            if(data.verified){ await refresh(); if(!stopped) setStatus("verified"); return; }
+          }catch{}
+        }
+        await refresh();
+        if(attempt>0 && !stopped) setStatus("pending");
+        await new Promise(r=>setTimeout(r,3000));
       }
-      await refresh();
-      setStatus("pending");
+      if(!stopped) setStatus("pending");
     })();
+    return ()=>{ stopped=true; };
   },[reference,refresh]);
   const name=PRODUCTS[product]?.name||"your purchase";
   const purchase=s.purchases.find(p=>reference ? p.reference===reference : p.product===product);
@@ -39,8 +47,8 @@ function Inner(){
   if(status==="pending" && !unlocked) return <section><div className="wrap" style={{textAlign:"center",maxWidth:640}}>
     <h1>Payment received — unlocking</h1>
     <p className="lead">Paystack is still confirming your payment. This usually takes
-      under a minute. Refresh this page, or check your dashboard shortly —
-      <strong> {name}</strong> unlocks automatically once confirmed.</p>
+      under a minute — stay on this page and
+      <strong> {name}</strong> will unlock by itself once confirmed.</p>
     <p><button className="btn" onClick={()=>window.location.reload()}>Refresh</button>{" "}
     <Link className="btn ghost" href="/dashboard">Go to dashboard</Link></p>
     <p className="small muted">Paid but still locked after 10 minutes? Contact Sam with
