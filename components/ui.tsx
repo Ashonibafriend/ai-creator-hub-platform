@@ -191,19 +191,6 @@ function Drawer({ onClose }: { onClose: () => void }) {
     </div>
   </div>;
 }
-const FOOTER_GROUPS = [
-  { title: "Learn", links: [
-    ["/course", "Free Course"], ["/pricing", "Pricing"], ["/cohort", "Cohort"],
-    ["/private", "Private Lessons"], ["/about", "About Sam"],
-  ]},
-  { title: "Account", links: [
-    ["/login", "Log in"], ["/signup", "Create free account"], ["/dashboard", "Dashboard"],
-  ]},
-  { title: "Legal", links: [
-    ["/terms", "Terms of Use"], ["/privacy", "Privacy Policy"], ["/refund", "Refund Policy"],
-  ]},
-] as const;
-
 export function Footer() {
   return <footer className="site"><div className="wrap">
     <div className="footer-panel">
@@ -220,14 +207,6 @@ export function Footer() {
             <a href="mailto:hi.aicreatorhub@gmail.com">hi.aicreatorhub@gmail.com</a>
           </p>
         </div>
-        {FOOTER_GROUPS.map(g =>
-          <nav key={g.title} className="footer-nav" aria-label={`Footer — ${g.title}`}>
-            <h2 className="footer-nav-title">{g.title}</h2>
-            <ul>
-              {g.links.map(([href, label]) =>
-                <li key={href}><Link href={href}>{label}</Link></li>)}
-            </ul>
-          </nav>)}
       </div>
       <div className="footer-legal">
         <p className="footer-earnings">Results vary. Nothing here is a promise or guarantee of
