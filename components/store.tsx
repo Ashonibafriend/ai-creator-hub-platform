@@ -68,6 +68,16 @@ export function StoreProvider({children}:{children:React.ReactNode}){
     syncedRef.current=next; setS(next); setReady(true);
   },[]);
 
+  // Fresh access grants on return to the tab (e.g. after paying in
+  // another tab): never show stale locked state.
+  useEffect(()=>{
+    if(!PRODUCTION) return;
+    const onFocus=()=>{ if(document.visibilityState==="visible") refresh().catch(()=>{}); };
+    window.addEventListener("focus",onFocus);
+    document.addEventListener("visibilitychange",onFocus);
+    return ()=>{ window.removeEventListener("focus",onFocus);
+      document.removeEventListener("visibilitychange",onFocus); };
+  },[refresh]);
   useEffect(()=>{
     if(PRODUCTION){ refresh().catch(()=>setReady(true)); return; }
     try{ const raw=localStorage.getItem(KEY); if(raw){ const saved=JSON.parse(raw);

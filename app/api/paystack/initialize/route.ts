@@ -4,6 +4,7 @@ import { paystackConfigured } from "@/lib/server/paystack";
 import { resolveAmount } from "@/lib/server/checkout";
 import { dbConfigured, dbInsert, dbSelect } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
+import { checkoutEmail } from "@/lib/payment-access";
 import { PUBLIC } from "../../../../lib/public-config";
 // Start a Paystack checkout. Amount is decided on the server, never by the browser.
 export async function POST(req:NextRequest){
@@ -13,9 +14,10 @@ export async function POST(req:NextRequest){
   if(!user) return NextResponse.json(
     {error:"Please log in first, then try checkout again."},{status:401});
   const { product, couponCode, bump } = await req.json().catch(()=>({}));
+  // Any email in the request body is ignored on purpose.
   if(!(product in PRODUCTS))
     return NextResponse.json({error:"a valid product is required"},{status:400});
-  const email = user.email, userId = user.id;
+  const email = checkoutEmail(user.email), userId = user.id;
   let name = "";
   if (dbConfigured()) {
     const rows = await dbSelect("profiles",

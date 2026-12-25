@@ -51,7 +51,7 @@ export async function resolveAmount(product: ProductId,
 // initialize time. Falls back to list price for payments started before
 // coupons existed. Returns null when the amount does not match.
 export async function expectedAmountKobo(reference: string, product: ProductId,
-  txAmount: number): Promise<{ ok: boolean; couponCode?: string; discountKobo?: number }> {
+  txAmount: number): Promise<{ ok: boolean; found: boolean; couponCode?: string; discountKobo?: number }> {
   if (dbConfigured()) {
     const rows = await dbSelect("payments",
       `reference=eq.${encodeURIComponent(reference)}&select=amount_kobo,coupon_code,discount_kobo`)
@@ -60,8 +60,8 @@ export async function expectedAmountKobo(reference: string, product: ProductId,
     // >= not ===: Paystack may add its fee on top of the price
     // ("pass fee to customer"), so a confirmed tx can exceed the
     // expected amount. Underpayment is still rejected.
-    if (row) return { ok: txAmount >= row.amount_kobo,
+    if (row) return { ok: txAmount >= row.amount_kobo, found: true,
       couponCode: row.coupon_code || undefined, discountKobo: row.discount_kobo || 0 };
   }
-  return { ok: txAmount >= PRICES[product] * 100 };
+  return { ok: txAmount >= PRICES[product] * 100, found: false };
 }
