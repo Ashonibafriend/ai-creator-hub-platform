@@ -901,3 +901,51 @@ body:has(.curriculum-pill) footer.site{
   :root[data-theme="dark"] body{background:#fff}
   :root[data-theme="dark"] .cert-sheet{background:#fff}
 }
+
+/* Clean lesson area (2026-12-25): video → notes → resources → folds */
+.lesson-wrap{max-width:760px}
+.lesson-eyebrow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:.9rem;margin:0 0 6px;color:var(--color-text-muted)}
+.lesson-title{margin:0 0 6px}
+.lesson-sub{margin:0 0 18px}
+.lesson-status-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.low-data-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;
+  font-size:.9rem;cursor:pointer}
+.low-data-toggle input{width:20px;height:20px;accent-color:var(--color-primary)}
+.manual-ts-row{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:.92rem}
+.manual-ts-row input{width:110px;min-height:44px}
+.lesson-notes-card,.lesson-resources-card{margin-top:22px}
+.lesson-card-head{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.lesson-card-head h2{margin:0;font-size:1.35rem;display:flex;align-items:center;gap:8px}
+.note-save-state{display:inline-flex;align-items:center;gap:5px;font-size:.88rem;
+  color:var(--color-text-muted);min-height:24px}
+.lesson-notes-card textarea{width:100%;resize:vertical;line-height:1.55}
+.locked-resource-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.locked-resource-list li{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:14px 16px;border:1.5px dashed var(--color-border);
+  border-radius:var(--radius-lg,16px);background:var(--color-surface-warm)}
+.locked-resource-title{display:inline-flex;align-items:center;gap:9px;font-weight:600}
+.resource-item{padding:16px 0;border-top:1px solid var(--color-border)}
+.resource-item:first-of-type{border-top:0;padding-top:4px}
+.resource-item h3{margin:8px 0}
+.resource-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.lesson-fold{margin-top:18px;border:1px solid var(--color-border);
+  border-radius:var(--radius-xl,20px);background:var(--frost,rgba(255,255,255,.92));
+  padding:0 20px}
+.lesson-fold summary{cursor:pointer;min-height:56px;display:flex;align-items:center;
+  font-family:var(--font-heading);font-size:1.15rem;font-weight:700;
+  list-style:none}
+.lesson-fold summary::-webkit-details-marker{display:none}
+.lesson-fold summary::after{content:"▸";margin-left:auto;color:var(--color-accent);
+  transition:transform .2s ease}
+.lesson-fold[open] summary::after{transform:rotate(90deg)}
+.lesson-fold .lesson-body{padding-bottom:18px}
+.lesson-fold .card,.lesson-fold .locked{margin-top:0!important;margin-bottom:18px}
+.lesson-prev-next{margin:26px 0 8px}
+:root[data-theme="dark"] .locked-resource-list li{background:rgba(255,255,255,.04)}
+@media (prefers-reduced-motion:reduce){.lesson-fold summary::after{transition:none}}
+.lesson-wrap .lesson-status-row{background:transparent;border:0;padding:4px 2px;margin-top:8px}
+.lesson-card-head{flex-wrap:nowrap}
+.lesson-card-head h2{font-size:1.22rem;white-space:nowrap}
+.note-save-state{white-space:nowrap;font-size:.82rem}

@@ -26,6 +26,8 @@ export interface State {
   access: Record<ProductId, boolean>;
   completed: string[];
   lessons: Lesson[]; resources: Resource[];
+  // Titles/kinds only (no body) so free students see what is locked.
+  resourceCatalog: { id: string; lessonSlug: string; kind: string; title: string }[];
   posts: Post[]; comments: Comment[];
   purchases: Purchase[]; bookings: Booking[];
   students: CrmStudent[];

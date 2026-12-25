@@ -28,7 +28,8 @@ const demoInitial: State = {
   user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false,
   submissions:SEED_SUBMISSIONS, certificate:null,
   access:{resources:false,cohort:false,private:false}, completed:[],
-  lessons:SEED_LESSONS, resources:SEED_RESOURCES, posts:SEED_POSTS, comments:SEED_COMMENTS,
+  lessons:SEED_LESSONS, resources:SEED_RESOURCES,
+  resourceCatalog:SEED_RESOURCES.map(r=>({id:r.id,lessonSlug:r.lessonSlug,kind:r.kind,title:r.title})), posts:SEED_POSTS, comments:SEED_COMMENTS,
   purchases:[], bookings:[],
   students:SEED_STUDENTS, announcements:SEED_ANNOUNCEMENTS, dismissedAnnouncements:[],
   coupons:SEED_COUPONS, events:SEED_EVENTS, referralCode:"", referredBy:"",
@@ -41,7 +42,7 @@ const demoInitial: State = {
     welcome:{ ...DEFAULT_WELCOME } },
 };
 // Production starts EMPTY (no examples); hydrate() fills real data.
-const prodInitial: State = { ...demoInitial, submissions:[], lessons:[], resources:[],
+const prodInitial: State = { ...demoInitial, submissions:[], lessons:[], resources:[], resourceCatalog:[],
   posts:[], comments:[], students:[], announcements:[], coupons:[], events:[],
   settings:{ ...demoInitial.settings,
     orderBump:{ enabled:false, price:0, headline:"" } } };

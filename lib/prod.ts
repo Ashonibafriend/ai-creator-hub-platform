@@ -76,19 +76,23 @@ export async function hydrate(rest: Rest, base: State,
   const s: State = { ...base, user: null, onboarding: null, started: [], notes: {},
     playback: {}, lastLesson: "", submissions: [], certificate: null,
     access: { resources: false, cohort: false, private: false }, completed: [],
-    lessons: [], resources: [], posts: [], comments: [], purchases: [], bookings: [],
+    lessons: [], resources: [], resourceCatalog: [], posts: [], comments: [], purchases: [], bookings: [],
     students: [], announcements: [], dismissedAnnouncements: [], coupons: [],
     events: [], referralCode: "", referredBy: "", welcomeDismissedFor: "",
     settings: { ...base.settings,
       orderBump: { enabled: false, price: 0, headline: "" }, // never live until Sam sets it
       referralReward: { enabled: false, note: "" } } };
 
-  const [lessonRows, settingRows] = await Promise.all([
+  const [lessonRows, settingRows, catalogRows] = await Promise.all([
     safe(rest.select("lessons", "select=*&order=position.asc"), []),
     safe(rest.select("settings", "select=key,value"), []),
+    // Titles-only view (supabase/lesson-area.sql); [] until Sam runs it.
+    safe(rest.select("resource_catalog", "select=id,lesson_id,kind,title&order=created_at.asc"), []),
   ]);
   s.lessons = lessonRows.map(lessonFromRow);
   const slugById = new Map(lessonRows.map((r: any) => [r.id, r.slug]));
+  s.resourceCatalog = catalogRows.map((r: any) => ({ id: r.id,
+    lessonSlug: slugById.get(r.lesson_id) || "", kind: r.kind, title: r.title }));
   const idBySlug = new Map(lessonRows.map((r: any) => [r.slug, r.id]));
   (s as any)._lessonIds = Object.fromEntries(idBySlug);
   for (const row of settingRows) {

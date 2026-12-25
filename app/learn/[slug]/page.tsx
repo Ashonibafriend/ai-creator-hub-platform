@@ -1,28 +1,41 @@
 "use client";
-// Lesson player (upgraded 2026-12-20): prev/next, mark complete, private
-// notes, written-lesson transcript, copy-prompt, low-data tap-to-load,
-// resume where the host honestly allows it, and the paid-only assignment.
-// Resume honesty: direct MP4/HLS saves real playback seconds; iframe embeds
-// (YouTube/Vimeo/etc.) cannot report position to us, so we store the
-// last-opened lesson plus a manual timestamp note — never fake resume.
+// Lesson player — clean course area (Sam, 2026-12-25): video, your notes
+// directly under it (private, synced to the account across devices via
+// public.lesson_notes), then this lesson's resources (titles visible to
+// everyone; content only after the ₦1,500 Resources + Community unlock —
+// enforced by RLS, free students never receive the body). Written lesson
+// and assignment live in quiet collapsibles below.
+// Resume honesty: direct MP4/HLS saves real playback seconds; iframe
+// embeds cannot report position, so we keep last-opened + manual note.
 import { use, useEffect, useRef, useState } from "react"; import Link from "next/link";
 import { useStore, recordEvent } from "@/components/store";
-import { CopyButton, LockedBox, NeedLogin } from "@/components/ui";
+import { BuyButton, CopyButton, SkeletonPage } from "@/components/ui";
 import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed } from "@/lib/video";
-import { IconCheck, IconCheckCircle, IconCircle, IconList, IconNote, IconPlay, IconX } from "@/components/icons";
+import { naira } from "@/lib/config";
+import { IconCheck, IconCheckCircle, IconCircle, IconDownload, IconList,
+  IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
 
 const fmt = (sec:number)=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
 
+function downloadText(title:string, body:string){
+  const url=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a");
+  a.href=url; a.download=`${title.replace(/[^\w\- ]+/g,"").trim()||"resource"}.txt`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+
 export default function Learn({params}:{params:Promise<{slug:string}>}){
-  const {slug}=use(params); const {s,set}=useStore();
+  const {slug}=use(params); const {s,set,ready}=useStore();
   const [videoLoaded,setVideoLoaded]=useState(false);
   const [speed,setSpeed]=useState(1);
-  const [noteSaved,setNoteSaved]=useState(false);
+  const [noteState,setNoteState]=useState<"idle"|"saving"|"saved">("idle");
   const [curriculum,setCurriculum]=useState(false);
   const pillRef=useRef<HTMLButtonElement>(null);
   const sheetCloseRef=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{ setCurriculum(false); },[slug]);
+  const noteTimer=useRef<any>(null);
+  useEffect(()=>{ setCurriculum(false); setVideoLoaded(false); setNoteState("idle"); },[slug]);
+  useEffect(()=>()=>clearTimeout(noteTimer.current),[]);
   useEffect(()=>{
     if(!curriculum) return;
     sheetCloseRef.current?.focus();
@@ -35,45 +48,38 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const lastSave=useRef(0);
   const lesson=s.lessons.find(l=>l.slug===slug);
   const userEmail=s.user?.email;
-  useEffect(()=>{ setVideoLoaded(false); },[slug]);
   useEffect(()=>{ // remember last-opened lesson (resume entry point)
     if(userEmail && lesson) set(x=>({...x,lastLesson:slug,
       started:x.started.includes(slug)?x.started:[...x.started,slug]}));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[slug,userEmail]);
+  if(!ready) return <SkeletonPage label="Loading lesson…"/>;
   if(!lesson) return <section><div className="wrap"><h1>Lesson not found</h1><p><Link href="/course">See all lessons</Link></p></div></section>;
-  if(!s.user) return <NeedLogin what={`watch Lesson ${lesson.n}: ${lesson.title}`}/>;
   const embed=buildEmbed(lesson.videoProvider,lesson.videoId);
   const done=s.completed.includes(slug);
+  const paid=s.access.resources;
   const resources=s.resources.filter(r=>r.lessonSlug===slug);
+  // Free students get titles only (catalog view); fall back to generic
+  // prompt-pack/checklist rows until resources are loaded/catalogued.
+  const catalog=s.resourceCatalog.filter(r=>r.lessonSlug===slug);
+  const lockedTitles=catalog.length?catalog:[
+    {id:"pp",kind:"Prompt pack",title:`Lesson ${lesson.n} prompt pack`},
+    {id:"cl",kind:"Guide",title:`Lesson ${lesson.n} step-by-step checklist`}];
   const prev=s.lessons.find(l=>l.n===lesson.n-1);
   const next=s.lessons.find(l=>l.n===lesson.n+1);
   const saved=s.playback[slug];
   const showVideo=embed && (!s.lowData || videoLoaded);
-  const prevNext=<nav className="prev-next" aria-label="Lesson navigation">
-    {prev ? <Link className="btn ghost small" href={`/learn/${prev.slug}`}>← Lesson {prev.n}: {prev.title}</Link>
-          : <span/>}
-    {next ? <Link className="btn ghost small" href={`/learn/${next.slug}`}>Lesson {next.n}: {next.title} →</Link>
-          : <Link className="btn ghost small" href="/certificate">Your certificate →</Link>}
-  </nav>;
-  return <section><div className="wrap">
-    <p className="small"><Link href="/course">← All lessons</Link> · Lesson {lesson.n} of 9</p>
-    <h1>{lesson.title}</h1>{lesson.subtitle && <p className="lead">{lesson.subtitle}</p>}
-    {prevNext}
-    <div className="player-tools">
-      <label className="toggle-row">
-        <input type="checkbox" checked={s.lowData}
-          onChange={e=>set(x=>({...x,lowData:e.target.checked}))}/>
-        <span className="toggle-text"><strong>Low-data mode</strong>
-          <span className="small muted">Text first — video loads only when you tap</span></span>
-      </label>
-      {embed?.kind==="video" && <label className="speed-row">Speed
-        <select aria-label="Playback speed" value={speed}
-          onChange={e=>{const v=Number(e.target.value);setSpeed(v);
-            if(videoRef.current) videoRef.current.playbackRate=v;}}>
-          {[0.75,1,1.25,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}
-        </select></label>}
-    </div>
+  const toggleDone=()=>set(x=>done?{...x,completed:x.completed.filter(c=>c!==slug)}
+    :recordEvent({...x,completed:[...x.completed,slug]},"lesson_complete",{lessonSlug:slug}));
+  return <section><div className="wrap lesson-wrap">
+    <p className="lesson-eyebrow-row">
+      <Link href="/course">← All lessons</Link>
+      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of 9</span>
+      {done && <span className="free-pill done"><IconCheck size={13}/> Completed</span>}
+    </p>
+    <h1 className="lesson-title">{lesson.title}</h1>
+    {lesson.subtitle && <p className="lead lesson-sub">{lesson.subtitle}</p>}
+
     {embed ? (showVideo ? <div className="player" style={{padding:0}}>
         {embed.kind==="iframe"
           ? <iframe src={embed.src} title={`${lesson.title} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen/>
@@ -89,83 +95,141 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       : <div className="player"><div>
           <p className="lock-icon" aria-hidden="true"><IconPlay size={36}/></p>
           <h3>Video paused to save your data</h3>
-          <p className="muted">Read the written lesson below first. Tap when you are ready to watch.</p>
+          <p className="muted">Tap when you are ready to watch.</p>
           <button className="btn" onClick={()=>setVideoLoaded(true)}>
             <IconPlay size={17}/> Load video</button>
         </div></div>)
     : <div className="player"><div>
         <img src={lesson.image} alt={`Illustration for Lesson ${lesson.n}: ${lesson.title}`} style={{borderRadius:8,maxHeight:260,objectFit:"cover",width:"100%"}}/>
         <h3>Video coming soon</h3>
-        <p className="muted">Sam is recording this lesson. The full written lesson is below — you can start learning now.
-        (Admin: paste a YouTube, Vimeo, Bunny, Cloudflare, Mux, Wistia, SproutVideo or direct video link in Admin → Lessons.)</p>
+        <p className="muted">Sam is recording this lesson. Your notes and the written lesson below are ready now.</p>
       </div></div>}
+
     <div className="lesson-status-row">
-      {embed?.kind==="video" && saved?.seconds>5
-        ? <p className="small muted" style={{margin:0}} role="status">Resumed at {fmt(saved.seconds)} — your saved position.</p>
-        : <p className="small muted" style={{margin:0}} role="status">Lesson {lesson.n} of 9{done?" · completed":""}</p>}
-      <button type="button" className="btn ghost small" aria-pressed={done}
-        onClick={()=>set(x=>done?{...x,completed:x.completed.filter(c=>c!==slug)}
-          :recordEvent({...x,completed:[...x.completed,slug]},"lesson_complete",{lessonSlug:slug}))}>
-        {done?<><IconCheck size={15}/> Completed</>:"Mark complete"}</button>
+      <p className="small muted" style={{margin:0}} role="status">
+        {embed?.kind==="video" && saved?.seconds>5
+          ? `Resumed at ${fmt(saved.seconds)}`
+          : `Lesson ${lesson.n} of 9${done?" · completed":""}`}</p>
+      <span className="lesson-status-actions">
+        <label className="low-data-toggle">
+          <input type="checkbox" checked={s.lowData}
+            onChange={e=>set(x=>({...x,lowData:e.target.checked}))}/>
+          <span>Low-data</span>
+        </label>
+        {embed?.kind==="video" && <label className="speed-row">Speed
+          <select aria-label="Playback speed" value={speed}
+            onChange={e=>{const v=Number(e.target.value);setSpeed(v);
+              if(videoRef.current) videoRef.current.playbackRate=v;}}>
+            {[0.75,1,1.25,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}
+          </select></label>}
+        {s.user
+          ? <button type="button" className="btn ghost small" aria-pressed={done} onClick={toggleDone}>
+              {done?<><IconCheck size={15}/> Completed</>:"Mark complete"}</button>
+          : <Link className="btn ghost small" href="/signup">Create free account</Link>}
+      </span>
     </div>
-    {embed?.kind==="iframe" && <div className="card" style={{marginTop:16}}>
-      <label htmlFor="manual-ts">Where did you stop? (timestamp note)</label>
-      <p className="field-hint">Embedded players don&apos;t share your position with us,
-        so note it here (e.g. 4:35) and jump back next time. We saved this lesson
-        as your last-opened lesson.</p>
+    {embed?.kind==="iframe" && s.user && <p className="manual-ts-row">
+      <label htmlFor="manual-ts">Where did you stop?</label>
       <input id="manual-ts" inputMode="numeric" placeholder="e.g. 4:35"
         defaultValue={saved?.manualNote||""}
         onBlur={e=>set(x=>({...x,playback:{...x.playback,[slug]:
           {seconds:x.playback[slug]?.seconds||0,manualNote:e.target.value.trim(),
            updatedAt:new Date().toISOString()}}}))}/>
-    </div>}
-    <div className="side" style={{marginTop:28}}><div className="lesson-body">
-      <h2>Lesson transcript &amp; written lesson</h2>
-      <p className="small muted">Read instead of watching when data is tight — everything in the video is written here.</p>
-      <h3>About this lesson</h3>{lesson.intro.map((p,i)=><p key={i}>{p}</p>)}
-      <h3>{lesson.definitionTitle||"What it is"}</h3>{lesson.definition.map((p,i)=><p key={i}>{p}</p>)}
-      {lesson.definitionPoints.map(([t,d])=><p key={t}><strong>{t}:</strong> {d}</p>)}
-      {lesson.definitionClose && <p>{lesson.definitionClose}</p>}
-      <h3>What it is used for</h3><p>{lesson.purposeLead}</p>
-      <ul>{lesson.purpose.map(([t,d])=><li key={t}><strong>{t}</strong> — {d}</li>)}</ul>
-      <h3>Who this is for</h3><p>{lesson.audienceLead}</p>
-      <ul>{lesson.audience.map(a=><li key={a}>{a}</li>)}</ul>
-      {lesson.audienceClose && <p>{lesson.audienceClose}</p>}
-      <h3>Step-by-step workflow</h3>
-      <ol className="step-list">{lesson.steps.map(([t,d])=><li key={t}><strong>{t}.</strong> {d}</li>)}</ol>
-      <p><button className="btn" aria-pressed={done}
-        onClick={()=>set(x=>done?{...x,completed:x.completed.filter(c=>c!==slug)}
-          :recordEvent({...x,completed:[...x.completed,slug]},"lesson_complete",{lessonSlug:slug}))}>
-        {done?<><IconCheck size={17}/> Completed — tap to undo</>:"Mark lesson complete"}</button></p>
-      <p className="small muted" role="status">{done
-        ? `Lesson ${lesson.n} of 9 marked complete. ${next?`Next: Lesson ${next.n}.`:"That was the final lesson — your certificate is ready."}`
-        : `Lesson ${lesson.n} of 9 — mark it complete when you have practised the workflow.`}</p>
-      {prevNext}
-      <div id="assignment"><AssignmentPanel lesson={lesson} hideTeaser/></div>
-    </div><aside>
-      <h2>Lesson resources</h2>
-      {s.access.resources
-        ? resources.map(r=><div className="card" key={r.id} style={{marginBottom:16}}>
-            <span className="badge">{r.kind}</span>{r.example && <> <span className="badge lock">Example content</span></>}
-            <h3>{r.title}</h3><pre>{r.body}</pre>
-            <CopyButton text={r.body} label={r.kind==="Prompt pack"?"Copy prompt":"Copy checklist"}/></div>)
-        : <LockedBox title="Unlock everything for this lesson">
-            <p>The copy-and-paste <strong>prompt pack</strong>, the step-by-step <strong>checklist</strong>,
-            the <strong>assignment with feedback from Sam</strong>, and the <strong>student community</strong> —
-            all part of Resources + Community. The lesson above stays free.</p></LockedBox>}
-      <div className="card" style={{marginTop:16}}>
-        <h3><IconNote size={18}/> Your private notes</h3>
-        <p className="small muted">Only you see these.</p>
-        <label htmlFor="lesson-notes">Notes for Lesson {lesson.n}</label>
-        <textarea id="lesson-notes" value={s.notes[slug]||""}
-          placeholder="Ideas, prompts that worked, things to try…"
-          onChange={e=>{setNoteSaved(false);
-            set(x=>({...x,notes:{...x.notes,[slug]:e.target.value}}));}}
-          onBlur={()=>setNoteSaved(true)}/>
-        {noteSaved && (s.notes[slug]||"").trim() &&
-          <p className="form-status" role="status"><IconCheck size={15}/> Notes saved.</p>}
+    </p>}
+
+    <div className="card lesson-notes-card">
+      <div className="lesson-card-head">
+        <h2><IconNote size={19}/> Your notes</h2>
+        {s.user && <span className="note-save-state" role="status" aria-live="polite">
+          {noteState==="saving"?"Saving…"
+            :noteState==="saved"?<><IconCheck size={14}/> Saved</>
+            :(s.notes[slug]||"").trim()?<><IconCheck size={14}/> Saved to your account</>:""}</span>}
       </div>
-    </aside></div>
+      {s.user ? <>
+        <label className="sr-only" htmlFor="lesson-notes">Notes for Lesson {lesson.n}</label>
+        <textarea id="lesson-notes" rows={5} value={s.notes[slug]||""}
+          placeholder="Jot it down while you watch — ideas, prompts that worked, things to try…"
+          onChange={e=>{ const v=e.target.value; setNoteState("saving");
+            set(x=>({...x,notes:{...x.notes,[slug]:v}}));
+            clearTimeout(noteTimer.current);
+            noteTimer.current=setTimeout(()=>setNoteState("saved"),900); }}/>
+        <p className="small muted" style={{margin:"8px 0 0"}}>
+          Private to you. Saved to your account automatically — open this
+          lesson on your phone or laptop and your notes are here.</p>
+      </> : <>
+        <p className="muted" style={{marginTop:0}}>Jot down what you learn as you watch.
+          Notes save to your free account, so they follow you from phone to laptop.</p>
+        <p style={{margin:0}}><Link className="btn" href="/signup">Create free account to save notes</Link>{" "}
+          <Link href="/login">Log in</Link></p>
+      </>}
+    </div>
+
+    <div className="card lesson-resources-card">
+      <div className="lesson-card-head">
+        <h2>Resources for this lesson</h2>
+        {paid
+          ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
+          : <span className="badge lock"><IconLock size={13}/> Paid</span>}
+      </div>
+      {paid ? (resources.length ? resources.map(r=>
+        <article className="resource-item" key={r.id}>
+          <span className="badge">{r.kind}</span>
+          {r.example && <> <span className="badge lock">Example content</span></>}
+          <h3>{r.title}</h3><pre>{r.body}</pre>
+          <p className="resource-actions">
+            <CopyButton text={r.body} label={r.kind==="Prompt pack"?"Copy prompt":"Copy checklist"}/>
+            <button type="button" className="btn ghost small"
+              onClick={()=>downloadText(r.title,r.body)}>
+              <IconDownload size={15}/> Download</button>
+          </p>
+        </article>)
+        : <p className="muted" style={{margin:0}}>Resources for this lesson are being
+            prepared — your unlock already covers them, they will appear here.</p>)
+      : <>
+        <ul className="locked-resource-list">
+          {lockedTitles.map(r=><li key={r.id}>
+            <span className="locked-resource-title"><IconLock size={16}/> {r.title}</span>
+            <span className="badge lock">{r.kind}</span>
+          </li>)}
+        </ul>
+        <p className="muted">The copy-and-paste prompts and checklist for this
+          lesson, plus assignments with feedback from Sam and the student
+          community. The lesson itself stays free.</p>
+        <p style={{marginBottom:0}}>
+          <BuyButton product="resources"
+            label={`Unlock with Resources + Community — ${naira(s.settings.prices.resources)}`}/></p>
+      </>}
+    </div>
+
+    <details className="lesson-fold">
+      <summary>Written lesson</summary>
+      <div className="lesson-body">
+        <p className="small muted">Read instead of watching when data is tight — everything in the video is written here.</p>
+        <h3>About this lesson</h3>{lesson.intro.map((p,i)=><p key={i}>{p}</p>)}
+        <h3>{lesson.definitionTitle||"What it is"}</h3>{lesson.definition.map((p,i)=><p key={i}>{p}</p>)}
+        {lesson.definitionPoints.map(([t,d])=><p key={t}><strong>{t}:</strong> {d}</p>)}
+        {lesson.definitionClose && <p>{lesson.definitionClose}</p>}
+        <h3>What it is used for</h3><p>{lesson.purposeLead}</p>
+        <ul>{lesson.purpose.map(([t,d])=><li key={t}><strong>{t}</strong> — {d}</li>)}</ul>
+        <h3>Who this is for</h3><p>{lesson.audienceLead}</p>
+        <ul>{lesson.audience.map(a=><li key={a}>{a}</li>)}</ul>
+        {lesson.audienceClose && <p>{lesson.audienceClose}</p>}
+        <h3>Step-by-step workflow</h3>
+        <ol className="step-list">{lesson.steps.map(([t,d])=><li key={t}><strong>{t}.</strong> {d}</li>)}</ol>
+      </div>
+    </details>
+
+    <details className="lesson-fold">
+      <summary>Assignment{paid?"":" — paid students"}</summary>
+      <AssignmentPanel lesson={lesson}/>
+    </details>
+
+    <nav className="prev-next lesson-prev-next" aria-label="Lesson navigation">
+      {prev ? <Link className="btn ghost small" href={`/learn/${prev.slug}`}>← Lesson {prev.n}: {prev.title}</Link>
+            : <span/>}
+      {next ? <Link className="btn ghost small" href={`/learn/${next.slug}`}>Lesson {next.n}: {next.title} →</Link>
+            : <Link className="btn ghost small" href="/certificate">Your certificate →</Link>}
+    </nav>
   </div>
   <button ref={pillRef} type="button" className="curriculum-pill"
     aria-haspopup="dialog" aria-expanded={curriculum}
