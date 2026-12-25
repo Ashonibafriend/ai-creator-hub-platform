@@ -45,3 +45,9 @@ export const IconSearch = (p: P) => base(p, <><circle cx="11" cy="11" r="6.5" />
 export const IconX = (p: P) => base(p, <path d="M6 6l12 12M18 6L6 18" />);
 export const IconEye = (p: P) => base(p, <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></>);
 export const IconEyeOff = (p: P) => base(p, <><path d="M4 4l16 16"/><path d="M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.7"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></>);
+export const IconMenu = (p: P) => base(p, <><path d="M4 7h16M4 12h16M4 17h16" /></>);
+export const IconList = (p: P) => base(p, <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none" /><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none" /></>);
+export const IconHome = (p: P) => base(p, <><path d="M4 11l8-7 8 7" /><path d="M6 9.5V20h12V9.5" /><path d="M10 20v-5h4v5" /></>);
+export const IconSparkle = (p: P) => base(p, <><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></>);
+export const IconGradCap = (p: P) => base(p, <><path d="M2.5 9.5L12 5l9.5 4.5L12 14z" /><path d="M6.5 11.5V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4.5" /><path d="M21.5 9.5V15" /></>);
+export const IconShield = (p: P) => base(p, <><path d="M12 3l7 2.5V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.5z" /><path d="M9 11.5l2.2 2.2L15.5 9.4" /></>);

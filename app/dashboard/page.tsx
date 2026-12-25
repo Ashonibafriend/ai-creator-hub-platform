@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/store";
 import { NeedLogin, SkeletonPage } from "@/components/ui";
-import { IconAward, IconCheck, IconCheckCircle, IconCircle, IconHeart, IconLock, IconSend, IconTarget } from "@/components/icons";
+import { IconAward, IconCheck, IconCheckCircle, IconCircle, IconHeart, IconLock, IconSend, IconSparkle, IconTarget } from "@/components/icons";
 import { goalInfo } from "@/lib/features";
 import { WinsShowcase } from "@/components/assignments";
 import { AnnouncementBanners, ReferralCard } from "@/components/owner";
@@ -120,11 +120,16 @@ export default function Dashboard(){
         return <div className="lesson-row" key={l.slug}>
           <span className={isDone?"tick":"todo"} aria-hidden="true">{isDone?<IconCheckCircle size={24}/>:<IconCircle size={24}/>}</span>
           <div className="grow">
-            <p className="small muted" style={{margin:0}}>Lesson {l.n} of {total}
-              {isDone && <> · <span className="badge">Completed</span></>}
-              {isNext && done>0 && <> · <span className="badge">Up next</span></>}
-            </p>
+            <p className="lesson-eyebrow" style={{margin:0}}>Lesson {l.n}</p>
             <h3>{l.title}</h3>
+            <p className="lesson-meta" style={{margin:"2px 0 6px"}}>
+              <span>{l.steps.length} steps</span><span>{done} of {total} done</span>
+            </p>
+            <p className="lesson-pills" style={{margin:0}}>
+              {isDone ? <span className="free-pill done"><IconCheck size={13}/> Completed</span>
+                : <span className="free-pill"><IconSparkle size={13}/> Free lesson</span>}
+              {isNext && done>0 && <span className="badge">Up next</span>}
+            </p>
           </div>
           <Link className={`btn small${isDone?" ghost":""}`} href={`/learn/${l.slug}`}>
             {isDone?"Review":isNext?(done===0?"Start":"Continue"):"Watch free"}</Link>

@@ -6,8 +6,10 @@ import { useStore, recordEvent, PRODUCTION } from "./store";
 import { freshSession } from "@/lib/supabase";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import type { Lesson } from "@/lib/seed";
-import { IconBook, IconCard, IconChart, IconCheck, IconDashboard, IconFolder,
-  IconEye, IconEyeOff, IconLock, IconPlay, IconSettings, IconUser, IconUsers } from "./icons";
+import { IconAward, IconBook, IconCalendar, IconCard, IconChart, IconCheck,
+  IconDashboard, IconFolder, IconGradCap, IconHome, IconList, IconMenu, IconNote,
+  IconEye, IconEyeOff, IconLock, IconPlay, IconSettings, IconShield, IconSparkle,
+  IconTag, IconUser, IconUsers, IconX } from "./icons";
 
 const STUDENT_NAV = [
   ["/dashboard", "Dashboard", IconDashboard],
@@ -30,12 +32,28 @@ function isActive(path: string, href: string) {
     : path === href || path.startsWith(href + "/");
 }
 
+type DrawerItem = { href: string; label: string; Icon: (p: { size?: number }) => React.ReactNode;
+  badge?: string; badgeKind?: "free" | "price" | "done"; locked?: boolean };
+
 export function Header() {
-  const { s } = useStore(); const router = useRouter(); const path = usePathname() || "/";
+  const { s } = useStore(); const path = usePathname() || "/";
+  const [drawer, setDrawer] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
   const cur = (href: string) => isActive(path, href) ? "page" as const : undefined;
+  useEffect(() => { setDrawer(false); }, [path]);
+  const closeDrawer = () => { setDrawer(false); burgerRef.current?.focus(); };
+  const paid = s.access.resources;
+  const badge = !s.user ? null
+    : s.user.role === "admin" ? "Lecturer" : paid ? "Paid" : "Free account";
   return <>
-    <header className="site"><div className="wrap nav">
-      <Link className="logo" href="/" aria-label="AI Creator Hub — home"><span className="logo-mark" aria-hidden="true">A</span>AI CREATOR&nbsp;<span>HUB</span></Link>
+    <header className="site"><div className="nav">
+      <button ref={burgerRef} type="button" className="icon-btn burger"
+        aria-label="Open menu" aria-haspopup="dialog" aria-expanded={drawer}
+        onClick={() => setDrawer(true)}><IconMenu size={22} /></button>
+      <Link className="logo" href="/" aria-label="AI Creator Hub — home">
+        <span className="logo-mark" aria-hidden="true">A</span>
+        <span className="logo-word">AI CREATOR&nbsp;<span>HUB</span></span></Link>
+      {badge && <span className={`account-badge${badge === "Paid" ? " paid" : ""}`}>{badge}</span>}
       <nav aria-label="Main">
         <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
         <Link className="hide-mobile" href="/pricing" aria-current={cur("/pricing")}>Resources</Link>
@@ -43,15 +61,16 @@ export function Header() {
         <Link className="hide-mobile" href="/cohort" aria-current={cur("/cohort")}>Cohort</Link>
         <Link className="hide-mobile" href="/private" aria-current={cur("/private")}>Private Lessons</Link>
         {s.user ? <>
-          <Link className="hide-mobile" href="/dashboard" aria-current={cur("/dashboard")}>My Dashboard</Link>
-          {s.user.role === "admin" && <Link className="hide-mobile" href="/admin" aria-current={cur("/admin")}>Admin</Link>}
+          {s.user.role === "student" && !paid &&
+            <Link className="btn small header-cta" href="/pricing">Unlock {naira(s.settings.prices.resources)}</Link>}
           <Link className="avatar-link" href="/profile" aria-current={cur("/profile")}
             aria-label={`Your profile, ${s.user.name}`}>
             <span className="avatar" aria-hidden="true">{(s.user.name.trim()[0] || "S").toUpperCase()}</span>
             <span className="avatar-name">{s.user.name.split(" ")[0]}</span></Link>
-        </> : <><Link href="/login" aria-current={cur("/login")}>Log in</Link>
-          <Link href="/signup" aria-current={cur("/signup")}><strong>Start Free</strong></Link></>}
+        </> : <><Link className="login-link" href="/login" aria-current={cur("/login")}>Log in</Link>
+          <Link className="btn small header-cta" href="/signup" aria-current={cur("/signup")}>Start free</Link></>}
       </nav></div></header>
+    {drawer && <Drawer onClose={closeDrawer} />}
     {s.user && <nav className="bottom-nav" aria-label={s.user.role === "admin" ? "Admin" : "Student"}>
       {(s.user.role === "admin" ? ADMIN_NAV : STUDENT_NAV).map(([href, label, Icon]) =>
         <Link key={href} href={href} aria-current={cur(href)}>
@@ -59,6 +78,118 @@ export function Header() {
         </Link>)}
     </nav>}
   </>;
+}
+
+// Slide-in navigation drawer (ACS-inspired, our identity): grouped links,
+// lock + price badges on paid areas so students see what unlocking gives.
+// Basic focus management: focus moves to Close on open, Esc/backdrop/link
+// close it, focus returns to the hamburger.
+function Drawer({ onClose }: { onClose: () => void }) {
+  const { s } = useStore(); const path = usePathname() || "/";
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev; };
+  }, [onClose]);
+  const paid = s.access.resources;
+  const price = (p: ProductId) => naira(s.settings.prices[p]);
+  const unlockItem = (href: string, label: string, Icon: DrawerItem["Icon"]): DrawerItem =>
+    paid ? { href, label, Icon, badge: "Unlocked", badgeKind: "done" }
+         : { href, label, Icon, badge: price("resources"), badgeKind: "price", locked: true };
+  const groups: { title: string; items: DrawerItem[] }[] =
+    s.user?.role === "admin" ? [
+      { title: "Lecturer", items: [
+        { href: "/admin", label: "KPIs", Icon: IconChart },
+        { href: "/admin/lessons", label: "Lessons", Icon: IconPlay },
+        { href: "/admin/resources", label: "Resources", Icon: IconFolder },
+        { href: "/admin/students", label: "Students", Icon: IconUsers },
+        { href: "/admin/payments", label: "Payments", Icon: IconCard },
+        { href: "/admin/submissions", label: "Submissions", Icon: IconNote },
+        { href: "/admin/moderation", label: "Moderation", Icon: IconShield },
+        { href: "/admin/coupons", label: "Coupons", Icon: IconTag },
+        { href: "/admin/settings", label: "Settings", Icon: IconSettings },
+      ]},
+      { title: "View the school", items: [
+        { href: "/dashboard", label: "Student dashboard", Icon: IconDashboard },
+        { href: "/course", label: "Free course", Icon: IconGradCap, badge: "9 free", badgeKind: "free" },
+        { href: "/community", label: "Community", Icon: IconUsers },
+        { href: "/profile", label: "Profile", Icon: IconUser },
+      ]},
+    ] : [
+      { title: "Learn", items: [
+        ...(s.user ? [{ href: "/dashboard", label: "Your dashboard", Icon: IconDashboard }] : []),
+        { href: "/course", label: "Free course", Icon: IconGradCap, badge: "9 free lessons", badgeKind: "free" as const },
+        ...(s.user ? [{ href: "/certificate", label: "Your certificate", Icon: IconAward }] : []),
+      ]},
+      { title: "Unlock more", items: [
+        unlockItem("/resources", "Prompt packs & guides", IconFolder),
+        unlockItem("/community", "Student community", IconUsers),
+        unlockItem("/assignments", "Assignments & feedback", IconNote),
+        s.access.cohort
+          ? { href: "/cohort-room", label: "Cohort room", Icon: IconCalendar, badge: "You're in", badgeKind: "done" as const }
+          : { href: "/cohort", label: "1-Month Cohort", Icon: IconCalendar, badge: price("cohort"), badgeKind: "price" as const, locked: true },
+        s.access.private
+          ? { href: "/my-sessions", label: "My private sessions", Icon: IconSparkle, badge: "Active", badgeKind: "done" as const }
+          : { href: "/private", label: "Private 1-on-1", Icon: IconSparkle, badge: price("private"), badgeKind: "price" as const, locked: true },
+      ]},
+      { title: "Account", items: s.user ? [
+        { href: "/profile", label: "Profile", Icon: IconUser },
+        { href: "/purchases", label: "My purchases", Icon: IconCard },
+        { href: "/pricing", label: "Pricing", Icon: IconTag },
+        { href: "/about", label: "About Sam", Icon: IconHome },
+      ] : [
+        { href: "/signup", label: "Create free account", Icon: IconSparkle },
+        { href: "/login", label: "Log in", Icon: IconUser },
+        { href: "/pricing", label: "Pricing", Icon: IconTag },
+        { href: "/about", label: "About Sam", Icon: IconHome },
+      ]},
+    ];
+  return <div className="drawer-backdrop" onClick={onClose}>
+    <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu"
+      onClick={e => e.stopPropagation()}>
+      <div className="drawer-head">
+        <span className="logo-mark" aria-hidden="true">A</span>
+        <span className="drawer-title">AI Creator Hub</span>
+        <button ref={closeRef} type="button" className="icon-btn drawer-close"
+          aria-label="Close menu" onClick={onClose}><IconX size={20} /></button>
+      </div>
+      <div className="drawer-account">
+        {s.user ? <>
+          <span className="avatar big" aria-hidden="true">{(s.user.name.trim()[0] || "S").toUpperCase()}</span>
+          <span className="drawer-account-text">
+            <strong>{s.user.name}</strong>
+            <span className="small muted">{s.user.role === "admin" ? "Lecturer account"
+              : paid ? "Paid — everything unlocked" : "Free account"}</span>
+          </span>
+        </> : <>
+          <span className="avatar big" aria-hidden="true"><IconGradCap size={22} /></span>
+          <span className="drawer-account-text">
+            <strong>Welcome</strong>
+            <span className="small muted">All 9 lessons are free</span>
+          </span>
+        </>}
+      </div>
+      <nav aria-label="Menu">
+        {groups.map(g => <div key={g.title} className="drawer-group">
+          <p className="drawer-group-title">{g.title}</p>
+          {g.items.map(it => <Link key={it.href + it.label} href={it.href}
+            className="drawer-item" onClick={onClose}
+            aria-current={isActive(path, it.href) ? "page" : undefined}>
+            <span className="drawer-item-icon" aria-hidden="true"><it.Icon size={21} /></span>
+            <span className="drawer-item-label">{it.label}</span>
+            {it.badge && <span className={`drawer-badge ${it.badgeKind || ""}`}>
+              {it.locked && <IconLock size={12} />}{it.badgeKind === "done" && <IconCheck size={12} />}
+              {it.badge}</span>}
+          </Link>)}
+        </div>)}
+      </nav>
+    </div>
+  </div>;
 }
 export function Footer() {
   return <footer className="site"><div className="wrap">
@@ -71,14 +202,24 @@ export function Footer() {
 }
 export function LessonCard({ lesson }: { lesson: Lesson }) {
   const { s } = useStore(); const done = s.completed.includes(lesson.slug);
+  const doneCount = s.lessons.filter(l => s.completed.includes(l.slug)).length;
   return <article className="card lesson-card">
     <Link className="lesson-card-link" href={`/learn/${lesson.slug}`}
       aria-label={`Watch free lesson ${lesson.n}: ${lesson.title}`}>
       <img src={lesson.image} alt="" loading="lazy" />
       <span className="lesson-card-body">
-        <span className="small muted">Lesson {lesson.n} of 9 {done && <span className="badge"><IconCheck size={14} /> Completed</span>}</span>
+        <span className="lesson-eyebrow">Lesson {lesson.n}</span>
         <span className="lesson-card-title">{lesson.title}</span>
         {lesson.subtitle && <span className="lesson-card-sub">{lesson.subtitle}</span>}
+        <span className="lesson-meta">
+          <span>{lesson.steps.length} steps</span>
+          <span>{s.user ? `${doneCount} of 9 done` : "Written lesson included"}</span>
+        </span>
+        <span className="lesson-pills">
+          {done
+            ? <span className="free-pill done"><IconCheck size={13} /> Completed</span>
+            : <span className="free-pill"><IconSparkle size={13} /> Free lesson</span>}
+        </span>
         <span className="lesson-card-cta">Watch free lesson →</span>
       </span>
     </Link>

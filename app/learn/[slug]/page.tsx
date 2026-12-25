@@ -10,7 +10,7 @@ import { useStore, recordEvent } from "@/components/store";
 import { CopyButton, LockedBox, NeedLogin } from "@/components/ui";
 import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed } from "@/lib/video";
-import { IconCheck, IconNote, IconPlay } from "@/components/icons";
+import { IconCheck, IconCheckCircle, IconCircle, IconList, IconNote, IconPlay, IconX } from "@/components/icons";
 
 const fmt = (sec:number)=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
 
@@ -19,6 +19,18 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const [videoLoaded,setVideoLoaded]=useState(false);
   const [speed,setSpeed]=useState(1);
   const [noteSaved,setNoteSaved]=useState(false);
+  const [curriculum,setCurriculum]=useState(false);
+  const pillRef=useRef<HTMLButtonElement>(null);
+  const sheetCloseRef=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{ setCurriculum(false); },[slug]);
+  useEffect(()=>{
+    if(!curriculum) return;
+    sheetCloseRef.current?.focus();
+    const onKey=(e:KeyboardEvent)=>{ if(e.key==="Escape"){ setCurriculum(false); pillRef.current?.focus(); } };
+    document.addEventListener("keydown",onKey);
+    const prev=document.body.style.overflow; document.body.style.overflow="hidden";
+    return ()=>{ document.removeEventListener("keydown",onKey); document.body.style.overflow=prev; };
+  },[curriculum]);
   const videoRef=useRef<HTMLVideoElement>(null);
   const lastSave=useRef(0);
   const lesson=s.lessons.find(l=>l.slug===slug);
@@ -87,8 +99,15 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         <p className="muted">Sam is recording this lesson. The full written lesson is below — you can start learning now.
         (Admin: paste a YouTube, Vimeo, Bunny, Cloudflare, Mux, Wistia, SproutVideo or direct video link in Admin → Lessons.)</p>
       </div></div>}
-    {embed?.kind==="video" && saved?.seconds>5 &&
-      <p className="small muted" role="status">Resuming from {fmt(saved.seconds)} — your saved position on this device.</p>}
+    <div className="lesson-status-row">
+      {embed?.kind==="video" && saved?.seconds>5
+        ? <p className="small muted" style={{margin:0}} role="status">Resumed at {fmt(saved.seconds)} — your saved position.</p>
+        : <p className="small muted" style={{margin:0}} role="status">Lesson {lesson.n} of 9{done?" · completed":""}</p>}
+      <button type="button" className="btn ghost small" aria-pressed={done}
+        onClick={()=>set(x=>done?{...x,completed:x.completed.filter(c=>c!==slug)}
+          :recordEvent({...x,completed:[...x.completed,slug]},"lesson_complete",{lessonSlug:slug}))}>
+        {done?<><IconCheck size={15}/> Completed</>:"Mark complete"}</button>
+    </div>
     {embed?.kind==="iframe" && <div className="card" style={{marginTop:16}}>
       <label htmlFor="manual-ts">Where did you stop? (timestamp note)</label>
       <p className="field-hint">Embedded players don&apos;t share your position with us,
@@ -147,5 +166,36 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           <p className="form-status" role="status"><IconCheck size={15}/> Notes saved.</p>}
       </div>
     </aside></div>
-  </div></section>;
+  </div>
+  <button ref={pillRef} type="button" className="curriculum-pill"
+    aria-haspopup="dialog" aria-expanded={curriculum}
+    onClick={()=>setCurriculum(true)}>
+    <IconList size={19}/> Curriculum · {lesson.n}/9</button>
+  {curriculum && <div className="drawer-backdrop sheet-backdrop"
+      onClick={()=>{setCurriculum(false); pillRef.current?.focus();}}>
+    <div className="curriculum-sheet" role="dialog" aria-modal="true"
+      aria-label="Course curriculum" onClick={e=>e.stopPropagation()}>
+      <div className="drawer-head">
+        <span className="drawer-title">Curriculum</span>
+        <span className="small muted">{s.completed.length} of 9 done</span>
+        <button ref={sheetCloseRef} type="button" className="icon-btn drawer-close"
+          aria-label="Close curriculum"
+          onClick={()=>{setCurriculum(false); pillRef.current?.focus();}}>
+          <IconX size={20}/></button>
+      </div>
+      <nav aria-label="Lessons">
+        {s.lessons.map(l=>{ const d=s.completed.includes(l.slug); const here=l.slug===slug;
+          return <Link key={l.slug} href={`/learn/${l.slug}`}
+            className={`drawer-item${here?" current":""}`}
+            aria-current={here?"page":undefined} onClick={()=>setCurriculum(false)}>
+            <span className={d?"tick":"todo"} aria-hidden="true">
+              {d?<IconCheckCircle size={22}/>:<IconCircle size={22}/>}</span>
+            <span className="drawer-item-label">
+              <span className="lesson-eyebrow">Lesson {l.n}</span><br/>{l.title}</span>
+            {here && <span className="drawer-badge price">You are here</span>}
+          </Link>; })}
+      </nav>
+    </div>
+  </div>}
+  </section>;
 }
