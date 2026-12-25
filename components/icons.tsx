@@ -37,6 +37,7 @@ export const IconTarget = (p: P) => base(p, <><circle cx="12" cy="12" r="8.5" />
 export const IconClock = (p: P) => base(p, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>);
 export const IconCalendar = (p: P) => base(p, <><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>);
 export const IconArrowLeft = (p: P) => base(p, <><path d="M20 12H4.5M10 6l-6 6 6 6" /></>);
+export const IconExpand = (p: P) => base(p, <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />);
 export const IconChevronRight = (p: P) => base(p, <path d="M9 5l7 7-7 7" />);
 
 export const IconMegaphone = (p: P) => base(p, <><path d="M4 10v4h3l9 5V5L7 10H4z" /><path d="M7 14v5a2 2 0 0 0 4 0v-3.4M18.5 9.5a4 4 0 0 1 0 5" /></>);
