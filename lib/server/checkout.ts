@@ -57,8 +57,11 @@ export async function expectedAmountKobo(reference: string, product: ProductId,
       `reference=eq.${encodeURIComponent(reference)}&select=amount_kobo,coupon_code,discount_kobo`)
       .catch(() => []);
     const row = rows?.[0];
-    if (row) return { ok: txAmount === row.amount_kobo,
+    // >= not ===: Paystack may add its fee on top of the price
+    // ("pass fee to customer"), so a confirmed tx can exceed the
+    // expected amount. Underpayment is still rejected.
+    if (row) return { ok: txAmount >= row.amount_kobo,
       couponCode: row.coupon_code || undefined, discountKobo: row.discount_kobo || 0 };
   }
-  return { ok: txAmount === PRICES[product] * 100 };
+  return { ok: txAmount >= PRICES[product] * 100 };
 }
