@@ -191,13 +191,54 @@ function Drawer({ onClose }: { onClose: () => void }) {
     </div>
   </div>;
 }
+const FOOTER_GROUPS = [
+  { title: "Learn", links: [
+    ["/course", "Free Course"], ["/pricing", "Pricing"], ["/cohort", "Cohort"],
+    ["/private", "Private Lessons"], ["/about", "About Sam"],
+  ]},
+  { title: "Account", links: [
+    ["/login", "Log in"], ["/signup", "Create free account"], ["/dashboard", "Dashboard"],
+  ]},
+  { title: "Legal", links: [
+    ["/terms", "Terms of Use"], ["/privacy", "Privacy Policy"], ["/refund", "Refund Policy"],
+  ]},
+] as const;
+
 export function Footer() {
   return <footer className="site"><div className="wrap">
-    <p className="footer-brand"><span className="logo-mark" aria-hidden="true">A</span><strong>AI Creator Hub</strong> — learn how to create videos with AI, step by step.</p>
-    <p><Link href="/course">Free Course</Link><Link href="/pricing">Resources + Community</Link>
-      <Link href="/cohort">Cohort</Link><Link href="/private">Private Lessons</Link><Link href="/about">About Sam</Link></p>
-    <p className="small muted"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/refund">Refund Policy</Link></p>
-    <p className="small muted">© {new Date().getFullYear()} AI Creator Hub. Built by Sam.</p>
+    <div className="footer-panel">
+      <div className="footer-grid">
+        <div className="footer-brand-col">
+          <p className="footer-brand">
+            <span className="logo-mark" aria-hidden="true">A</span>
+            <span className="footer-brand-name">AI Creator Hub</span>
+          </p>
+          <p className="footer-tagline">Learn how to create videos with AI, step by step —
+            all 9 lessons free, with prompt packs, community and coaching when you want to go further.</p>
+          <p className="footer-contact">
+            <span className="footer-contact-label">Questions?</span>
+            <a href="mailto:hi.aicreatorhub@gmail.com">hi.aicreatorhub@gmail.com</a>
+          </p>
+        </div>
+        {FOOTER_GROUPS.map(g =>
+          <nav key={g.title} className="footer-nav" aria-label={`Footer — ${g.title}`}>
+            <h2 className="footer-nav-title">{g.title}</h2>
+            <ul>
+              {g.links.map(([href, label]) =>
+                <li key={href}><Link href={href}>{label}</Link></li>)}
+            </ul>
+          </nav>)}
+      </div>
+      <div className="footer-legal">
+        <p className="footer-earnings">Results vary. Nothing here is a promise or guarantee of
+          income, clients, or monetization. Your results depend on your effort, consistency,
+          and market.</p>
+        <p className="footer-disclaimer">AI Creator Hub is an independent training platform.
+          It is not part of, endorsed by, or affiliated with YouTube, Google, Meta, or TikTok.
+          All trademarks belong to their owners.</p>
+        <p className="footer-copy">© {new Date().getFullYear()} AI Creator Hub · Built by Sam in Nigeria</p>
+      </div>
+    </div>
   </div></footer>;
 }
 export function LessonCard({ lesson }: { lesson: Lesson }) {
