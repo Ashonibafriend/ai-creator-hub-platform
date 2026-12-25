@@ -14,7 +14,7 @@ import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed, isHlsUrl, pickHlsVariant } from "@/lib/video";
 import { naira } from "@/lib/config";
 import { IconCheck, IconCheckCircle, IconCircle, IconDownload, IconList,
-  IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
+  IconChevronRight, IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
 
 const fmt = (sec:number)=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
 
@@ -32,10 +32,13 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const [speed,setSpeed]=useState(1);
   const [noteState,setNoteState]=useState<"idle"|"saving"|"saved">("idle");
   const [curriculum,setCurriculum]=useState(false);
+  const [openRes,setOpenRes]=useState<string|null>(null);
+  const resTriggerRef=useRef<HTMLButtonElement|null>(null);
+  const resCloseRef=useRef<HTMLButtonElement>(null);
   const pillRef=useRef<HTMLButtonElement>(null);
   const sheetCloseRef=useRef<HTMLButtonElement>(null);
   const noteTimer=useRef<any>(null);
-  useEffect(()=>{ setCurriculum(false); setVideoLoaded(false); setNoteState("idle");
+  useEffect(()=>{ setCurriculum(false); setOpenRes(null); setVideoLoaded(false); setNoteState("idle");
     },[slug]);
   useEffect(()=>()=>clearTimeout(noteTimer.current),[]);
   useEffect(()=>{
@@ -46,6 +49,14 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     const prev=document.body.style.overflow; document.body.style.overflow="hidden";
     return ()=>{ document.removeEventListener("keydown",onKey); document.body.style.overflow=prev; };
   },[curriculum]);
+  useEffect(()=>{
+    if(!openRes) return;
+    resCloseRef.current?.focus();
+    const onKey=(e:KeyboardEvent)=>{ if(e.key==="Escape"){ setOpenRes(null); resTriggerRef.current?.focus(); } };
+    document.addEventListener("keydown",onKey);
+    const prev=document.body.style.overflow; document.body.style.overflow="hidden";
+    return ()=>{ document.removeEventListener("keydown",onKey); document.body.style.overflow=prev; };
+  },[openRes]);
   const videoRef=useRef<HTMLVideoElement>(null);
   const lastSave=useRef(0);
   const lesson=s.lessons.find(l=>l.slug===slug);
@@ -166,25 +177,34 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
           : <span className="badge lock"><IconLock size={13}/> Paid</span>}
       </div>
-      {paid ? (resources.length ? resources.map(r=>
-        <article className="resource-item" key={r.id}>
-          <span className="badge">{r.kind}</span>
-          {r.example && <> <span className="badge lock">Example content</span></>}
-          <h3>{r.title}</h3><pre>{r.body}</pre>
-          <p className="resource-actions">
-            <CopyButton text={r.body} label={r.kind==="Prompt pack"?"Copy prompt":"Copy checklist"}/>
-            <button type="button" className="btn ghost small"
-              onClick={()=>downloadText(r.title,r.body)}>
-              <IconDownload size={15}/> Download</button>
-          </p>
-        </article>)
+      {paid ? (resources.length ? <ul className="resource-row-list">
+        {resources.map(r=><li key={r.id}>
+          <button type="button" className="resource-row" aria-haspopup="dialog"
+            onClick={e=>{resTriggerRef.current=e.currentTarget; setOpenRes(r.id);}}>
+            <span className="resource-row-main">
+              <span className="resource-row-title">{r.title}</span>
+              <span className="resource-row-meta"><span className="badge">{r.kind}</span>
+                {r.example && <span className="badge lock">Example content</span>}
+                <span className="small muted">Tap to view</span></span>
+            </span>
+            <IconChevronRight size={20}/>
+          </button>
+        </li>)}
+        </ul>
         : <p className="muted" style={{margin:0}}>Resources for this lesson are being
             prepared — your unlock already covers them, they will appear here.</p>)
       : <>
-        <ul className="locked-resource-list">
+        <ul className="resource-row-list">
           {lockedTitles.map(r=><li key={r.id}>
-            <span className="locked-resource-title"><IconLock size={16}/> {r.title}</span>
-            <span className="badge lock">{r.kind}</span>
+            <button type="button" className="resource-row" aria-haspopup="dialog"
+              onClick={e=>{resTriggerRef.current=e.currentTarget; setOpenRes(r.id);}}>
+              <span className="resource-row-main">
+                <span className="resource-row-title"><IconLock size={16}/> {r.title}</span>
+                <span className="resource-row-meta"><span className="badge lock">{r.kind}</span>
+                  <span className="small muted">Tap to see what's inside</span></span>
+              </span>
+              <IconChevronRight size={20}/>
+            </button>
           </li>)}
         </ul>
         <p className="muted">The copy-and-paste prompts and checklist for this
@@ -283,5 +303,43 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       </nav>
     </div>
   </div>}
+  {openRes && (()=>{ const r=paid?resources.find(x=>x.id===openRes):undefined;
+    const locked=!paid?lockedTitles.find(x=>x.id===openRes):undefined;
+    if(!r && !locked) return null;
+    const close=()=>{ setOpenRes(null); resTriggerRef.current?.focus(); };
+    return <div className="drawer-backdrop sheet-backdrop" onClick={close}>
+    <div className="curriculum-sheet resource-sheet" role="dialog" aria-modal="true"
+      aria-label={r?r.title:locked!.title} onClick={e=>e.stopPropagation()}>
+      <div className="drawer-head">
+        <span className="drawer-title">{r?r.title:locked!.title}</span>
+        <button ref={resCloseRef} type="button" className="icon-btn drawer-close"
+          aria-label="Close resource" onClick={close}><IconX size={20}/></button>
+      </div>
+      <p className="resource-row-meta" style={{margin:"0 0 12px"}}>
+        <span className="badge">{r?r.kind:locked!.kind}</span>
+        {r?.example && <span className="badge lock">Example content</span>}
+        {r ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
+           : <span className="badge lock"><IconLock size={13}/> Paid</span>}
+      </p>
+      {r ? <>
+        <pre className="resource-body">{r.body}</pre>
+        <p className="resource-actions">
+          <CopyButton text={r.body} label={r.kind==="Prompt pack"?"Copy prompt":"Copy checklist"}/>
+          <button type="button" className="btn ghost small"
+            onClick={()=>downloadText(r.title,r.body)}>
+            <IconDownload size={15}/> Download</button>
+        </p>
+      </> : <>
+        <p className="muted">This {locked!.kind.toLowerCase()} is part of
+          Resources + Community. Unlock once for {naira(s.settings.prices.resources)} and
+          every lesson's prompt packs and checklists open right here in the
+          lesson area — plus assignments with feedback from Sam and the
+          student community. The lesson itself stays free.</p>
+        <p style={{marginBottom:0}}>
+          <BuyButton product="resources"
+            label={`Unlock with Resources + Community — ${naira(s.settings.prices.resources)}`}/></p>
+      </>}
+    </div>
+  </div>; })()}
   </section>;
 }
