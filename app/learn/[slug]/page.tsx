@@ -14,7 +14,7 @@ import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed, isHlsUrl, pickHlsVariant } from "@/lib/video";
 import { naira } from "@/lib/config";
 import { IconCheck, IconCheckCircle, IconCircle, IconDownload, IconList,
-  IconExpand, IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
+  IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
 
 const fmt = (sec:number)=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
 
@@ -29,10 +29,6 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const {slug}=use(params); const {s,set,ready}=useStore();
   const [videoLoaded,setVideoLoaded]=useState(false);
   const [hlsSrc,setHlsSrc]=useState<string|null>(null);
-  const [mini,setMini]=useState(false);
-  const [miniDismissed,setMiniDismissed]=useState(false);
-  const [hasPlayed,setHasPlayed]=useState(false);
-  const playerSlotRef=useRef<HTMLDivElement>(null);
   const [speed,setSpeed]=useState(1);
   const [noteState,setNoteState]=useState<"idle"|"saving"|"saved">("idle");
   const [curriculum,setCurriculum]=useState(false);
@@ -40,7 +36,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const sheetCloseRef=useRef<HTMLButtonElement>(null);
   const noteTimer=useRef<any>(null);
   useEffect(()=>{ setCurriculum(false); setVideoLoaded(false); setNoteState("idle");
-    setMini(false); setMiniDismissed(false); setHasPlayed(false); },[slug]);
+    },[slug]);
   useEffect(()=>()=>clearTimeout(noteTimer.current),[]);
   useEffect(()=>{
     if(!curriculum) return;
@@ -72,19 +68,6 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     return ()=>{ live=false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[slug,saveData,videoLoaded,lesson?.videoId]);
-  const embedForMini=lesson?buildEmbed(lesson.videoProvider,lesson.videoId):null;
-  const miniEligible=!!embedForMini && (!saveData || videoLoaded)
-    && (embedForMini.kind==="iframe" || hasPlayed);
-  useEffect(()=>{ // Floating mini player: shrink when scrolled past the slot.
-    const slot=playerSlotRef.current;
-    if(!slot || !miniEligible){ setMini(false); return; }
-    const io=new IntersectionObserver(([e])=>{
-      if(e.isIntersecting){ setMini(false); setMiniDismissed(false); }
-      else if(e.boundingClientRect.top<0) setMini(!miniDismissed);
-    },{threshold:0});
-    io.observe(slot);
-    return ()=>io.disconnect();
-  },[miniEligible,miniDismissed,slug]);
   if(!ready) return <SkeletonPage label="Loading lesson…"/>;
   if(!lesson) return <section><div className="wrap"><h1>Lesson not found</h1><p><Link href="/course">See all lessons</Link></p></div></section>;
   const embed=buildEmbed(lesson.videoProvider,lesson.videoId,{saveData:s.lowData});
@@ -112,10 +95,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     <h1 className="lesson-title">{lesson.title}</h1>
     {lesson.subtitle && <p className="lead lesson-sub">{lesson.subtitle}</p>}
 
-    {embed ? (showVideo ? <div className="player-slot" ref={playerSlotRef}>
-      <div className="player-slot-note" aria-hidden="true">
-        Playing in the mini player below</div>
-      <div className={`player${mini?" player-mini":""}`} style={{padding:0}}>
+    <div className="player-sticky">
+    {embed ? (showVideo ? <div className="player" style={{padding:0}}>
         {embed.kind==="iframe"
           ? <iframe src={embed.src} title={`${lesson.title} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen/>
           : <video ref={videoRef} src={hlsSrc||embed.src} controls playsInline
@@ -127,21 +108,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
                   set(x=>({...x,playback:{...x.playback,[slug]:
                     {seconds:Math.floor(t),manualNote:x.playback[slug]?.manualNote||"",
                      updatedAt:new Date().toISOString()}}})); } }}
-              onPlay={()=>setHasPlayed(true)}/>}
-        {mini && <>
-          <button type="button" className="mini-btn mini-expand"
-            aria-label="Expand video back to full size"
-            onClick={()=>playerSlotRef.current?.scrollIntoView(
-              {behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                ?"auto":"smooth",block:"center"})}>
-            <IconExpand size={20}/></button>
-          <button type="button" className="mini-btn mini-close"
-            aria-label="Close mini player"
-            onClick={()=>{ videoRef.current?.pause();
-              setMiniDismissed(true); setMini(false); }}>
-            <IconX size={20}/></button>
-        </>}
-      </div></div>
+              />}
+      </div>
       : <div className="player"><div>
           <p className="lock-icon" aria-hidden="true"><IconPlay size={36}/></p>
           <h3>Video paused to save your data</h3>
@@ -154,6 +122,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         <h3>Video coming soon</h3>
         <p className="muted">Sam is recording this lesson. Your notes and the written lesson below are ready now.</p>
       </div></div>}
+    </div>
 
     <div className="lesson-status-row">
       <p className="small muted" style={{margin:0}} role="status">
