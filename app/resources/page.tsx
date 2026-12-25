@@ -7,7 +7,7 @@ export default function Resources(){
   const {s,ready}=useStore();
   if(!ready) return <SkeletonPage label="Loading resources…"/>;
   if(!s.user) return <NeedLogin what="see the resources library"/>;
-  if(!s.access.resources) return <section><div className="wrap">
+  if(!s.access.resources && s.user.role!=="admin") return <section><div className="wrap">
     <h1>Resources library</h1>
     <p className="lead">Prompt packs and guides for all 9 lessons, in one place.</p>
     <div className="grid">{s.lessons.map(l=><div className="card" key={l.slug}>

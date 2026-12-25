@@ -984,3 +984,6 @@ body:has(.curriculum-pill) footer.site{
 :root[data-theme="dark"] .resource-body{background:rgba(255,255,255,.04)}
 @media (prefers-reduced-motion:reduce){.resource-row{transition:none}}
 .resource-sheet .btn{white-space:normal;text-align:center}
+
+.resource-head-btn{width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.resource-head-meta{display:inline-flex;align-items:center;gap:8px}

@@ -83,7 +83,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   if(!lesson) return <section><div className="wrap"><h1>Lesson not found</h1><p><Link href="/course">See all lessons</Link></p></div></section>;
   const embed=buildEmbed(lesson.videoProvider,lesson.videoId,{saveData:s.lowData});
   const done=s.completed.includes(slug);
-  const paid=s.access.resources;
+  const paid=s.access.resources || s.user?.role==="admin"; // lecturer always unlocked
   const resources=s.resources.filter(r=>r.lessonSlug===slug);
   // Free students get titles only (catalog view); fall back to generic
   // prompt-pack/checklist rows until resources are loaded/catalogued.
@@ -171,12 +171,19 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     </p>}
 
     <div className="card lesson-resources-card">
-      <div className="lesson-card-head">
+      <button type="button" className="lesson-card-head resource-head-btn" aria-haspopup="dialog"
+        aria-label="Open resources for this lesson"
+        onClick={e=>{resTriggerRef.current=e.currentTarget;
+          setOpenRes((paid?resources[0]?.id:lockedTitles[0]?.id) ?? "empty");}}>
         <h2>Resources for this lesson</h2>
-        {paid
-          ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
-          : <span className="badge lock"><IconLock size={13}/> Paid</span>}
-      </div>
+        <span className="resource-head-meta">
+          {paid
+            ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
+            : <span className="badge lock"><IconLock size={13}/> Paid</span>}
+          <span className="small muted">Tap to open</span>
+          <IconChevronRight size={20}/>
+        </span>
+      </button>
       {paid ? (resources.length ? <ul className="resource-row-list">
         {resources.map(r=><li key={r.id}>
           <button type="button" className="resource-row" aria-haspopup="dialog"
@@ -305,23 +312,25 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   </div>}
   {openRes && (()=>{ const r=paid?resources.find(x=>x.id===openRes):undefined;
     const locked=!paid?lockedTitles.find(x=>x.id===openRes):undefined;
-    if(!r && !locked) return null;
+    if(!r && !locked && openRes!=="empty") return null;
     const close=()=>{ setOpenRes(null); resTriggerRef.current?.focus(); };
     return <div className="drawer-backdrop sheet-backdrop" onClick={close}>
     <div className="curriculum-sheet resource-sheet" role="dialog" aria-modal="true"
-      aria-label={r?r.title:locked!.title} onClick={e=>e.stopPropagation()}>
+      aria-label={r?r.title:locked?locked.title:"Resources for this lesson"} onClick={e=>e.stopPropagation()}>
       <div className="drawer-head">
-        <span className="drawer-title">{r?r.title:locked!.title}</span>
+        <span className="drawer-title">{r?r.title:locked?locked.title:"Resources for this lesson"}</span>
         <button ref={resCloseRef} type="button" className="icon-btn drawer-close"
           aria-label="Close resource" onClick={close}><IconX size={20}/></button>
       </div>
       <p className="resource-row-meta" style={{margin:"0 0 12px"}}>
-        <span className="badge">{r?r.kind:locked!.kind}</span>
+        {(r||locked) && <span className="badge">{r?r.kind:locked!.kind}</span>}
         {r?.example && <span className="badge lock">Example content</span>}
         {r ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
            : <span className="badge lock"><IconLock size={13}/> Paid</span>}
       </p>
-      {r ? <>
+      {openRes==="empty" ? <p className="muted">Resources for this lesson are being
+        prepared — they will appear here, ready to tap and view.</p>
+      : r ? <>
         <pre className="resource-body">{r.body}</pre>
         <p className="resource-actions">
           <CopyButton text={r.body} label={r.kind==="Prompt pack"?"Copy prompt":"Copy checklist"}/>
