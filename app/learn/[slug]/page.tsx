@@ -11,7 +11,7 @@ import { use, useEffect, useRef, useState } from "react"; import Link from "next
 import { useStore, recordEvent } from "@/components/store";
 import { BuyButton, CopyButton, SkeletonPage } from "@/components/ui";
 import { AssignmentPanel } from "@/components/assignments";
-import { buildEmbed } from "@/lib/video";
+import { buildEmbed, isHlsUrl, pickHlsVariant } from "@/lib/video";
 import { naira } from "@/lib/config";
 import { IconCheck, IconCheckCircle, IconCircle, IconDownload, IconList,
   IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
@@ -28,6 +28,7 @@ function downloadText(title:string, body:string){
 export default function Learn({params}:{params:Promise<{slug:string}>}){
   const {slug}=use(params); const {s,set,ready}=useStore();
   const [videoLoaded,setVideoLoaded]=useState(false);
+  const [hlsSrc,setHlsSrc]=useState<string|null>(null);
   const [speed,setSpeed]=useState(1);
   const [noteState,setNoteState]=useState<"idle"|"saving"|"saved">("idle");
   const [curriculum,setCurriculum]=useState(false);
@@ -53,9 +54,22 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       started:x.started.includes(slug)?x.started:[...x.started,slug]}));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[slug,userEmail]);
+  const saveData=s.lowData;
+  useEffect(()=>{ // Save data + direct HLS: play the ~360p variant playlist
+    setHlsSrc(null);
+    if(!saveData || !videoLoaded || !lesson) return;
+    const e=buildEmbed(lesson.videoProvider,lesson.videoId);
+    if(!e || e.kind!=="video" || !isHlsUrl(e.src)) return;
+    let live=true;
+    fetch(e.src).then(r=>r.ok?r.text():null).then(t=>{
+      if(live && t){ const v=pickHlsVariant(t,e.src); if(v) setHlsSrc(v); }
+    }).catch(()=>{ /* CORS/offline: keep master playlist */ });
+    return ()=>{ live=false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[slug,saveData,videoLoaded,lesson?.videoId]);
   if(!ready) return <SkeletonPage label="Loading lesson…"/>;
   if(!lesson) return <section><div className="wrap"><h1>Lesson not found</h1><p><Link href="/course">See all lessons</Link></p></div></section>;
-  const embed=buildEmbed(lesson.videoProvider,lesson.videoId);
+  const embed=buildEmbed(lesson.videoProvider,lesson.videoId,{saveData:s.lowData});
   const done=s.completed.includes(slug);
   const paid=s.access.resources;
   const resources=s.resources.filter(r=>r.lessonSlug===slug);
@@ -83,7 +97,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     {embed ? (showVideo ? <div className="player" style={{padding:0}}>
         {embed.kind==="iframe"
           ? <iframe src={embed.src} title={`${lesson.title} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen/>
-          : <video ref={videoRef} src={embed.src} controls playsInline
+          : <video ref={videoRef} src={hlsSrc||embed.src} controls playsInline
+              preload={s.lowData?"none":"metadata"}
               onLoadedMetadata={e=>{ const v=e.currentTarget; v.playbackRate=speed;
                 if(saved?.seconds>5 && saved.seconds<v.duration-5) v.currentTime=saved.seconds; }}
               onTimeUpdate={e=>{ const t=e.currentTarget.currentTime;
@@ -95,7 +110,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       : <div className="player"><div>
           <p className="lock-icon" aria-hidden="true"><IconPlay size={36}/></p>
           <h3>Video paused to save your data</h3>
-          <p className="muted">Tap when you are ready to watch.</p>
+          <p className="muted">Tap when you are ready — it plays at lower quality to save your data.</p>
           <button className="btn" onClick={()=>setVideoLoaded(true)}>
             <IconPlay size={17}/> Load video</button>
         </div></div>)
@@ -114,7 +129,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         <label className="low-data-toggle">
           <input type="checkbox" checked={s.lowData}
             onChange={e=>set(x=>({...x,lowData:e.target.checked}))}/>
-          <span>Low-data</span>
+          <span>Save data</span>
         </label>
         {embed?.kind==="video" && <label className="speed-row">Speed
           <select aria-label="Playback speed" value={speed}
@@ -128,6 +143,9 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           : <Link className="btn ghost small" href="/signup">Create free account</Link>}
       </span>
     </div>
+    {s.lowData && embed && <p className="small muted save-data-note" role="status">
+      Save data is on — the video loads only when you tap, and plays at lower
+      quality to save your data.</p>}
     {embed?.kind==="iframe" && s.user && <p className="manual-ts-row">
       <label htmlFor="manual-ts">Where did you stop?</label>
       <input id="manual-ts" inputMode="numeric" placeholder="e.g. 4:35"

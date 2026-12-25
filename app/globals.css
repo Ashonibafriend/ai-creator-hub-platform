@@ -912,6 +912,7 @@ body:has(.curriculum-pill) footer.site{
 .low-data-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;
   font-size:.9rem;cursor:pointer}
 .low-data-toggle input{width:20px;height:20px;accent-color:var(--color-primary)}
+.save-data-note{margin:6px 0 0}
 .manual-ts-row{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:.92rem}
 .manual-ts-row input{width:110px;min-height:44px}
 .lesson-notes-card,.lesson-resources-card{margin-top:22px}
