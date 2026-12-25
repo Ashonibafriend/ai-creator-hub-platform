@@ -137,33 +137,6 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
            updatedAt:new Date().toISOString()}}}))}/>
     </p>}
 
-    <div className="card lesson-notes-card">
-      <div className="lesson-card-head">
-        <h2><IconNote size={19}/> Your notes</h2>
-        {s.user && <span className="note-save-state" role="status" aria-live="polite">
-          {noteState==="saving"?"Saving…"
-            :noteState==="saved"?<><IconCheck size={14}/> Saved</>
-            :(s.notes[slug]||"").trim()?<><IconCheck size={14}/> Saved to your account</>:""}</span>}
-      </div>
-      {s.user ? <>
-        <label className="sr-only" htmlFor="lesson-notes">Notes for Lesson {lesson.n}</label>
-        <textarea id="lesson-notes" rows={5} value={s.notes[slug]||""}
-          placeholder="Jot it down while you watch — ideas, prompts that worked, things to try…"
-          onChange={e=>{ const v=e.target.value; setNoteState("saving");
-            set(x=>({...x,notes:{...x.notes,[slug]:v}}));
-            clearTimeout(noteTimer.current);
-            noteTimer.current=setTimeout(()=>setNoteState("saved"),900); }}/>
-        <p className="small muted" style={{margin:"8px 0 0"}}>
-          Private to you. Saved to your account automatically — open this
-          lesson on your phone or laptop and your notes are here.</p>
-      </> : <>
-        <p className="muted" style={{marginTop:0}}>Jot down what you learn as you watch.
-          Notes save to your free account, so they follow you from phone to laptop.</p>
-        <p style={{margin:0}}><Link className="btn" href="/signup">Create free account to save notes</Link>{" "}
-          <Link href="/login">Log in</Link></p>
-      </>}
-    </div>
-
     <div className="card lesson-resources-card">
       <div className="lesson-card-head">
         <h2>Resources for this lesson</h2>
@@ -198,6 +171,33 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         <p style={{marginBottom:0}}>
           <BuyButton product="resources"
             label={`Unlock with Resources + Community — ${naira(s.settings.prices.resources)}`}/></p>
+      </>}
+    </div>
+
+    <div className="card lesson-notes-card">
+      <div className="lesson-card-head">
+        <h2><IconNote size={19}/> Your notes</h2>
+        {s.user && <span className="note-save-state" role="status" aria-live="polite">
+          {noteState==="saving"?"Saving…"
+            :noteState==="saved"?<><IconCheck size={14}/> Saved</>
+            :(s.notes[slug]||"").trim()?<><IconCheck size={14}/> Saved to your account</>:""}</span>}
+      </div>
+      {s.user ? <>
+        <label className="sr-only" htmlFor="lesson-notes">Notes for Lesson {lesson.n}</label>
+        <textarea id="lesson-notes" rows={5} value={s.notes[slug]||""}
+          placeholder="Jot it down while you watch — ideas, prompts that worked, things to try…"
+          onChange={e=>{ const v=e.target.value; setNoteState("saving");
+            set(x=>({...x,notes:{...x.notes,[slug]:v}}));
+            clearTimeout(noteTimer.current);
+            noteTimer.current=setTimeout(()=>setNoteState("saved"),900); }}/>
+        <p className="small muted" style={{margin:"8px 0 0"}}>
+          Private to you. Saved to your account automatically — open this
+          lesson on your phone or laptop and your notes are here.</p>
+      </> : <>
+        <p className="muted" style={{marginTop:0}}>Jot down what you learn as you watch.
+          Notes save to your free account, so they follow you from phone to laptop.</p>
+        <p style={{margin:0}}><Link className="btn" href="/signup">Create free account to save notes</Link>{" "}
+          <Link href="/login">Log in</Link></p>
       </>}
     </div>
 
