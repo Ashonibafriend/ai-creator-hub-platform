@@ -180,7 +180,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           {paid
             ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
             : <span className="badge lock"><IconLock size={13}/> Paid</span>}
-          <span className="small muted">Tap to open</span>
+          <span className="small muted tap-to-open">Tap to open</span>
           <IconChevronRight size={20}/>
         </span>
       </button>

@@ -987,3 +987,18 @@ body:has(.curriculum-pill) footer.site{
 
 .resource-head-btn{width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
 .resource-head-meta{display:inline-flex;align-items:center;gap:8px}
+
+/* Horizontal-overflow fix (Sam, 2026-12-25): lesson resources header
+   (title + Unlocked badge + "Tap to open" + chevron) forced nowrap,
+   making the page 417px wide on a 390px phone — blank space right,
+   content clipped left. Allow wrapping/shrinking; hide the hint text
+   on small phones (chevron + tappable rows still signal it). */
+html,body{overflow-x:clip}
+.lesson-card-head{flex-wrap:wrap;row-gap:6px}
+.lesson-card-head h2{white-space:normal;min-width:0;flex:1 1 auto}
+.resource-head-meta{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.resource-head-meta svg{flex:0 0 auto}
+.resource-head-meta .free-pill,.resource-head-meta .badge{white-space:nowrap}
+@media(max-width:560px){.tap-to-open{display:none}}
+.lesson-status-row{flex-wrap:wrap;row-gap:4px}
+.lesson-status-actions{min-width:0}
