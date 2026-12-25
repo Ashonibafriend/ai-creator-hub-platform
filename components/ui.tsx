@@ -6,6 +6,7 @@ import { useStore, recordEvent, PRODUCTION } from "./store";
 import { freshSession } from "@/lib/supabase";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import type { Lesson } from "@/lib/seed";
+import { Avatar, ThemeQuickToggle } from "./personalisation";
 import { IconAward, IconBook, IconCalendar, IconCard, IconChart, IconCheck,
   IconDashboard, IconFolder, IconGradCap, IconHome, IconList, IconMenu, IconNote,
   IconEye, IconEyeOff, IconLock, IconPlay, IconSettings, IconShield, IconSparkle,
@@ -65,7 +66,7 @@ export function Header() {
             <Link className="btn small header-cta" href="/pricing">Unlock {naira(s.settings.prices.resources)}</Link>}
           <Link className="avatar-link" href="/profile" aria-current={cur("/profile")}
             aria-label={`Your profile, ${s.user.name}`}>
-            <span className="avatar" aria-hidden="true">{(s.user.name.trim()[0] || "S").toUpperCase()}</span>
+            <Avatar name={s.user.name} src={s.user.avatarUrl} />
             <span className="avatar-name">{s.user.name.split(" ")[0]}</span></Link>
         </> : <><Link className="login-link" href="/login" aria-current={cur("/login")}>Log in</Link>
           <Link className="btn small header-cta" href="/signup" aria-current={cur("/signup")}>Start free</Link></>}
@@ -160,7 +161,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
       </div>
       <div className="drawer-account">
         {s.user ? <>
-          <span className="avatar big" aria-hidden="true">{(s.user.name.trim()[0] || "S").toUpperCase()}</span>
+          <Avatar name={s.user.name} src={s.user.avatarUrl} size="big" />
           <span className="drawer-account-text">
             <strong>{s.user.name}</strong>
             <span className="small muted">{s.user.role === "admin" ? "Lecturer account"
@@ -188,6 +189,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
           </Link>)}
         </div>)}
       </nav>
+      <ThemeQuickToggle />
     </div>
   </div>;
 }

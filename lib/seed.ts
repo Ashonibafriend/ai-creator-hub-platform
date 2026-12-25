@@ -16,8 +16,8 @@ export const SEED_RESOURCES: Resource[] = SEED_LESSONS.flatMap(l=>[
     title:`${l.title} — step-by-step checklist`,
     body:`EXAMPLE CONTENT (replace before launch).\n\n` + l.steps.map((s,i)=>`${i+1}. ${s[0]} — ${s[1]}`).join("\n\n") + `\n\nBefore you post: check the face is consistent, captions are clear, and the first 3 seconds make somebody stop scrolling.` },
 ]);
-export interface Post { id:string; authorId?:string; author:string; title:string; body:string; category:string; likes:string[]; createdAt:string; hidden?:boolean; example?:boolean }
-export interface Comment { id:string; postId:string; authorId?:string; author:string; body:string; createdAt:string }
+export interface Post { id:string; authorId?:string; author:string; authorAvatar?:string; title:string; body:string; category:string; likes:string[]; createdAt:string; hidden?:boolean; example?:boolean }
+export interface Comment { id:string; postId:string; authorId?:string; author:string; authorAvatar?:string; body:string; createdAt:string }
 // Example community posts — clearly labelled, so Sam can see how the forum feels.
 export const SEED_POSTS: Post[] = [
   { id:"ex1", author:"Example — Chiamaka", category:"My first result", example:true, likes:["seed-a","seed-b"],

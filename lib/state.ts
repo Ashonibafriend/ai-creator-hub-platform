@@ -6,8 +6,10 @@ import type { Onboarding } from "./features";
 import type { Announcement, Coupon, CrmStudent, DemoEvent, OrderBump, ReferralReward } from "./owner";
 import type { WelcomeSettings } from "./welcome";
 import { PRICES, ProductId } from "./config";
+import type { ThemePref, AccentId } from "./personalisation";
 
-export interface DemoUser { id?: string; name: string; email: string; role: "student" | "admin" }
+export interface DemoUser { id?: string; name: string; email: string; role: "student" | "admin";
+  avatarUrl?: string; theme?: ThemePref; accent?: AccentId }
 export interface Purchase { id: string; product: ProductId; amount: number; date: string;
   reference: string; couponCode?: string; orderBump?: boolean; email?: string; status?: string }
 export interface Booking { id: string; type: "cohort" | "private"; date: string; note: string; status: string }

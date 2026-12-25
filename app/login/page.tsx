@@ -1,15 +1,18 @@
 "use client";
-import { useState } from "react"; import Link from "next/link"; import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react"; import Link from "next/link"; import { useRouter } from "next/navigation";
 import { useStore, PRODUCTION } from "@/components/store";
 import { referralCodeFor } from "@/lib/owner";
 import { PasswordField } from "@/components/ui";
-import { signIn } from "@/lib/supabase";
+import { signIn, authErrorFromHash } from "@/lib/supabase";
+import { GoogleButton } from "@/components/personalisation";
 export default function Login(){
   const {s,set,refresh}=useStore(); const router=useRouter();
   const [email,setEmail]=useState(""); const [pw,setPw]=useState("");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  useEffect(()=>{ const m=authErrorFromHash();
+    if(m) setError("Google sign-in did not finish: "+m); },[]);
   const goDemo=(name:string,em:string,role:"student"|"admin")=>{
-    set(x=>({...x,user:{name:x.user?.email===em?x.user.name:name,email:em,role},
+    set(x=>({...x,user:{...(x.user?.email===em?x.user:{}),name:x.user?.email===em?x.user.name:name,email:em,role},
       referralCode:role==="student"?(x.referralCode||referralCodeFor(em)):x.referralCode}));
     const needsOnboarding = role==="student" && !s.onboarding;
     router.push(role==="admin"?"/admin":needsOnboarding?"/onboarding":"/dashboard"); };
@@ -36,6 +39,7 @@ export default function Login(){
     }finally{ setBusy(false); } };
   return <section><div className="wrap form">
     <h1>Welcome back</h1><p>Log in to continue your lessons.</p>
+    <GoogleButton/>
     <form noValidate onSubmit={submit}>
       <label htmlFor="email">Email address</label>
       <input id="email" type="email" inputMode="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" aria-invalid={!!error} aria-describedby={error?"login-error":undefined}/>

@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/supabase";
 import { GOALS, LEVELS, WEEKLY_TIME } from "@/lib/features";
 import { ReferralCard } from "@/components/owner";
+import { AppearanceSettings, Avatar } from "@/components/personalisation";
 export default function Profile(){
   const {s,set}=useStore(); const router=useRouter(); const [name,setName]=useState(""); const [saved,setSaved]=useState(false);
   if(!s.user) return <NeedLogin what="see your profile"/>;
   return <section><div className="wrap form">
     <h1>Your profile</h1>
+    <div className="profile-head"><Avatar name={s.user.name} src={s.user.avatarUrl} size="xl"/>
+      <div><strong>{s.user.name}</strong><br/><span className="muted">{s.user.email}</span></div></div>
     <p><strong>Name:</strong> {s.user.name}<br/><strong>Email:</strong> {s.user.email}<br/>
     <strong>Account type:</strong> {s.user.role==="admin"?"Admin":"Student"}</p>
     <p><strong>Access:</strong> Free course
@@ -22,6 +25,7 @@ export default function Profile(){
       <button className="btn" type="submit">Save changes</button>
       {saved && <p className="form-status" role="status">Saved. Your display name is updated.</p>}
     </form>
+    <AppearanceSettings/>
     <h2>Your learning path</h2>
     <p className="small muted">From your setup answers — change anytime; your dashboard path updates.</p>
     <label htmlFor="goal">Your main goal</label>

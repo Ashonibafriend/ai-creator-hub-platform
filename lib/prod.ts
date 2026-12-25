@@ -11,6 +11,7 @@ import type { Announcement, Coupon, CrmStudent, DemoEvent } from "./owner";
 import { PRICES } from "./config.ts";
 import type { ProductId } from "./config.ts";
 import { DEFAULT_WELCOME } from "./welcome.ts";
+import { isTheme, isAccent } from "./personalisation.ts";
 
 const enc = encodeURIComponent;
 const eq = (col: string, v: string) => `${col}=eq.${enc(v)}`;
@@ -34,12 +35,14 @@ export function resourceFromRow(r: any, slugById: Map<string, string>): Resource
 }
 export function postFromRow(r: any, likes: string[]): Post {
   return { id: r.id, authorId: r.author_id, author: r.author_name || "Student",
+    authorAvatar: r.author_avatar || undefined,
     title: r.title, body: r.body, category: r.category || "General",
     likes, createdAt: r.created_at, hidden: !!r.hidden };
 }
 export function commentFromRow(r: any): Comment {
   return { id: r.id, postId: r.post_id, authorId: r.author_id,
-    author: r.author_name || "Student", body: r.body, createdAt: r.created_at };
+    author: r.author_name || "Student", authorAvatar: r.author_avatar || undefined,
+    body: r.body, createdAt: r.created_at };
 }
 export function submissionFromRow(r: any, slugById: Map<string, string>): Submission {
   return { id: r.id, userId: r.user_id, lessonSlug: slugById.get(r.lesson_id) || "",
@@ -63,7 +66,7 @@ export function eventFromRow(r: any): DemoEvent {
 }
 
 // ---- Hydrate --------------------------------------------------------------
-export interface Identity { id: string; email: string }
+export interface Identity { id: string; email: string; name?: string; avatarUrl?: string }
 const safe = async <T,>(p: Promise<T>, fallback: T): Promise<T> => {
   try { return await p; } catch (e) { console.warn("hydrate", e); return fallback; }
 };
@@ -104,8 +107,22 @@ export async function hydrate(rest: Rest, base: State,
   const profile = profileRows[0];
   if (!profile) return s; // trigger should have created it; treat as logged out
   const isAdmin = profile.role === "admin";
-  s.user = { id: me.id, name: profile.name || me.email.split("@")[0],
-    email: profile.email || me.email, role: isAdmin ? "admin" : "student" };
+  // First Google login: adopt the Google name/photo when the profile
+  // has none yet (never overwrite a photo/name the student chose).
+  const adoptedName = !profile.name && me.name ? me.name : "";
+  const adoptedAvatar = !profile.avatar_url && me.avatarUrl ? me.avatarUrl : "";
+  if (adoptedName || adoptedAvatar) {
+    const patch: any = {};
+    if (adoptedName) patch.name = adoptedName;
+    if (adoptedAvatar) patch.avatar_url = adoptedAvatar;
+    rest.update("profiles", eq("id", me.id), patch).catch(() => {});
+  }
+  s.user = { id: me.id,
+    name: profile.name || adoptedName || me.email.split("@")[0],
+    email: profile.email || me.email, role: isAdmin ? "admin" : "student",
+    avatarUrl: profile.avatar_url || adoptedAvatar || undefined,
+    theme: isTheme(profile.theme) ? profile.theme : undefined,
+    accent: isAccent(profile.accent) ? profile.accent : undefined };
   s.onboarding = profile.onboarding_completed_at || profile.onboarding_skipped
       || profile.goal || profile.level
     ? { goal: profile.goal || "", level: profile.level || "",
@@ -197,6 +214,17 @@ export async function hydrate(rest: Rest, base: State,
   return s;
 }
 
+// Insert with an author_avatar snapshot; if that column does not exist
+// yet (personalisation.sql not run), retry without it so community
+// posting never breaks.
+async function insertWithAvatar(rest: Rest, table: string, row: any,
+    avatarUrl?: string): Promise<any> {
+  if (!avatarUrl || avatarUrl.startsWith("data:"))
+    return rest.insert(table, row);
+  try { return await rest.insert(table, { ...row, author_avatar: avatarUrl }); }
+  catch { return rest.insert(table, row); }
+}
+
 // ---- Diff sync --------------------------------------------------------------
 const byId = <T extends { id: string }>(xs: T[]) => new Map(xs.map(x => [x.id, x]));
 const changed = (a: any, b: any, keys: string[]) =>
@@ -223,6 +251,18 @@ export async function syncDiff(rest: Rest, prev: State, next: State): Promise<vo
       welcome_dismissed_for: next.welcomeDismissedFor,
       started_lessons: next.started, last_lesson: next.lastLesson,
       low_data: next.lowData, last_active_at: new Date().toISOString(),
+    }));
+  }
+  // Personalisation (avatar/theme/accent) in its OWN update: before
+  // supabase/personalisation.sql runs these columns do not exist, and
+  // that failure must not take the main profile sync down with it.
+  if (me && next.user && (prev.user?.avatarUrl !== next.user.avatarUrl
+      || prev.user?.theme !== next.user.theme
+      || prev.user?.accent !== next.user.accent)) {
+    job(rest.update("profiles", eq("id", me), {
+      avatar_url: next.user.avatarUrl || null,
+      theme: next.user.theme || "system",
+      accent: next.user.accent || "brown",
     }));
   }
   // Progress
@@ -266,9 +306,10 @@ export async function syncDiff(rest: Rest, prev: State, next: State): Promise<vo
   const prevPosts = byId(prev.posts), nextPosts = byId(next.posts);
   for (const p of next.posts) {
     const old = prevPosts.get(p.id);
-    if (!old && me) job(rest.insert("community_posts", { id: p.id, author_id: me,
+    if (!old && me) job(insertWithAvatar(rest, "community_posts", { id: p.id, author_id: me,
       author_name: next.user?.name || p.author, category: p.category,
-      title: p.title, body: p.body, hidden: !!p.hidden }));
+      title: p.title, body: p.body, hidden: !!p.hidden },
+      next.user?.avatarUrl || p.authorAvatar));
     else if (old && changed(old, p, ["hidden", "title", "body", "category"]))
       job(rest.update("community_posts", eq("id", p.id),
         { hidden: !!p.hidden, title: p.title, body: p.body, category: p.category }));

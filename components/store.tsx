@@ -20,6 +20,8 @@ export type { State, DemoUser, Purchase, Booking, Certificate,
 import { PRICES, DEMO_MODE } from "@/lib/config";
 import { supabaseConfigured, browserRest, freshSession, sessionFromHash } from "@/lib/supabase";
 import { hydrate, syncDiff } from "@/lib/prod";
+import { loadPersonalisation, savePersonalisation, applyPersonalisation,
+  type Personalisation } from "@/lib/personalisation";
 
 export const PRODUCTION = supabaseConfigured() && !DEMO_MODE;
 const demoInitial: State = {
@@ -60,7 +62,8 @@ export function StoreProvider({children}:{children:React.ReactNode}){
     if(!PRODUCTION) return;
     const session=sessionFromHash() || await freshSession();
     const next=await hydrate(browserRest(), prodInitial,
-      session ? {id:session.user.id,email:session.user.email} : null);
+      session ? {id:session.user.id,email:session.user.email,
+        name:session.user.name,avatarUrl:session.user.avatarUrl} : null);
     syncedRef.current=next; setS(next); setReady(true);
   },[]);
 
@@ -86,6 +89,23 @@ export function StoreProvider({children}:{children:React.ReactNode}){
     setReady(true);
   },[refresh]);
 
+  // Theme + accent: profile choice wins once loaded; before that (and
+  // logged out) the localStorage choice the inline head script applied.
+  // System theme live-updates when the phone's dark mode flips.
+  const prefRef=useRef<Personalisation>({theme:"system",accent:"brown"});
+  useEffect(()=>{
+    const local=loadPersonalisation();
+    const pref:Personalisation={
+      theme:s.user?.theme||local.theme, accent:s.user?.accent||local.accent};
+    prefRef.current=pref; applyPersonalisation(pref); savePersonalisation(pref);
+  },[s.user?.theme,s.user?.accent]);
+  useEffect(()=>{
+    const mq=window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange=()=>{ if(prefRef.current.theme==="system")
+      applyPersonalisation(prefRef.current); };
+    mq.addEventListener?.("change",onChange);
+    return ()=>mq.removeEventListener?.("change",onChange);
+  },[]);
   useEffect(()=>{ if(ready && !PRODUCTION)
     try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch{} },[s,ready]);
 

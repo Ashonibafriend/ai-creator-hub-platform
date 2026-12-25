@@ -11,7 +11,14 @@ export const supabaseConfigured = () => Boolean(URL_ && ANON);
 const SESSION_KEY = "ai-creator-hub-session-v1";
 
 export interface Session { access_token: string; refresh_token: string;
-  expires_at: number; user: { id: string; email: string } }
+  expires_at: number;
+  user: { id: string; email: string; name?: string; avatarUrl?: string } }
+// Google (and other OAuth) profiles arrive in user_metadata.
+function metaOf(u: any): { name?: string; avatarUrl?: string } {
+  const m = u?.user_metadata || {};
+  return { name: m.full_name || m.name || undefined,
+           avatarUrl: m.avatar_url || m.picture || undefined };
+}
 
 export function loadSession(): Session | null {
   try { const raw = localStorage.getItem(SESSION_KEY);
@@ -24,7 +31,7 @@ function saveSession(s: Session | null) {
 function toSession(data: any): Session {
   return { access_token: data.access_token, refresh_token: data.refresh_token,
     expires_at: data.expires_at ?? Math.floor(Date.now() / 1000) + (data.expires_in ?? 3600),
-    user: { id: data.user.id, email: data.user.email || "" } };
+    user: { id: data.user.id, email: data.user.email || "", ...metaOf(data.user) } };
 }
 async function authFetch(path: string, body?: object, token?: string) {
   const res = await fetch(`${URL_}/auth/v1/${path}`, {
@@ -70,7 +77,8 @@ export function sessionFromHash(): Session | null {
     const payload = JSON.parse(atob(access.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
     const s: Session = { access_token: access, refresh_token: refresh,
       expires_at: payload.exp || 0,
-      user: { id: payload.sub, email: payload.email || "" } };
+      user: { id: payload.sub, email: payload.email || "",
+        ...metaOf({ user_metadata: payload.user_metadata }) } };
     saveSession(s);
     history.replaceState(null, "", window.location.pathname);
     return s;
@@ -95,6 +103,62 @@ export async function freshSession(): Promise<Session | null> {
       { refresh_token: s.refresh_token }));
     saveSession(s); return s;
   } catch { saveSession(null); return null; }
+}
+
+// "Continue with Google" via Supabase OAuth. The provider must be
+// enabled by Sam (Google Cloud OAuth client + Supabase Auth settings —
+// steps in DEPLOYMENT.md). Until then we check the public auth settings
+// first and fail with a friendly message instead of dumping the student
+// on a raw Supabase error page. Email login is unaffected either way.
+export async function signInWithGoogle(): Promise<void> {
+  let enabled = false;
+  try {
+    const res = await fetch(`${URL_}/auth/v1/settings`,
+      { headers: { apikey: ANON } });
+    const data = await res.json().catch(() => ({}));
+    enabled = !!data?.external?.google;
+  } catch { /* offline etc. — treated as not ready below */ }
+  if (!enabled) throw new Error(
+    "Google sign-in is not switched on yet. Use your email and password for now.");
+  const redirect = `${window.location.origin}/dashboard`;
+  window.location.href = `${URL_}/auth/v1/authorize?provider=google` +
+    `&redirect_to=${encodeURIComponent(redirect)}`;
+}
+// OAuth failures come back in the URL hash (error_description).
+export function authErrorFromHash(): string {
+  if (typeof window === "undefined") return "";
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const msg = h.get("error_description") || h.get("error") || "";
+  if (msg) history.replaceState(null, "", window.location.pathname);
+  return msg.replace(/\+/g, " ");
+}
+
+// Profile pictures: Supabase Storage bucket "avatars" (public read,
+// owner write — created by supabase/personalisation.sql). The browser
+// resizes to <=512px before upload, so each photo is a few tens of KB.
+export async function uploadAvatar(userId: string, blob: Blob): Promise<string> {
+  const session = await freshSession();
+  if (!session) throw new Error("Please log in again, then retry.");
+  const ext = blob.type === "image/webp" ? "webp" : "jpg";
+  const path = `${userId}/avatar-${Date.now()}.${ext}`;
+  const res = await fetch(`${URL_}/storage/v1/object/avatars/${path}`, {
+    method: "POST",
+    headers: { apikey: ANON, Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": blob.type, "x-upsert": "true" },
+    body: blob,
+  });
+  if (!res.ok) throw new Error(`avatar upload ${res.status}: ${await res.text()}`);
+  return `${URL_}/storage/v1/object/public/avatars/${path}`;
+}
+export async function deleteAvatar(publicUrl: string): Promise<void> {
+  const marker = "/storage/v1/object/public/avatars/";
+  const i = publicUrl.indexOf(marker);
+  if (i < 0) return;
+  const session = await freshSession(); if (!session) return;
+  await fetch(`${URL_}/storage/v1/object/avatars/${publicUrl.slice(i + marker.length)}`, {
+    method: "DELETE",
+    headers: { apikey: ANON, Authorization: `Bearer ${session.access_token}` },
+  }).catch(() => {});
 }
 
 // PostgREST table access. `query` is a PostgREST query string.

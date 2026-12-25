@@ -13,6 +13,7 @@ import { goalInfo } from "@/lib/features";
 import { WinsShowcase } from "@/components/assignments";
 import { AnnouncementBanners, ReferralCard } from "@/components/owner";
 import { WelcomeCard } from "@/components/welcome";
+import { Avatar } from "@/components/personalisation";
 import { welcomeExpanded } from "@/lib/welcome";
 export default function Dashboard(){
   const {s,ready}=useStore(); const router=useRouter();
@@ -34,8 +35,9 @@ export default function Dashboard(){
     <WelcomeCard/>
     <AnnouncementBanners/>
     <div className="dash-hero">
+      <div className="dash-greeting"><Avatar name={s.user.name} src={s.user.avatarUrl} size="big"/>
       <h1>{welcomeExpanded(s.settings.welcome, s.welcomeDismissedFor)
-        ? "Your progress" : `Welcome, ${s.user.name.split(" ")[0]}`}</h1>
+        ? "Your progress" : `Welcome, ${s.user.name.split(" ")[0]}`}</h1></div>
       <p className="big-stat">{pct}%</p>
       <p className="lead" style={{margin:"6px 0 0"}}>
         <strong>{done} of {total} lessons completed</strong>
@@ -180,7 +182,7 @@ export default function Dashboard(){
             <span className="badge">{p.category}</span>
             {p.example && <> <span className="badge lock">Example post</span></>}
             <h3><Link href={`/community/${p.id}`}>{p.title}</Link></h3>
-            <p className="small muted">By {p.author} ·{" "}
+            <p className="small muted byline"><Avatar name={p.author} src={p.authorAvatar} size="sm"/> By {p.author} ·{" "}
               {new Date(p.createdAt).toLocaleDateString("en-NG")} ·{" "}
               {s.comments.filter(c=>c.postId===p.id).length} comments · <IconHeart size={14}/> {p.likes.length} likes</p>
           </article>)}

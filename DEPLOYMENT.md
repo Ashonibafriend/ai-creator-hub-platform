@@ -64,3 +64,38 @@ time — never into chat, git, or this file.
 - URL: https://ai-creator-hub-platform.hi-aicreatorhub.workers.dev (worker ai-creator-hub-platform, account hi-aicreatorhub)
 - Build: npm run build -> scripts/build.mjs recursion guard -> OpenNext. Deploy green 00:34 WAT.
 - Pending: 4 encrypted secrets, Paystack webhook, Supabase auth URLs + Brevo SMTP, admin promotion, domain aicreatorhub.com.ng (Whogohost ₦5,500 shown, purchase unconfirmed)
+
+## Personalisation 2026-12-25 (profile picture, Google sign-in, theme, accent — ₦0)
+Code is live-safe before these steps: theme/accent save on the device,
+photos still save, and the Google button shows a friendly "not switched
+on yet" message. Sam does these two setups once:
+
+### A. Run the SQL (2 minutes)
+1. Supabase dashboard → project ai-creator-hub → SQL Editor → New query
+2. Paste all of supabase/personalisation.sql → Run
+3. Expect result: avatar_bucket = 1, personalisation_columns = 3
+   (creates the public "avatars" storage bucket + profile columns)
+
+### B. Switch on Google sign-in (10 minutes, free)
+1. console.cloud.google.com → sign in with hi.aicreatorhub@gmail.com
+2. Create project "AI Creator Hub" (or pick it if it exists)
+3. APIs & Services → OAuth consent screen → External → app name
+   "AI Creator Hub", support email hi.aicreatorhub@gmail.com → Save
+   (if asked to publish: Publish app — no Google review needed for
+   basic name/email/photo)
+4. APIs & Services → Credentials → Create credentials → OAuth client ID
+   → Application type: Web application → name "AI Creator Hub web"
+5. Authorized redirect URI (exactly this one):
+   https://zthozvgnnmkvdaofanip.supabase.co/auth/v1/callback
+   → Create → copy the Client ID and Client secret
+   (secret goes ONLY into Supabase in the next step — never chat/git)
+6. Supabase dashboard → Authentication → Providers → Google → Enable
+   → paste Client ID + Client secret → Save
+7. Supabase → Authentication → URL Configuration: Site URL =
+   https://ai-creator-hub-platform.hi-aicreatorhub.workers.dev and
+   redirect URLs include
+   https://ai-creator-hub-platform.hi-aicreatorhub.workers.dev/dashboard
+   (add https://ai-creator-hub-platform.hi-aicreatorhub.workers.dev/** too)
+8. Test: open the site logged out → Continue with Google → pick a
+   Gmail → you land on the dashboard with your Gmail photo as your
+   profile picture. New Google students go through onboarding first.

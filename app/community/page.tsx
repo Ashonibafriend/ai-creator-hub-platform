@@ -3,6 +3,7 @@ import { useState } from "react"; import Link from "next/link";
 import { useStore, uid } from "@/components/store";
 import { LockedBox, NeedLogin, SkeletonPage } from "@/components/ui";
 import { IconHeart } from "@/components/icons";
+import { Avatar } from "@/components/personalisation";
 export default function Community(){
   const {s,set,ready}=useStore();
   const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [cat,setCat]=useState("My first result");
@@ -20,7 +21,7 @@ export default function Community(){
   const create=(e:React.FormEvent)=>{ e.preventDefault();
     if(!title.trim()||!body.trim()){ setError("Please add a title and write your post before posting."); return; }
     setError("");
-    set(x=>({...x,posts:[{id:uid(),author:x.user!.name,title,body,category:cat,likes:[],createdAt:new Date().toISOString()},...x.posts]}));
+    set(x=>({...x,posts:[{id:uid(),author:x.user!.name,authorAvatar:x.user!.avatarUrl,title,body,category:cat,likes:[],createdAt:new Date().toISOString()},...x.posts]}));
     setTitle(""); setBody(""); setPosted(true); setComposing(false); };
   const like=(id:string)=>set(x=>({...x,posts:x.posts.map(p=>p.id===id
     ? {...p,likes:p.likes.includes(x.user!.id||x.user!.email)?p.likes.filter(l=>l!==(x.user!.id||x.user!.email)):[...p.likes,x.user!.id||x.user!.email]}:p)}));
@@ -57,7 +58,7 @@ export default function Community(){
       <span className="badge">{p.category}</span>{p.example && <> <span className="badge lock">Example post</span></>}
       <h3><Link href={`/community/${p.id}`}>{p.title}</Link></h3>
       <p>{p.body}</p>
-      <p className="small muted">By {p.author} · {new Date(p.createdAt).toLocaleDateString("en-NG")} ·{" "}
+      <p className="small muted byline"><Avatar name={p.author} src={p.authorAvatar} size="sm"/> By {p.author} · {new Date(p.createdAt).toLocaleDateString("en-NG")} ·{" "}
         {s.comments.filter(c=>c.postId===p.id).length} comments</p>
       <button className="btn ghost small like-btn" onClick={()=>like(p.id)}
         aria-pressed={p.likes.includes(s.user!.id||s.user!.email)}

@@ -1,9 +1,10 @@
 "use client";
-import { Suspense, useState } from "react"; import Link from "next/link";
+import { Suspense, useEffect, useState } from "react"; import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useStore, recordEvent, uid, PRODUCTION } from "@/components/store";
 import { referralCodeFor } from "@/lib/owner";
-import { signUp } from "@/lib/supabase";
+import { signUp, authErrorFromHash } from "@/lib/supabase";
+import { GoogleButton } from "@/components/personalisation";
 import { PasswordField } from "@/components/ui";
 function Inner(){
   const {s,set,refresh}=useStore(); const router=useRouter(); const q=useSearchParams();
@@ -12,6 +13,8 @@ function Inner(){
   const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [pw,setPw]=useState("");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const [confirmSent,setConfirmSent]=useState(false);
+  useEffect(()=>{ const m=authErrorFromHash();
+    if(m) setError("Google sign-in did not finish: "+m); },[]);
   const submit=async(e:React.FormEvent)=>{ e.preventDefault();
     if(!name.trim()){setError("Please enter your name.");return;}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setError("Enter a valid email address, e.g. you@example.com.");return;}
@@ -59,6 +62,7 @@ function Inner(){
   return <section><div className="wrap form">
     <h1>Create your free account</h1>
     <p>Watch all 9 lessons free. No card needed.</p>
+    <GoogleButton label="Sign up with Google"/>
     {ref && <p className="form-status" role="status">
       {referrer
         ? <>You were invited by <strong>{referrer.name.replace("Example Student — ","")}</strong>. Welcome!</>
