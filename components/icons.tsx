@@ -43,3 +43,5 @@ export const IconMegaphone = (p: P) => base(p, <><path d="M4 10v4h3l9 5V5L7 10H4
 export const IconTag = (p: P) => base(p, <><path d="M4 4h7l9 9-7 7-9-9z" /><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" /></>);
 export const IconSearch = (p: P) => base(p, <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></>);
 export const IconX = (p: P) => base(p, <path d="M6 6l12 12M18 6L6 18" />);
+export const IconEye = (p: P) => base(p, <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></>);
+export const IconEyeOff = (p: P) => base(p, <><path d="M4 4l16 16"/><path d="M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.7"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></>);

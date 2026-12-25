@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useStore, recordEvent, uid, PRODUCTION } from "@/components/store";
 import { referralCodeFor } from "@/lib/owner";
 import { signUp } from "@/lib/supabase";
+import { PasswordField } from "@/components/ui";
 function Inner(){
   const {s,set,refresh}=useStore(); const router=useRouter(); const q=useSearchParams();
   const ref=(q.get("ref")||"").trim().toUpperCase();
@@ -67,8 +68,7 @@ function Inner(){
       <input id="name" required value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/>
       <label htmlFor="email">Email address</label>
       <input id="email" type="email" inputMode="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/>
-      <label htmlFor="pw">Password</label>
-      <input id="pw" type="password" required minLength={6} value={pw} onChange={e=>setPw(e.target.value)} autoComplete="new-password" aria-describedby="pw-hint"/>
+      <PasswordField id="pw" label="Password" value={pw} onChange={setPw} autoComplete="new-password" describedBy="pw-hint" minLength={6}/>
       <p className="field-hint" id="pw-hint">At least 6 characters. A password manager can fill this for you.</p>
       {error && <p className="field-error" role="alert">{error}</p>}
       <button className="btn" type="submit" style={{width:"100%"}} disabled={busy} aria-busy={busy}>

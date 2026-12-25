@@ -2,10 +2,12 @@
 import { useState } from "react";
 import { useStore, PRODUCTION } from "@/components/store";
 import { NeedLogin } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import { signOut } from "@/lib/supabase";
 import { GOALS, LEVELS, WEEKLY_TIME } from "@/lib/features";
 import { ReferralCard } from "@/components/owner";
 export default function Profile(){
-  const {s,set}=useStore(); const [name,setName]=useState(""); const [saved,setSaved]=useState(false);
+  const {s,set}=useStore(); const router=useRouter(); const [name,setName]=useState(""); const [saved,setSaved]=useState(false);
   if(!s.user) return <NeedLogin what="see your profile"/>;
   return <section><div className="wrap form">
     <h1>Your profile</h1>
@@ -44,6 +46,11 @@ export default function Profile(){
       {WEEKLY_TIME.map(w=><option key={w} value={w}>{w}</option>)}
     </select>
     <ReferralCard/>
+    <h2>Account</h2>
+    <p><button className="btn ghost" onClick={async()=>{
+      if(PRODUCTION) await signOut();
+      set(x=>({...x,user:null})); router.push("/");
+      if(PRODUCTION) window.location.href="/"; }}>Log out</button></p>
     {!PRODUCTION && <p className="small muted">Demo preview: profile changes are saved on this device only.</p>}
   </div></section>;
 }

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/store";
-import { NeedLogin } from "@/components/ui";
+import { NeedLogin, SkeletonPage } from "@/components/ui";
 import { IconAward, IconCheck, IconCheckCircle, IconCircle, IconHeart, IconLock, IconSend, IconTarget } from "@/components/icons";
 import { goalInfo } from "@/lib/features";
 import { WinsShowcase } from "@/components/assignments";
@@ -19,6 +19,7 @@ export default function Dashboard(){
   const needsOnboarding = ready && s.user?.role==="student" && !s.onboarding;
   useEffect(()=>{ if(ready && s.user?.role==="admin") router.replace("/admin");
     else if(needsOnboarding) router.replace("/onboarding"); },[ready,s.user,needsOnboarding,router]);
+  if(!ready) return <SkeletonPage label="Loading your dashboard…"/>;
   if(!s.user) return <NeedLogin what="see your dashboard"/>;
   const total=s.lessons.length;
   const done=s.lessons.filter(l=>s.completed.includes(l.slug)).length;
@@ -43,11 +44,6 @@ export default function Dashboard(){
       <div className="progress tall" role="progressbar" aria-valuenow={done} aria-valuemin={0}
         aria-valuemax={total} aria-label={`${done} of ${total} lessons completed`}>
         <div style={{width:`${pct}%`}}/></div>
-      <div className="progress-steps" aria-hidden="true">
-        {s.lessons.map(l=><span key={l.slug} className={s.completed.includes(l.slug)?"done":""}/>)}
-      </div>
-      <p className="small muted" style={{margin:"2px 0 0"}}>{done} of {total} steps done
-        {next?` · next is Lesson ${next.n} of ${total}`:" · all steps done"}</p>
       {next ? <>
         <p>{done===0 ? "Start here:" : "Continue where you stopped:"}{" "}
           <strong>Lesson {next.n} — {next.title}</strong></p>
@@ -115,7 +111,29 @@ export default function Dashboard(){
       </div>
       </>; })()}
 
-    <div className="grid">
+    <h2 style={{marginTop:36}}>Your lessons</h2>
+    {s.lessons.some(l=>!l.videoId) && <p className="form-status" role="note"><strong>Lesson videos are landing soon</strong> — the written lessons are complete, so keep learning.</p>}
+    <div>
+      {s.lessons.map(l=>{
+        const isDone=s.completed.includes(l.slug);
+        const isNext=next?.slug===l.slug;
+        return <div className="lesson-row" key={l.slug}>
+          <span className={isDone?"tick":"todo"} aria-hidden="true">{isDone?<IconCheckCircle size={24}/>:<IconCircle size={24}/>}</span>
+          <div className="grow">
+            <p className="small muted" style={{margin:0}}>Lesson {l.n} of {total}
+              {isDone && <> · <span className="badge">Completed</span></>}
+              {isNext && done>0 && <> · <span className="badge">Up next</span></>}
+            </p>
+            <h3>{l.title}</h3>
+          </div>
+          <Link className={`btn small${isDone?" ghost":""}`} href={`/learn/${l.slug}`}>
+            {isDone?"Review":isNext?(done===0?"Start":"Continue"):"Watch free"}</Link>
+        </div>;
+      })}
+    </div>
+
+    <h2 style={{marginTop:36}}>Go further</h2>
+    <div className="grid bento">
       <div className="card"><h3>Resources + Community</h3>
         {s.access.resources
           ? <p><span className="status-ok"><IconCheck size={16}/> Unlocked</span><br/>
@@ -145,27 +163,6 @@ export default function Dashboard(){
           : <p>Work directly with Sam on your own videos.
               <br/><Link href="/private">See private lessons →</Link></p>}
       </div>
-    </div>
-
-    <h2 style={{marginTop:36}}>Your lessons</h2>
-    <div>
-      {s.lessons.map(l=>{
-        const isDone=s.completed.includes(l.slug);
-        const isNext=next?.slug===l.slug;
-        return <div className="lesson-row" key={l.slug}>
-          <span className={isDone?"tick":"todo"} aria-hidden="true">{isDone?<IconCheckCircle size={24}/>:<IconCircle size={24}/>}</span>
-          <div className="grow">
-            <p className="small muted" style={{margin:0}}>Lesson {l.n} of {total}
-              {isDone && <> · <span className="badge">Completed</span></>}
-              {isNext && done>0 && <> · <span className="badge">Up next</span></>}
-              {!l.videoId && <> · <span className="badge lock">Video coming soon</span></>}
-            </p>
-            <h3>{l.title}</h3>
-          </div>
-          <Link className={`btn small${isDone?" ghost":""}`} href={`/learn/${l.slug}`}>
-            {isDone?"Review":isNext?(done===0?"Start":"Continue"):"Watch free"}</Link>
-        </div>;
-      })}
     </div>
 
     <ReferralCard/>

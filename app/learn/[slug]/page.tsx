@@ -52,7 +52,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       <label className="toggle-row">
         <input type="checkbox" checked={s.lowData}
           onChange={e=>set(x=>({...x,lowData:e.target.checked}))}/>
-        Low-data mode <span className="small muted">(text first, video loads only when you tap)</span>
+        <span className="toggle-text"><strong>Low-data mode</strong>
+          <span className="small muted">Text first — video loads only when you tap</span></span>
       </label>
       {embed?.kind==="video" && <label className="speed-row">Speed
         <select aria-label="Playback speed" value={speed}
@@ -99,7 +100,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           {seconds:x.playback[slug]?.seconds||0,manualNote:e.target.value.trim(),
            updatedAt:new Date().toISOString()}}}))}/>
     </div>}
-    <div className="side" style={{marginTop:28}}><div>
+    <div className="side" style={{marginTop:28}}><div className="lesson-body">
       <h2>Lesson transcript &amp; written lesson</h2>
       <p className="small muted">Read instead of watching when data is tight — everything in the video is written here.</p>
       <h3>About this lesson</h3>{lesson.intro.map((p,i)=><p key={i}>{p}</p>)}
@@ -112,7 +113,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       <ul>{lesson.audience.map(a=><li key={a}>{a}</li>)}</ul>
       {lesson.audienceClose && <p>{lesson.audienceClose}</p>}
       <h3>Step-by-step workflow</h3>
-      <ol>{lesson.steps.map(([t,d])=><li key={t} style={{marginBottom:10}}><strong>{t}.</strong> {d}</li>)}</ol>
+      <ol className="step-list">{lesson.steps.map(([t,d])=><li key={t}><strong>{t}.</strong> {d}</li>)}</ol>
       <p><button className="btn" aria-pressed={done}
         onClick={()=>set(x=>done?{...x,completed:x.completed.filter(c=>c!==slug)}
           :recordEvent({...x,completed:[...x.completed,slug]},"lesson_complete",{lessonSlug:slug}))}>
@@ -121,7 +122,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         ? `Lesson ${lesson.n} of 9 marked complete. ${next?`Next: Lesson ${next.n}.`:"That was the final lesson — your certificate is ready."}`
         : `Lesson ${lesson.n} of 9 — mark it complete when you have practised the workflow.`}</p>
       {prevNext}
-      <div id="assignment"><AssignmentPanel lesson={lesson}/></div>
+      <div id="assignment"><AssignmentPanel lesson={lesson} hideTeaser/></div>
     </div><aside>
       <h2>Lesson resources</h2>
       {s.access.resources
@@ -129,9 +130,10 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
             <span className="badge">{r.kind}</span>{r.example && <> <span className="badge lock">Example content</span></>}
             <h3>{r.title}</h3><pre>{r.body}</pre>
             <CopyButton text={r.body} label={r.kind==="Prompt pack"?"Copy prompt":"Copy checklist"}/></div>)
-        : <LockedBox title="Prompts & guides for this lesson">
-            <p>The copy-and-paste prompt pack and step-by-step checklist for <strong>{lesson.title}</strong> are part of Resources + Community.
-            The lesson above stays free.</p></LockedBox>}
+        : <LockedBox title="Unlock everything for this lesson">
+            <p>The copy-and-paste <strong>prompt pack</strong>, the step-by-step <strong>checklist</strong>,
+            the <strong>assignment with feedback from Sam</strong>, and the <strong>student community</strong> —
+            all part of Resources + Community. The lesson above stays free.</p></LockedBox>}
       <div className="card" style={{marginTop:16}}>
         <h3><IconNote size={18}/> Your private notes</h3>
         <p className="small muted">Only you see these.</p>

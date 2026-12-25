@@ -11,14 +11,14 @@ import { naira } from "@/lib/config";
 import { IconAward, IconCheck, IconCheckCircle, IconLock, IconSend } from "./icons";
 import type { Lesson } from "@/lib/seed";
 
-export function AssignmentPanel({ lesson }: { lesson: Lesson }) {
+export function AssignmentPanel({ lesson, hideTeaser = false }: { lesson: Lesson; hideTeaser?: boolean }) {
   const { s, set } = useStore();
   const [url, setUrl] = useState(""); const [note, setNote] = useState("");
   const [error, setError] = useState(""); const [sent, setSent] = useState(false);
   const a = ASSIGNMENTS[lesson.slug];
   if (!a) return null;
 
-  if (!s.access.resources) return (
+  if (!s.access.resources) return hideTeaser ? null : (
     <div className="locked" role="note" style={{ marginTop: 28 }}>
       <p className="lock-icon" aria-hidden="true"><IconLock size={30} /></p>
       <h3>Lesson assignment — for Resources + Community students</h3>

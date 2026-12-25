@@ -390,3 +390,152 @@ body:has(.ob-shell){padding-bottom:0}
 .welcome-bar-icon{display:inline-flex;color:var(--color-primary);flex:0 0 auto}
 @media(max-width:560px){.welcome-card{padding:18px 16px}.welcome-poster{min-height:160px}}
 .welcome-greeting{margin:0;font-weight:700;font-size:.92rem;color:var(--color-accent)}
+
+/* ===== UI/UX upgrade 2026-12-25 (Sam-approved design system) =====
+   Minimalist Luxury + Bento + Soft UI touches; Luxury brown palette
+   60-30-10; Playfair Display + Inter; restrained motion only. */
+:root{
+  --color-accent:#7d5f36; /* >=4.5:1 on white, cream and warm fills */
+  --font-body:var(--font-inter),-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --font-heading:var(--font-playfair),Georgia,'Times New Roman',serif;
+  --radius-md:14px; --radius-lg:18px;
+  --shadow-card:0 1px 2px rgba(74,44,23,.04),0 6px 20px rgba(74,44,23,.07);
+  --shadow-lift:0 2px 4px rgba(74,44,23,.06),0 14px 34px rgba(74,44,23,.12);
+}
+body{background:var(--color-surface-warm)}
+main{background:#fff}
+h1,h2{font-weight:700;letter-spacing:-.01em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.section-warm{background:var(--color-surface-warm);border-top:1px solid var(--color-border);
+  border-bottom:1px solid var(--color-border)}
+.section-warm .card{background:#fff}
+.card{border-radius:var(--radius-lg)}
+.btn{border-radius:12px}
+.btn:active{transform:scale(.98)}
+input:focus,select:focus,textarea:focus{border-color:var(--color-primary);
+  box-shadow:0 0 0 3px rgba(125,95,54,.35),0 2px 10px rgba(74,44,23,.10)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.section-cta{margin-top:24px}
+.trust-line{font-size:.9rem;font-weight:600;color:var(--color-primary-hover);margin:.8em 0 0}
+/* logo monogram + header avatar */
+.logo{gap:10px}
+.logo-mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  flex:0 0 auto;border-radius:10px;background:var(--color-primary);color:#fff;
+  font-family:var(--font-heading);font-weight:800;font-size:1.05rem;
+  box-shadow:inset 0 0 0 1.5px var(--color-tan)}
+.footer-brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avatar-link{display:inline-flex!important;align-items:center;gap:8px;font-weight:600}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:50%;background:var(--color-primary);color:#fff;font-weight:700;font-size:.95rem;
+  box-shadow:inset 0 0 0 1.5px var(--color-tan)}
+/* hero collage */
+.hero-collage{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px}
+.hero-collage img{width:100%;height:100%;aspect-ratio:4/5;object-fit:cover;
+  border-radius:var(--radius-md);border:1px solid var(--color-border);box-shadow:var(--shadow-card)}
+.hero-collage img:nth-child(2),.hero-collage img:nth-child(4){transform:translateY(14px)}
+.hero{padding-bottom:64px}
+/* compact lesson rows (mobile) -> cards (desktop) */
+.lesson-list{display:grid;gap:12px}
+.lesson-card{padding:0;overflow:hidden}
+.lesson-card-link{display:flex;gap:14px;align-items:stretch;text-decoration:none;color:inherit;
+  min-height:44px;padding:12px}
+.lesson-card-link img{width:104px;flex:0 0 auto;aspect-ratio:4/3;object-fit:cover;
+  border-radius:var(--radius-md)}
+.lesson-card-body{display:flex;flex-direction:column;gap:3px;min-width:0;padding:2px 0}
+.lesson-card-title{font-family:var(--font-heading);font-weight:700;font-size:1.12rem;
+  color:var(--color-primary);line-height:1.25}
+.lesson-card-sub{color:var(--color-text-muted);font-size:.94rem;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lesson-card-cta{margin-top:auto;font-weight:700;color:var(--color-primary-hover);font-size:.94rem}
+.lesson-card-link:hover .lesson-card-cta{text-decoration:underline}
+@media(min-width:760px){
+  .lesson-list{grid-template-columns:repeat(3,1fr);gap:20px}
+  .lesson-card-link{flex-direction:column;padding:14px;height:100%}
+  .lesson-card-link img{width:100%;aspect-ratio:16/10}
+  .lesson-card-body{flex:1}
+}
+/* bento grids */
+.bento{display:grid;gap:14px}
+@media(max-width:759px){
+  .kpi-grid.bento{grid-template-columns:1fr 1fr}
+  .kpi-grid.bento .kpi:first-child{grid-column:1/-1;background:var(--color-surface-warm)}
+  .grid.bento{grid-template-columns:1fr}
+}
+.kpi{border-radius:var(--radius-lg)}
+.kpi .num{font-family:var(--font-heading)}
+/* skeletons */
+.sk-title{min-height:44px;max-width:420px;margin-bottom:16px}
+.sk-hero{min-height:180px;margin-bottom:16px}
+.sk-card{min-height:110px;margin-bottom:14px}
+/* reveal on scroll (marketing only) */
+.reveal{opacity:0;transform:translateY(20px);
+  transition:opacity 600ms ease-out,transform 600ms ease-out}
+.reveal.in{opacity:1;transform:none}
+/* modal entrance (for dialogs) */
+.modal-backdrop{animation:fade-in 200ms var(--ease) both}
+.modal{animation:modal-in 300ms var(--ease) both}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes modal-in{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+/* password toggle */
+.password-row{position:relative}
+.password-row input{padding-right:56px}
+.password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  border-color:transparent;background:transparent;color:var(--color-primary-hover)}
+/* lesson body + steps */
+.lesson-body h3{margin-top:1.6em}
+.step-list{list-style:none;counter-reset:step;padding:0;margin:14px 0}
+.step-list li{counter-increment:step;position:relative;background:var(--color-surface-warm);
+  border:1px solid var(--color-border);border-radius:var(--radius-md);
+  padding:14px 16px 14px 56px;margin-bottom:10px}
+.step-list li::before{content:counter(step);position:absolute;left:14px;top:12px;
+  width:30px;height:30px;border-radius:50%;background:var(--color-primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.92rem}
+.toggle-row{align-items:flex-start}
+.toggle-row input{margin-top:3px}
+.toggle-text{display:flex;flex-direction:column;line-height:1.35}
+/* community */
+.composer{animation:modal-in 300ms var(--ease) both;margin-bottom:8px}
+.welcome-empty{background:var(--color-surface-warm);border:1.5px dashed var(--color-accent);
+  padding:32px 24px}
+.welcome-empty h3{margin:.2em 0}
+/* onboarding vertically centred on phones too */
+@media(max-width:560px){.ob-stage{align-items:center;padding-top:12px}}
+/* bottom nav labels */
+@media(max-width:860px){.bottom-nav a{font-size:.78rem}}
+/* full-width primary CTAs on phones */
+@media(max-width:560px){
+  .btn:not(.ghost):not(.small){width:100%}
+  .coupon-row .btn{width:auto}
+  .cta-row{flex-direction:column;align-items:stretch}
+  .cta-row .btn{width:100%}
+  .prev-next .btn{width:auto}
+  .hero-collage{gap:8px}
+  .avatar-name{display:none}
+}
+/* tables -> stacked cards on phones */
+@media(max-width:560px){
+  .table-wrap{overflow-x:visible}
+  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%}
+  .table-wrap thead{display:none}
+  .table-wrap tr{border:1px solid var(--color-border);border-radius:var(--radius-md);
+    background:#fff;box-shadow:var(--shadow-card);padding:10px 14px;margin-bottom:12px}
+  .table-wrap td{border-bottom:1px solid var(--color-track);padding:8px 0;overflow-wrap:anywhere}
+  .table-wrap td:last-child{border-bottom:0}
+  .table-wrap td[data-label]::before{content:attr(data-label);display:block;
+    font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--color-accent);margin-bottom:2px}
+  .crm-table{table-layout:auto}
+  .crm-table th,.crm-table td{width:auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none}
+  .hero-collage img{transform:none}
+}
+.logo .logo-mark{color:#fff}
+@media(max-width:560px){
+  .nav{flex-wrap:nowrap;gap:6px}
+  .logo{font-size:.92rem;gap:8px;white-space:nowrap}
+  .logo-mark{width:30px;height:30px;border-radius:9px}
+  .nav nav{gap:0}
+  .nav nav a{padding:8px 6px;font-size:.92rem}
+}

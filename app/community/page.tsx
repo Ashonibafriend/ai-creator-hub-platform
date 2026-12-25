@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react"; import Link from "next/link";
 import { useStore, uid } from "@/components/store";
-import { LockedBox, NeedLogin } from "@/components/ui";
+import { LockedBox, NeedLogin, SkeletonPage } from "@/components/ui";
 import { IconHeart } from "@/components/icons";
 export default function Community(){
-  const {s,set}=useStore();
+  const {s,set,ready}=useStore();
   const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [cat,setCat]=useState("My first result");
-  const [posted,setPosted]=useState(false); const [error,setError]=useState("");
+  const [posted,setPosted]=useState(false); const [composing,setComposing]=useState(false); const [error,setError]=useState("");
+  if(!ready) return <SkeletonPage label="Loading community…"/>;
   if(!s.user) return <NeedLogin what="enter the community"/>;
   if(!s.access.resources) return <section><div className="wrap">
     <h1>Student community</h1>
@@ -20,13 +21,16 @@ export default function Community(){
     if(!title.trim()||!body.trim()){ setError("Please add a title and write your post before posting."); return; }
     setError("");
     set(x=>({...x,posts:[{id:uid(),author:x.user!.name,title,body,category:cat,likes:[],createdAt:new Date().toISOString()},...x.posts]}));
-    setTitle(""); setBody(""); setPosted(true); };
+    setTitle(""); setBody(""); setPosted(true); setComposing(false); };
   const like=(id:string)=>set(x=>({...x,posts:x.posts.map(p=>p.id===id
     ? {...p,likes:p.likes.includes(x.user!.id||x.user!.email)?p.likes.filter(l=>l!==(x.user!.id||x.user!.email)):[...p.likes,x.user!.id||x.user!.email]}:p)}));
   return <section><div className="wrap">
     <h1>Student community</h1>
     <p className="lead">Post your first result. Ask your question. Help somebody else. That is how this room works.</p>
-    <form className="card" onSubmit={create} aria-label="Create a post">
+    {posted && <p className="form-status" role="status">Your post is live below. Well done for sharing.</p>}
+    {!composing && <p><button className="btn" onClick={()=>setComposing(true)}
+      aria-expanded={composing}>Share something</button></p>}
+    {composing && <form className="card composer" onSubmit={create} aria-label="Create a post">
       <h3>Share something</h3>
       <label htmlFor="cat">Type of post</label>
       <select id="cat" value={cat} onChange={e=>setCat(e.target.value)}>
@@ -38,11 +42,17 @@ export default function Community(){
       <textarea id="pbody" required rows={4} value={body} onChange={e=>setBody(e.target.value)}
         placeholder="Tell us what you made, what worked, or where you are stuck."/>
       {error && <p className="field-error" role="alert">{error}</p>}
-      <button className="btn" type="submit">Post to community</button>
-      {posted && <p className="form-status" role="status">Your post is live below. Well done for sharing.</p>}
-    </form>
+      <p className="cta-row"><button className="btn" type="submit">Post to community</button>
+      <button className="btn ghost" type="button" onClick={()=>setComposing(false)}>Cancel</button></p>
+    </form>}
     <div style={{marginTop:28}}>{posts.length===0 &&
-      <div className="empty"><p><strong>No posts yet.</strong></p><p>Share your first result above.</p></div>}
+      <div className="empty welcome-empty">
+        <p className="eyebrow">Welcome to the room</p>
+        <h3>Be the first to post</h3>
+        <p>This is where students share first results, ask questions and encourage each other.
+        A good first post: introduce yourself, say which lesson you are on, and share one thing you have made — or one thing you are stuck on.</p>
+        <p><button className="btn" onClick={()=>setComposing(true)}>Write the first post</button></p>
+      </div>}
       {posts.map(p=><article className="card" key={p.id} style={{marginBottom:16}}>
       <span className="badge">{p.category}</span>{p.example && <> <span className="badge lock">Example post</span></>}
       <h3><Link href={`/community/${p.id}`}>{p.title}</Link></h3>

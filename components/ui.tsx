@@ -3,11 +3,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore, recordEvent, PRODUCTION } from "./store";
-import { freshSession, signOut } from "@/lib/supabase";
+import { freshSession } from "@/lib/supabase";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import type { Lesson } from "@/lib/seed";
 import { IconBook, IconCard, IconChart, IconCheck, IconDashboard, IconFolder,
-  IconLock, IconPlay, IconSettings, IconUser, IconUsers } from "./icons";
+  IconEye, IconEyeOff, IconLock, IconPlay, IconSettings, IconUser, IconUsers } from "./icons";
 
 const STUDENT_NAV = [
   ["/dashboard", "Dashboard", IconDashboard],
@@ -31,11 +31,11 @@ function isActive(path: string, href: string) {
 }
 
 export function Header() {
-  const { s, set } = useStore(); const router = useRouter(); const path = usePathname() || "/";
+  const { s } = useStore(); const router = useRouter(); const path = usePathname() || "/";
   const cur = (href: string) => isActive(path, href) ? "page" as const : undefined;
   return <>
     <header className="site"><div className="wrap nav">
-      <Link className="logo" href="/" aria-label="AI Creator Hub — home">AI CREATOR&nbsp;<span>HUB</span></Link>
+      <Link className="logo" href="/" aria-label="AI Creator Hub — home"><span className="logo-mark" aria-hidden="true">A</span>AI CREATOR&nbsp;<span>HUB</span></Link>
       <nav aria-label="Main">
         <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
         <Link className="hide-mobile" href="/pricing" aria-current={cur("/pricing")}>Resources</Link>
@@ -45,11 +45,10 @@ export function Header() {
         {s.user ? <>
           <Link className="hide-mobile" href="/dashboard" aria-current={cur("/dashboard")}>My Dashboard</Link>
           {s.user.role === "admin" && <Link className="hide-mobile" href="/admin" aria-current={cur("/admin")}>Admin</Link>}
-          <a href="#" onClick={async e => { e.preventDefault();
-            if (PRODUCTION) await signOut();
-            set(x => ({ ...x, user: null })); router.push("/");
-            if (PRODUCTION) window.location.href = "/"; }}>
-            Log out ({s.user.name.split(" ")[0]})</a>
+          <Link className="avatar-link" href="/profile" aria-current={cur("/profile")}
+            aria-label={`Your profile, ${s.user.name}`}>
+            <span className="avatar" aria-hidden="true">{(s.user.name.trim()[0] || "S").toUpperCase()}</span>
+            <span className="avatar-name">{s.user.name.split(" ")[0]}</span></Link>
         </> : <><Link href="/login" aria-current={cur("/login")}>Log in</Link>
           <Link href="/signup" aria-current={cur("/signup")}><strong>Start Free</strong></Link></>}
       </nav></div></header>
@@ -63,7 +62,7 @@ export function Header() {
 }
 export function Footer() {
   return <footer className="site"><div className="wrap">
-    <p><strong>AI Creator Hub</strong> — learn how to create videos with AI, step by step.</p>
+    <p className="footer-brand"><span className="logo-mark" aria-hidden="true">A</span><strong>AI Creator Hub</strong> — learn how to create videos with AI, step by step.</p>
     <p><Link href="/course">Free Course</Link><Link href="/pricing">Resources + Community</Link>
       <Link href="/cohort">Cohort</Link><Link href="/private">Private Lessons</Link><Link href="/about">About Sam</Link></p>
     <p className="small muted"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/refund">Refund Policy</Link></p>
@@ -72,14 +71,17 @@ export function Footer() {
 }
 export function LessonCard({ lesson }: { lesson: Lesson }) {
   const { s } = useStore(); const done = s.completed.includes(lesson.slug);
-  return <article className="card">
-    <img src={lesson.image} alt={`Illustration for Lesson ${lesson.n}: ${lesson.title}`} loading="lazy" />
-    <p className="small muted">Lesson {lesson.n} of 9 {done && <span className="badge"><IconCheck size={14} /> Completed</span>}</p>
-    <h3>{lesson.title}</h3>
-    {lesson.subtitle && <p className="muted">{lesson.subtitle}</p>}
-    <p>{lesson.intro[0]}</p>
-    <Link className="btn small" href={`/learn/${lesson.slug}`}
-      aria-label={`Watch free lesson ${lesson.n}: ${lesson.title}`}>Watch free lesson</Link>
+  return <article className="card lesson-card">
+    <Link className="lesson-card-link" href={`/learn/${lesson.slug}`}
+      aria-label={`Watch free lesson ${lesson.n}: ${lesson.title}`}>
+      <img src={lesson.image} alt="" loading="lazy" />
+      <span className="lesson-card-body">
+        <span className="small muted">Lesson {lesson.n} of 9 {done && <span className="badge"><IconCheck size={14} /> Completed</span>}</span>
+        <span className="lesson-card-title">{lesson.title}</span>
+        {lesson.subtitle && <span className="lesson-card-sub">{lesson.subtitle}</span>}
+        <span className="lesson-card-cta">Watch free lesson →</span>
+      </span>
+    </Link>
   </article>;
 }
 export function Price({ product }: { product: ProductId }) {
@@ -95,8 +97,8 @@ export function BuyButton({ product, label, amount, couponCode, orderBump }:
   const { s, set } = useStore(); const router = useRouter();
   const [busy, setBusy] = useState(false);
   const price = amount ?? s.settings.prices[product];
-  if (s.access[product]) return <span className="badge"><IconCheck size={14} /> You have access</span>;
   const [error, setError] = useState("");
+  if (s.access[product]) return <span className="badge"><IconCheck size={14} /> You have access</span>;
   const buy = async () => {
     if (!s.user) { router.push(`/signup?next=/pricing`); return; }
     if (PRODUCTION) {
@@ -177,8 +179,10 @@ export function LockedBox({ title, children }: { title: string; children?: React
 }
 export function NeedLogin({ what }: { what: string }) {
   const { ready } = useStore();
-  if (!ready) return <div className="wrap"><section>
-    <p className="lead" role="status">Loading…</p></section></div>;
+  if (!ready) return <div className="wrap"><section aria-busy="true">
+    <p className="sr-only" role="status">Loading…</p>
+    <div className="skeleton sk-title" /><div className="skeleton sk-card" />
+    <div className="skeleton sk-card" /></section></div>;
   return <div className="wrap"><section><h1>Log in first</h1>
     <p className="lead">Create a free account or log in to {what}. The course itself is free.</p>
     <p><Link className="btn" href="/signup">Create free account</Link>{" "}
@@ -191,4 +195,49 @@ export function CopyButton({ text, label = "Copy text" }: { text: string; label?
     onClick={async () => { try { await navigator.clipboard?.writeText(text); } catch {}
       setCopied(true); setTimeout(() => setCopied(false), 2000); }}>
     {copied ? <><IconCheck size={15} /> Copied</> : label}</button>;
+}
+
+// Gentle fade-up reveal for marketing pages only (home/pricing).
+// Transform/opacity only; reduced-motion users see content immediately.
+export function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    if (typeof IntersectionObserver === "undefined" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(true); return; }
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { setShown(true); io.disconnect(); }
+    }, { threshold: 0.12 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`reveal${shown ? " in" : ""}`}
+    style={delay ? { transitionDelay: `${delay}ms` } : undefined}>{children}</div>;
+}
+// Shaped loading placeholder — shown while production data hydrates so a
+// paid student never briefly sees a locked/empty state.
+export function SkeletonPage({ label = "Loading…" }: { label?: string }) {
+  return <section aria-busy="true"><div className="wrap">
+    <p className="sr-only" role="status">{label}</p>
+    <div className="skeleton sk-title" /><div className="skeleton sk-hero" />
+    <div className="skeleton sk-card" /><div className="skeleton sk-card" />
+  </div></section>;
+}
+export function PasswordField({ id, label, value, onChange, autoComplete,
+  describedBy, minLength }: { id: string; label: string; value: string;
+  onChange: (v: string) => void; autoComplete: string;
+  describedBy?: string; minLength?: number }) {
+  const [show, setShow] = useState(false);
+  return <>
+    <label htmlFor={id}>{label}</label>
+    <div className="password-row">
+      <input id={id} type={show ? "text" : "password"} required minLength={minLength}
+        value={value} onChange={e => onChange(e.target.value)}
+        autoComplete={autoComplete} aria-describedby={describedBy} />
+      <button type="button" className="icon-btn password-toggle"
+        aria-pressed={show} aria-label={show ? "Hide password" : "Show password"}
+        onClick={() => setShow(v => !v)}>
+        {show ? <IconEyeOff size={20} /> : <IconEye size={20} />}</button>
+    </div>
+  </>;
 }

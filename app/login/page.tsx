@@ -2,6 +2,7 @@
 import { useState } from "react"; import Link from "next/link"; import { useRouter } from "next/navigation";
 import { useStore, PRODUCTION } from "@/components/store";
 import { referralCodeFor } from "@/lib/owner";
+import { PasswordField } from "@/components/ui";
 import { signIn } from "@/lib/supabase";
 export default function Login(){
   const {s,set,refresh}=useStore(); const router=useRouter();
@@ -38,8 +39,7 @@ export default function Login(){
     <form noValidate onSubmit={submit}>
       <label htmlFor="email">Email address</label>
       <input id="email" type="email" inputMode="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" aria-invalid={!!error} aria-describedby={error?"login-error":undefined}/>
-      <label htmlFor="pw">Password</label>
-      <input id="pw" type="password" required value={pw} onChange={e=>setPw(e.target.value)} autoComplete="current-password"/>
+      <PasswordField id="pw" label="Password" value={pw} onChange={setPw} autoComplete="current-password"/>
       {error && <p className="field-error" id="login-error" role="alert">{error}</p>}
       <button className="btn" type="submit" style={{width:"100%"}} disabled={busy} aria-busy={busy}>
         {busy?"Logging in…":"Log in"}</button>

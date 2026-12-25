@@ -21,7 +21,7 @@ import { PRICES, DEMO_MODE } from "@/lib/config";
 import { supabaseConfigured, browserRest, freshSession, sessionFromHash } from "@/lib/supabase";
 import { hydrate, syncDiff } from "@/lib/prod";
 
-export const PRODUCTION = supabaseConfigured();
+export const PRODUCTION = supabaseConfigured() && !DEMO_MODE;
 const demoInitial: State = {
   user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false,
   submissions:SEED_SUBMISSIONS, certificate:null,

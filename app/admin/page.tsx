@@ -87,7 +87,7 @@ export default function Admin(){
         dashboard reads live data automatically.</>}</p>
 
     <h2>Students {!PRODUCTION && <span className="badge lock">Example data</span>}</h2>
-    <div className="kpi-grid">
+    <div className="kpi-grid bento">
       <Kpi num={String(students.length)} label="Total students"/>
       <Kpi num={String(freeStudents)} label="Free students"/>
       <Kpi num={String(paidStudents)} label="Paid students"/>
@@ -113,7 +113,7 @@ export default function Admin(){
     </div>
 
     <h2 style={{marginTop:36}}>Revenue {!PRODUCTION && <span className="badge lock">Example data · real prices</span>}</h2>
-    <div className="kpi-grid">
+    <div className="kpi-grid bento">
       <Kpi num={naira(exampleRevenue)} label={PRODUCTION?"Total revenue":"Example revenue"}
         sub={PRODUCTION?"Paystack-confirmed payments":"Example students at your real prices — not real sales"}/>
       <Kpi num={String(examplePurchases)} label={PRODUCTION?"Purchases":"Example purchases"}/>
@@ -138,7 +138,7 @@ export default function Admin(){
     </div>
 
     <h2 style={{marginTop:36}}>Content &amp; community</h2>
-    <div className="kpi-grid">
+    <div className="kpi-grid bento">
       <Kpi num={`${videosAdded}/${totalLessons}`} label="Lessons with video added"
         sub={videosAdded<totalLessons?`${totalLessons-videosAdded} still to record/add`:"All videos in"}/>
       <Kpi num={String(s.resources.length)} label="Resources (prompt packs + guides)"
@@ -174,9 +174,9 @@ export default function Admin(){
     <div className="table-wrap"><table>
       <thead><tr><th>Name</th><th>Access</th><th>Joined</th><th>Progress</th></tr></thead>
       <tbody>{recentStudents.map(st=><tr key={st.email}>
-        <td>{st.name}<br/><span className="small muted">{st.email}</span></td>
-        <td>{accessLabel(st)}</td><td>{st.joined}</td>
-        <td>{st.progress}/{totalLessons} lessons</td></tr>)}</tbody>
+        <td data-label="Name">{st.name}<br/><span className="small muted">{st.email}</span></td>
+        <td data-label="Access">{accessLabel(st)}</td><td data-label="Joined">{st.joined}</td>
+        <td data-label="Progress">{st.progress}/{totalLessons} lessons</td></tr>)}</tbody>
     </table></div>
 
     <h2 style={{marginTop:36}}>Recent payments {!PRODUCTION && <span className="badge lock">Demo, this device</span>}</h2>
@@ -187,8 +187,8 @@ export default function Admin(){
       : <div className="table-wrap"><table>
           <thead><tr><th>Product</th><th>Amount</th><th>Date</th><th>Reference</th></tr></thead>
           <tbody>{recentPayments.map(p=><tr key={p.id}>
-            <td>{PRODUCTS[p.product].name}</td><td>{naira(p.amount)}</td>
-            <td>{new Date(p.date).toLocaleString("en-NG")}</td><td>{p.reference}</td></tr>)}</tbody>
+            <td data-label="Product">{PRODUCTS[p.product].name}</td><td data-label="Amount">{naira(p.amount)}</td>
+            <td data-label="Date">{new Date(p.date).toLocaleString("en-NG")}</td><td data-label="Reference">{p.reference}</td></tr>)}</tbody>
         </table></div>}
     <p className="small muted"><Link href="/admin/payments">See all payments →</Link></p>
 

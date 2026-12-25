@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useStore } from "@/components/store";
-import { CopyButton, LockedBox, NeedLogin } from "@/components/ui";
+import { CopyButton, LockedBox, NeedLogin, SkeletonPage } from "@/components/ui";
 import { IconCheck, IconLock } from "@/components/icons";
 export default function Resources(){
-  const {s}=useStore();
+  const {s,ready}=useStore();
+  if(!ready) return <SkeletonPage label="Loading resources…"/>;
   if(!s.user) return <NeedLogin what="see the resources library"/>;
   if(!s.access.resources) return <section><div className="wrap">
     <h1>Resources library</h1>
