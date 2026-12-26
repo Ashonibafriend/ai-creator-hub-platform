@@ -1002,3 +1002,56 @@ html,body{overflow-x:clip}
 @media(max-width:560px){.tap-to-open{display:none}}
 .lesson-status-row{flex-wrap:wrap;row-gap:4px}
 .lesson-status-actions{min-width:0}
+
+/* ===== Desktop view 2026-12-26 (Sam) =====
+   Phone design unchanged; from 1024px the content column widens to
+   1240px, hero becomes two columns, cards/grids fill the width.
+   Hover motion is transform-only and reduced-motion safe. */
+@media(min-width:1024px){
+  .wrap{max-width:1240px;padding:0 32px}
+  header.site{width:min(1240px,calc(100% - 48px))}
+  section{padding:64px 0}
+  h2{font-size:2.15rem}
+  .lead{font-size:1.2rem}
+  /* hero: copy left, 2x2 staggered collage right */
+  .hero{padding:72px 0 88px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .hero h1{font-size:3.4rem;line-height:1.12}
+  .hero .cta-row{margin-top:28px}
+  .hero-collage{grid-template-columns:1fr 1fr;gap:16px;margin-top:0}
+  .hero-collage img{aspect-ratio:4/3.4;border-radius:var(--radius-xl)}
+  .hero-collage img:nth-child(2),.hero-collage img:nth-child(4){transform:translateY(24px)}
+  /* lesson cards: larger, hover lift */
+  .lesson-list{gap:24px}
+  .lesson-card{transition:transform var(--motion) var(--ease),box-shadow var(--motion) var(--ease)}
+  .lesson-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+  .lesson-card-link{padding:18px}
+  .lesson-card-link img{border-radius:var(--radius-lg)}
+  .lesson-card-title{font-size:1.28rem}
+  /* how-it-works 3 cols / go-further 2 cols, filling width */
+  .grid{gap:24px}
+  .section-warm .grid{grid-template-columns:repeat(3,1fr)}
+  .section-warm .grid.grid-2{grid-template-columns:1fr 1fr}
+  .section-warm .card{padding:28px}
+  /* pricing/dashboard/admin use the width */
+  .kpi-grid{gap:18px}
+  .dash-hero{padding:32px}
+  .lesson-wrap{max-width:880px}
+  /* footer: brand left, contact right, disclaimers centred below */
+  .footer-panel{padding:44px 48px 32px}
+  .footer-grid{grid-template-columns:1fr}
+  .footer-brand-col{display:grid;grid-template-columns:1.2fr .8fr;
+    grid-template-areas:"brand contact" "tagline contact";column-gap:48px;align-items:start}
+  .footer-brand{grid-area:brand}
+  .footer-tagline{grid-area:tagline;max-width:44em}
+  .footer-contact{grid-area:contact;justify-self:end;margin-top:6px;font-size:1.02rem}
+}
+@media(min-width:1280px){
+  .hero h1{font-size:3.7rem}
+  .hero-grid{gap:72px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lesson-card{transition:none}
+  .lesson-card:hover{transform:none}
+  .hero-collage img:nth-child(2),.hero-collage img:nth-child(4){transform:none}
+}

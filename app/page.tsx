@@ -20,7 +20,7 @@ export default function Home(){
     <p className="lead" role="status">{s.user ? "Opening your dashboard…" : "Loading…"}</p>
   </div></section>;
   return <>
-  <div className="hero"><div className="wrap">
+  <div className="hero"><div className="wrap hero-grid">
     <Reveal>
     <p className="eyebrow">AI Creator Hub · Free Course</p>
     <h1>Learn how to create videos with AI — all 9 types, step by step.</h1>
@@ -51,7 +51,7 @@ export default function Home(){
       <Link href="/community">Visit the community →</Link></div>
     </div>
     <h2 style={{marginTop:36}}>Want to go further?</h2>
-    <div className="grid">
+    <div className="grid grid-2">
       <div className="card"><h3>1-Month Cohort / Challenge</h3><p>Learn with a group for one month, with weekly teaching sessions with Sam, weekly tasks and feedback on your videos.</p><Link href="/cohort">See the cohort →</Link></div>
       <div className="card"><h3>Private 1-on-1 Lessons</h3><p>Work directly with Sam on your own videos and your own questions.</p><Link href="/private">See private lessons →</Link></div>
     </div>
