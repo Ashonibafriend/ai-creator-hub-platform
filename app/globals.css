@@ -1170,3 +1170,156 @@ html,body{overflow-x:clip}
   .grid .card,.lesson-row{transition:none}
   .grid .card:hover{transform:none}
 }
+
+/* ===== Desktop hover effects 2026-12-26 (Sam: premium feel) =====
+   Pointer devices >=1024px ONLY — touch/phone rendering is byte-for-
+   byte unchanged. Transform/opacity/shadow/border/background only,
+   200-300ms, no layout shift. Reduced motion: no transforms at all. */
+@media(hover:hover) and (min-width:1024px){
+  :root{--shadow-hover:0 4px 8px rgba(74,44,23,.08),0 22px 48px rgba(74,44,23,.18);
+    --hover-border:var(--color-tan)}
+  :root[data-theme="dark"]{--shadow-hover:0 4px 8px rgba(0,0,0,.45),0 22px 48px rgba(0,0,0,.6)}
+
+  /* cards: lesson, marketing, pricing, dashboard, community, admin */
+  .card,.kpi,.lesson-row,.submission,.dash-hero,.welcome-card,.locked,
+  .faq-item,.step-list li,.achievement,.announce,.empty{
+    transition:transform 260ms var(--ease),box-shadow 260ms var(--ease),
+      border-color 260ms var(--ease)}
+  .grid .card,.lesson-card,.post-grid .card,.community-feed .card{overflow:hidden}
+  .card:hover,.grid .card:hover,.kpi:hover,.submission:hover,
+  .achievement:hover,.announce:hover{
+    transform:translateY(-4px);box-shadow:var(--shadow-hover);
+    border-color:var(--hover-border)}
+  .lesson-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);
+    border-color:var(--hover-border)}
+  .lesson-row:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);
+    border-color:var(--hover-border)}
+  .dash-hero:hover,.welcome-card:hover,.locked:hover{
+    box-shadow:var(--shadow-hover);border-color:var(--hover-border)}
+  .faq-item:hover{border-top-color:var(--color-accent)}
+  .step-list li:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift);
+    border-color:var(--hover-border)}
+  /* card imagery zooms inside its frame */
+  .card img,.lesson-card-link img{transition:transform 320ms var(--ease)}
+  .card:hover img,.lesson-card:hover .lesson-card-link img{transform:scale(1.045)}
+  .lesson-card-cta{display:inline-block;transition:transform 220ms var(--ease)}
+  .lesson-card:hover .lesson-card-cta{transform:translateX(4px)}
+
+  /* buttons + arrow links */
+  .btn{transition:background 240ms var(--ease),transform 220ms var(--ease),
+    box-shadow 240ms var(--ease),filter 240ms var(--ease),
+    border-color 240ms var(--ease)}
+  .btn:not(:disabled):hover{transform:translateY(-1px);
+    box-shadow:0 6px 18px rgba(74,44,23,.22);filter:brightness(1.06)}
+  .btn.ghost:not(:disabled):hover{border-color:var(--color-accent);
+    box-shadow:0 6px 18px rgba(74,44,23,.14);filter:none}
+  .btn:not(:disabled):active{transform:translateY(0) scale(.98)}
+  main a:not(.btn):not(.lesson-card-link):not(.drawer-item){
+    transition:color 200ms var(--ease),transform 220ms var(--ease),
+      text-decoration-color 200ms var(--ease)}
+  .card p a,.dash-hero a,.welcome-card a,.prose-page a,.legal-page a{
+    display:inline-block}
+  .card p a:hover,.dash-hero a:hover,.welcome-card a:hover,
+  .prose-page a:hover,.legal-page a:hover{
+    color:var(--color-primary-hover);transform:translateX(2px)}
+
+  /* header: underline grows, logo breathes */
+  .logo{transition:transform 240ms var(--ease)}
+  .logo:hover{transform:scale(1.03)}
+  .logo-mark{transition:transform 240ms var(--ease),box-shadow 240ms var(--ease)}
+  .logo:hover .logo-mark{transform:rotate(-4deg) scale(1.06);
+    box-shadow:0 6px 16px rgba(74,44,23,.28),inset 0 0 0 1.5px var(--color-tan)}
+  .nav nav a:not(.header-cta):not(.avatar-link){position:relative;border-radius:999px}
+  .nav nav a:not(.header-cta):not(.avatar-link)::after{content:"";position:absolute;
+    left:14px;right:14px;bottom:6px;height:2px;border-radius:2px;
+    background:var(--color-accent);transform:scaleX(0);transform-origin:left;
+    transition:transform 260ms var(--ease)}
+  .nav nav a:not(.header-cta):not(.avatar-link):hover::after{transform:scaleX(1)}
+  .avatar-link{transition:background 200ms var(--ease),transform 220ms var(--ease)}
+  .avatar-link:hover{transform:translateY(-1px)}
+  .burger,.icon-btn{transition:background 200ms var(--ease),
+    transform 220ms var(--ease),border-color 200ms var(--ease)}
+  .burger:hover,.icon-btn:hover{transform:translateY(-1px);
+    border-color:var(--hover-border)}
+
+  /* rows: resources, drawer, curriculum, tables */
+  .resource-row{transition:transform 220ms var(--ease),border-color 220ms var(--ease),
+    background 220ms var(--ease),box-shadow 220ms var(--ease)}
+  .resource-row:hover{transform:translateY(-2px);border-color:var(--color-accent);
+    background:#fff;box-shadow:var(--shadow-lift)}
+  :root[data-theme="dark"] .resource-row:hover{background:rgba(255,255,255,.07)}
+  .resource-row svg,.resource-head-meta svg,.drawer-item>svg,
+  .drawer-badge,.lesson-row .btn{transition:transform 220ms var(--ease)}
+  .resource-row:hover svg,.resource-head-btn:hover .resource-head-meta svg{
+    transform:translateX(4px)}
+  .drawer-item{transition:background 200ms var(--ease),transform 220ms var(--ease)}
+  .drawer-item:hover{transform:translateX(4px)}
+  .drawer-item:hover .drawer-badge{transform:translateX(2px)}
+  tbody tr{transition:background 200ms var(--ease),box-shadow 200ms var(--ease)}
+  tbody tr:hover{background:var(--color-surface-warm);
+    box-shadow:inset 3px 0 0 var(--color-accent)}
+  .lesson-fold summary{transition:color 200ms var(--ease)}
+  .lesson-fold summary:hover{color:var(--color-primary-hover)}
+
+  /* hero collage: gentle lift, stagger preserved */
+  .hero-collage img{transition:transform 320ms var(--ease),
+    box-shadow 320ms var(--ease),border-color 320ms var(--ease)}
+  .hero-collage img:hover{transform:translateY(-5px) scale(1.03);
+    box-shadow:var(--shadow-hover);border-color:var(--hover-border)}
+  .hero-collage img:nth-child(2):hover,.hero-collage img:nth-child(4):hover{
+    transform:translateY(18px) scale(1.03)}
+
+  /* pills, chips, badges, choices */
+  .chip,.admin-nav a,.segmented button,.accent-swatch,.choice,.ob-option,
+  .like-btn{transition:transform 220ms var(--ease),background 200ms var(--ease),
+    border-color 200ms var(--ease),box-shadow 220ms var(--ease)}
+  .chip:hover,.admin-nav a:hover,.segmented button:hover,
+  .accent-swatch:hover,.like-btn:hover{transform:translateY(-2px);
+    border-color:var(--color-accent);box-shadow:var(--shadow-card)}
+  .choice:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+  .ob-option:hover{transform:translateY(-3px)}
+  a .badge,button .badge,.lesson-card:hover .free-pill,
+  .drawer-item:hover .drawer-badge{transition:transform 220ms var(--ease)}
+  a:hover .badge,button:hover .badge{transform:translateY(-1px)}
+  .curriculum-pill:hover{transform:translateX(-50%) translateY(-2px);
+    box-shadow:var(--shadow-hover)}
+  .welcome-poster:hover{transform:translateY(-3px)}
+  .welcome-bar{transition:background 200ms var(--ease),transform 220ms var(--ease),
+    box-shadow 220ms var(--ease)}
+  .welcome-bar:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+  .avatar{transition:transform 240ms var(--ease)}
+  .avatar-link:hover .avatar,.drawer-account:hover .avatar{transform:scale(1.06)}
+
+  /* inputs: border deepens, focus ring untouched */
+  input:hover,select:hover,textarea:hover{border-color:var(--color-primary-hover)}
+
+  /* footer contact */
+  .footer-contact a{transition:color 200ms var(--ease),transform 220ms var(--ease)}
+  .footer-contact a:hover{color:var(--color-primary-hover);transform:translateX(2px)}
+
+  @media(prefers-reduced-motion:reduce){
+    .card,.kpi,.lesson-card,.lesson-row,.submission,.dash-hero,.welcome-card,
+    .locked,.faq-item,.step-list li,.achievement,.announce,.empty,.btn,.logo,
+    .logo-mark,.nav nav a::after,.avatar-link,.burger,.icon-btn,.resource-row,
+    .resource-row svg,.resource-head-meta svg,.drawer-item,.drawer-badge,
+    .hero-collage img,.card img,.lesson-card-link img,.lesson-card-cta,.chip,
+    .admin-nav a,.segmented button,.accent-swatch,.choice,.ob-option,.like-btn,
+    .curriculum-pill,.welcome-poster,.welcome-bar,.avatar,.footer-contact a,
+    main a{transition:none!important}
+    .card:hover,.kpi:hover,.lesson-card:hover,.lesson-row:hover,
+    .submission:hover,.achievement:hover,.announce:hover,.step-list li:hover,
+    .btn:hover,.logo:hover,.logo:hover .logo-mark,.avatar-link:hover,
+    .burger:hover,.icon-btn:hover,.resource-row:hover,.drawer-item:hover,
+    .hero-collage img:hover,.card:hover img,
+    .lesson-card:hover .lesson-card-link img,.lesson-card:hover .lesson-card-cta,
+    .chip:hover,.admin-nav a:hover,.segmented button:hover,
+    .accent-swatch:hover,.choice:hover,.ob-option:hover,.like-btn:hover,
+    .welcome-poster:hover,.welcome-bar:hover,.footer-contact a:hover,
+    .card p a:hover,.dash-hero a:hover,.welcome-card a:hover,
+    .prose-page a:hover,.legal-page a:hover{transform:none!important}
+    .hero-collage img:nth-child(2):hover,.hero-collage img:nth-child(4):hover{
+      transform:translateY(24px)!important}
+    .curriculum-pill:hover{transform:translateX(-50%)!important}
+    .nav nav a:not(.header-cta):not(.avatar-link)::after{transform:scaleX(1)}
+  }
+}
