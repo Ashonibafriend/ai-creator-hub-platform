@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStore, recordEvent, PRODUCTION } from "./store";
 import { freshSession } from "@/lib/supabase";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
+import { lessonCtaHref, signupHref, loginHref } from "@/lib/gate";
 import type { Lesson } from "@/lib/seed";
 import { Avatar, ThemeQuickToggle } from "./personalisation";
 import { IconAward, IconBook, IconCalendar, IconCard, IconChart, IconCheck,
@@ -171,7 +172,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
           <span className="avatar big" aria-hidden="true"><IconGradCap size={22} /></span>
           <span className="drawer-account-text">
             <strong>Welcome</strong>
-            <span className="small muted">All 9 lessons are free</span>
+            <span className="small muted">All 9 lessons free with a free account</span>
           </span>
         </>}
       </div>
@@ -205,7 +206,7 @@ export function Footer() {
             <span className="footer-brand-name">AI Creator Hub</span>
           </p>
           <p className="footer-tagline">Learn how to create videos with AI, step by step —
-            all 9 lessons free, with prompt packs, community and coaching when you want to go further.</p>
+            all 9 lessons free with a free account, with prompt packs, community and coaching when you want to go further.</p>
           <p className="footer-contact">
             <span className="footer-contact-label">Questions?</span>
             <a href="mailto:hi.aicreatorhub@gmail.com">hi.aicreatorhub@gmail.com</a>
@@ -227,24 +228,27 @@ export function Footer() {
 export function LessonCard({ lesson }: { lesson: Lesson }) {
   const { s } = useStore(); const done = s.completed.includes(lesson.slug);
   const doneCount = s.lessons.filter(l => s.completed.includes(l.slug)).length;
+  const steps = lesson.stepCount ?? lesson.steps.length;
+  // Free-course gate: visitors go to signup and return to this lesson.
   return <article className="card lesson-card">
-    <Link className="lesson-card-link" href={`/learn/${lesson.slug}`}
-      aria-label={`Watch free lesson ${lesson.n}: ${lesson.title}`}>
+    <Link className="lesson-card-link" href={lessonCtaHref(lesson.slug, !!s.user)}
+      aria-label={s.user ? `Watch free lesson ${lesson.n}: ${lesson.title}`
+        : `Create a free account to watch lesson ${lesson.n}: ${lesson.title}`}>
       <img src={lesson.image} alt="" loading="lazy" />
       <span className="lesson-card-body">
         <span className="lesson-eyebrow">Lesson {lesson.n}</span>
         <span className="lesson-card-title">{lesson.title}</span>
         {lesson.subtitle && <span className="lesson-card-sub">{lesson.subtitle}</span>}
         <span className="lesson-meta">
-          <span>{lesson.steps.length} steps</span>
-          <span>{s.user ? `${doneCount} of 9 done` : "Written lesson included"}</span>
+          {steps > 0 && <span>{steps} steps</span>}
+          <span>{s.user ? `${doneCount} of 9 done` : "Free with a free account"}</span>
         </span>
         <span className="lesson-pills">
           {done
             ? <span className="free-pill done"><IconCheck size={13} /> Completed</span>
-            : <span className="free-pill"><IconSparkle size={13} /> Free lesson</span>}
+            : <span className="free-pill"><IconSparkle size={13} /> {s.user ? "Free lesson" : "Free · account needed"}</span>}
         </span>
-        <span className="lesson-card-cta">Watch free lesson →</span>
+        <span className="lesson-card-cta">{s.user ? "Watch free lesson →" : "Create free account to watch →"}</span>
       </span>
     </Link>
   </article>;
@@ -265,7 +269,7 @@ export function BuyButton({ product, label, amount, couponCode, orderBump }:
   const [error, setError] = useState("");
   if (s.access[product]) return <span className="badge"><IconCheck size={14} /> You have access</span>;
   const buy = async () => {
-    if (!s.user) { router.push(`/signup?next=/pricing`); return; }
+    if (!s.user) { router.push(signupHref("/pricing")); return; }
     if (PRODUCTION) {
       // Real checkout: server decides the amount (price/coupon/bump from
       // the database), Paystack collects, webhook/verify grants access.
@@ -339,19 +343,19 @@ export function LockedBox({ title, children }: { title: string; children?: React
     <p className="lock-icon" aria-hidden="true"><IconLock size={30} /></p>
     <h3>{title}</h3>{children}
     <p><BuyButton product="resources" label="Unlock Resources + Community" /></p>
-    <p className="small muted">The lessons stay free forever. This unlock is for the prompts, guides and community.</p>
+    <p className="small muted">The lessons stay free forever with a free account. This unlock is for the prompts, guides and community.</p>
   </div>;
 }
 export function NeedLogin({ what }: { what: string }) {
-  const { ready } = useStore();
+  const { ready } = useStore(); const path = usePathname() || "";
   if (!ready) return <div className="wrap"><section aria-busy="true">
     <p className="sr-only" role="status">Loading…</p>
     <div className="skeleton sk-title" /><div className="skeleton sk-card" />
     <div className="skeleton sk-card" /></section></div>;
   return <div className="wrap"><section><h1>Log in first</h1>
-    <p className="lead">Create a free account or log in to {what}. The course itself is free.</p>
-    <p><Link className="btn" href="/signup">Create free account</Link>{" "}
-      <Link className="btn ghost" href="/login">Log in</Link></p></section></div>;
+    <p className="lead">Create a free account or log in to {what}. The course itself is free with your account.</p>
+    <p><Link className="btn" href={signupHref(path)}>Create free account</Link>{" "}
+      <Link className="btn ghost" href={loginHref(path)}>Log in</Link></p></section></div>;
 }
 
 export function CopyButton({ text, label = "Copy text" }: { text: string; label?: string }) {

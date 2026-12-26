@@ -4,7 +4,7 @@ import type { Announcement, Coupon, CrmStudent, DemoEvent } from "./owner";
 export interface Lesson { id?:string; n:number; slug:string; title:string; subtitle:string; intro:string[];
   definitionTitle:string; definition:string[]; definitionPoints:[string,string][]; definitionClose:string;
   purposeLead:string; purpose:[string,string][]; audienceLead:string; audience:string[]; audienceClose:string;
-  steps:[string,string][]; image:string; videoProvider:VideoProvider; videoId:string; }
+  steps:[string,string][]; stepCount?:number; image:string; videoProvider:VideoProvider; videoId:string; }
 export const SEED_LESSONS: Lesson[] = (lessonsJson as any[]).map(l=>({...l, videoProvider:"youtube" as VideoProvider, videoId:""}));
 export interface Resource { id:string; lessonSlug:string; kind:"Prompt pack"|"Guide"; title:string; body:string; example?:boolean }
 // Example resource content — Sam replaces these with his real prompts/guides in Admin → Resources.

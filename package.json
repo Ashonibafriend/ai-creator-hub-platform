@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "node scripts/build.mjs",
     "start": "next start",
-    "test": "node --test tests/video.test.mjs tests/owner.test.mjs tests/welcome.test.mjs tests/prod.test.mjs tests/personalisation.test.mjs tests/payment-access.test.mjs",
+    "test": "node --test tests/video.test.mjs tests/owner.test.mjs tests/welcome.test.mjs tests/prod.test.mjs tests/personalisation.test.mjs tests/payment-access.test.mjs tests/gate.test.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",

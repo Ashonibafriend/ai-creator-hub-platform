@@ -110,7 +110,7 @@ export async function freshSession(): Promise<Session | null> {
 // steps in DEPLOYMENT.md). Until then we check the public auth settings
 // first and fail with a friendly message instead of dumping the student
 // on a raw Supabase error page. Email login is unaffected either way.
-export async function signInWithGoogle(): Promise<void> {
+export async function signInWithGoogle(next = ""): Promise<void> {
   let enabled = false;
   try {
     const res = await fetch(`${URL_}/auth/v1/settings`,
@@ -120,7 +120,10 @@ export async function signInWithGoogle(): Promise<void> {
   } catch { /* offline etc. — treated as not ready below */ }
   if (!enabled) throw new Error(
     "Google sign-in is not switched on yet. Use your email and password for now.");
-  const redirect = `${window.location.origin}/dashboard`;
+  // Return ticket rides through the dashboard, which forwards to the
+  // lesson (via onboarding first for brand-new students).
+  const redirect = `${window.location.origin}/dashboard` +
+    (next ? `?next=${encodeURIComponent(next)}` : "");
   window.location.href = `${URL_}/auth/v1/authorize?provider=google` +
     `&redirect_to=${encodeURIComponent(redirect)}`;
 }

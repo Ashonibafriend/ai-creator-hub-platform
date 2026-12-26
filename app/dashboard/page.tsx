@@ -4,8 +4,9 @@
 // plus video if he added one), then announcements, then progress:
 // lessons completed, %, what is next, access status, community activity.
 import Link from "next/link";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeNext, withNext } from "@/lib/gate";
 import { useStore } from "@/components/store";
 import { NeedLogin, SkeletonPage } from "@/components/ui";
 import { IconAward, IconCheck, IconCheckCircle, IconCircle, IconHeart, IconLock, IconSend, IconSparkle, IconTarget } from "@/components/icons";
@@ -15,11 +16,14 @@ import { AnnouncementBanners, ReferralCard } from "@/components/owner";
 import { WelcomeCard } from "@/components/welcome";
 import { Avatar } from "@/components/personalisation";
 import { welcomeExpanded } from "@/lib/welcome";
-export default function Dashboard(){
+function Inner(){
+  const q=useSearchParams(); const returnTo=safeNext(q.get("next"));
   const {s,ready}=useStore(); const router=useRouter();
   const needsOnboarding = ready && s.user?.role==="student" && !s.onboarding;
   useEffect(()=>{ if(ready && s.user?.role==="admin") router.replace("/admin");
-    else if(needsOnboarding) router.replace("/onboarding"); },[ready,s.user,needsOnboarding,router]);
+    else if(needsOnboarding) router.replace(withNext("/onboarding",returnTo));
+    else if(ready && s.user && returnTo) router.replace(returnTo); },
+    [ready,s.user,needsOnboarding,returnTo,router]);
   if(!ready) return <SkeletonPage label="Loading your dashboard…"/>;
   if(!s.user) return <NeedLogin what="see your dashboard"/>;
   const total=s.lessons.length;
@@ -195,3 +199,4 @@ export default function Dashboard(){
     </div>}
   </div></section>;
 }
+export default function Dashboard(){ return <Suspense><Inner/></Suspense>; }

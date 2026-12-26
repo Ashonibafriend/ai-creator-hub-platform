@@ -19,7 +19,7 @@ test("lesson row maps to UI lesson", () => {
 function mockRest(tables) {
   const writes = [];
   return { writes,
-    select: async (t) => tables[t] || [],
+    select: async (t, q) => { writes.push(["select", t, q]); return tables[t] || []; },
     insert: async (t, row) => { writes.push(["insert", t, row]); return [row]; },
     upsert: async (t, row, c) => { writes.push(["upsert", t, row, c]); return [row]; },
     update: async (t, q, patch) => { writes.push(["update", t, q, patch]); },
@@ -63,11 +63,22 @@ test("hydrate: paid student, no example data, bump off until set in DB", async (
   assert.equal(s.onboarding.done, true);
 });
 
-test("hydrate: visitor sees lessons + prices, no user data", async () => {
-  const rest = mockRest({ lessons: [LESSON], settings: [] });
+test("hydrate: visitor sees lesson catalog + prices, no body/video/user data", async () => {
+  const catalogRow = { id: "l1", slug: "talking-head-videos", position: 1,
+    title: "Talking Head Videos", subtitle: "Clone Yourself", step_count: 6,
+    image_url: "/images/lessons/hero-1.jpg" };
+  const rest = mockRest({ lesson_catalog: [catalogRow], lessons: [LESSON], settings: [] });
   const s = await hydrate(rest, base(), null);
   assert.equal(s.lessons.length, 1); assert.equal(s.user, null);
   assert.equal(s.settings.prices.resources, 1500);
+  // Gate: no written body, no video id/provider payload for visitors.
+  assert.deepEqual(s.lessons[0].intro, []); assert.deepEqual(s.lessons[0].steps, []);
+  assert.equal(s.lessons[0].stepCount, 6); assert.equal(s.lessons[0].videoId, "");
+  assert.deepEqual(s.resourceCatalog, []);
+  const selects = rest.writes.filter(w => w[0] === "select");
+  assert.ok(!selects.some(w => w[1] === "lessons" && /select=\*/.test(w[2] || "")),
+    JSON.stringify(selects));
+  assert.ok(!selects.some(w => w[1] === "resource_catalog"));
 });
 
 test("diff sync: progress, note, post, like, submission, settings, grant", async () => {

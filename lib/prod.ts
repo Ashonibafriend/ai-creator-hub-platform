@@ -26,6 +26,8 @@ export function lessonFromRow(r: any): Lesson {
     purposeLead: b.purposeLead || "", purpose: b.purpose || [],
     audienceLead: b.audienceLead || "", audience: b.audience || [],
     audienceClose: b.audienceClose || "", steps: b.steps || [],
+    stepCount: typeof r.step_count === "number" ? r.step_count
+      : (b.steps || []).length,
     image: r.image_url || `/images/lessons/hero-${r.position}.jpg`,
     videoProvider: r.video_provider || "youtube", videoId: r.video_id || "" };
 }
@@ -83,11 +85,27 @@ export async function hydrate(rest: Rest, base: State,
       orderBump: { enabled: false, price: 0, headline: "" }, // never live until Sam sets it
       referralReward: { enabled: false, note: "" } } };
 
+  // Free-course gate (Sam, 2026-12-26): a signed-in student gets the
+  // full lessons; a visitor gets catalog metadata ONLY (title, art,
+  // step count) — never the written body or video id. Prefer the
+  // lesson_catalog view (supabase/gate-free-course.sql); until Sam runs
+  // it, fall back to safe columns on lessons itself, which still keeps
+  // body/video out of the visitor's network response. Resource titles
+  // are likewise student-only now.
+  const visitorLessons = async (): Promise<any[]> => {
+    const catalog = await safe(rest.select("lesson_catalog",
+      "select=id,position,slug,title,subtitle,image_url,step_count&order=position.asc"), []);
+    if (catalog.length) return catalog;
+    return safe(rest.select("lessons",
+      "select=id,position,slug,title,subtitle,image_url&order=position.asc"), []);
+  };
   const [lessonRows, settingRows, catalogRows] = await Promise.all([
-    safe(rest.select("lessons", "select=*&order=position.asc"), []),
+    me ? safe(rest.select("lessons", "select=*&order=position.asc"), [])
+       : visitorLessons(),
     safe(rest.select("settings", "select=key,value"), []),
     // Titles-only view (supabase/lesson-area.sql); [] until Sam runs it.
-    safe(rest.select("resource_catalog", "select=id,lesson_id,kind,title&order=created_at.asc"), []),
+    me ? safe(rest.select("resource_catalog", "select=id,lesson_id,kind,title&order=created_at.asc"), [])
+       : Promise.resolve([]),
   ]);
   s.lessons = lessonRows.map(lessonFromRow);
   const slugById = new Map(lessonRows.map((r: any) => [r.id, r.slug]));

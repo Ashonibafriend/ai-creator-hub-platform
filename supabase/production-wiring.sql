@@ -17,11 +17,12 @@ alter table public.profiles add column if not exists started_lessons jsonb not n
 alter table public.profiles add column if not exists last_lesson text default '';
 alter table public.profiles add column if not exists low_data boolean not null default false;
 
--- 3. Lessons are the FREE course: published lessons readable by visitors
---    too (home/course marketing pages), not only signed-in students.
+-- 3. Lessons are free WITH a free account (gate, Sam 2026-12-26):
+--    full lesson rows are signed-in only; visitors get the
+--    lesson_catalog metadata view (see gate-free-course.sql).
 drop policy if exists lessons_read on public.lessons;
 create policy lessons_read on public.lessons for select
-  using (published or public.is_admin());
+  using (auth.uid() is not null and (published or public.is_admin()));
 
 -- 4. Admin CRM needs every student's progress count.
 drop policy if exists progress_admin_read on public.lesson_progress;

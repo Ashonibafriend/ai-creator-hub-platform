@@ -1,5 +1,8 @@
 "use client";
 // Lesson player — clean course area (Sam, 2026-12-25): video, your notes
+// Free-course gate (Sam, 2026-12-26): visitors get a teaser + signup
+// gate only — no video, written lesson, resources, notes or assignment
+// render (and production hydration never sends them the body/video).
 // directly under it (private, synced to the account across devices via
 // public.lesson_notes), then this lesson's resources (titles visible to
 // everyone; content only after the ₦1,500 Resources + Community unlock —
@@ -13,6 +16,7 @@ import { BuyButton, CopyButton, SkeletonPage } from "@/components/ui";
 import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed, isHlsUrl, pickHlsVariant } from "@/lib/video";
 import { naira } from "@/lib/config";
+import { signupHref, loginHref, lessonPath } from "@/lib/gate";
 import { IconCheck, IconCheckCircle, IconCircle, IconDownload, IconList,
   IconChevronRight, IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
 
@@ -81,6 +85,34 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   },[slug,saveData,videoLoaded,lesson?.videoId]);
   if(!ready) return <SkeletonPage label="Loading lesson…"/>;
   if(!lesson) return <section><div className="wrap"><h1>Lesson not found</h1><p><Link href="/course">See all lessons</Link></p></div></section>;
+  if(!s.user) return <section><div className="wrap lesson-wrap">
+    <p className="lesson-eyebrow-row">
+      <Link href="/course">← All lessons</Link>
+      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of 9</span>
+      <span className="free-pill"><IconLock size={13}/> Free with a free account</span>
+    </p>
+    <h1 className="lesson-title">{lesson.title}</h1>
+    {lesson.subtitle && <p className="lead lesson-sub">{lesson.subtitle}</p>}
+    <div className="lesson-gate card">
+      <img src={lesson.image} alt={`Illustration for Lesson ${lesson.n}: ${lesson.title}`}
+        className="lesson-gate-art"/>
+      <div className="lesson-gate-body">
+        <p className="lock-icon" aria-hidden="true"><IconLock size={30}/></p>
+        <h2>Create a free account to watch this lesson</h2>
+        <p className="muted">All 9 lessons are free — you just need a free
+          account so Sam can save your progress and notes. No card needed,
+          and you will come straight back to this lesson.</p>
+        <p className="cta-row">
+          <Link className="btn" href={signupHref(lessonPath(slug))}>
+            Create free account to watch</Link>
+          <Link className="btn ghost" href={loginHref(lessonPath(slug))}>Log in</Link>
+        </p>
+        <p className="small muted" style={{marginBottom:0}}>
+          <Link href="/course">See all 9 lessons first</Link> — the full
+          curriculum is public, the lessons open after signup.</p>
+      </div>
+    </div>
+  </div></section>;
   const embed=buildEmbed(lesson.videoProvider,lesson.videoId,{saveData:s.lowData});
   const done=s.completed.includes(slug);
   const paid=s.access.resources || s.user?.role==="admin"; // lecturer always unlocked
@@ -155,7 +187,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         {s.user
           ? <button type="button" className="btn ghost small" aria-pressed={done} onClick={toggleDone}>
               {done?<><IconCheck size={15}/> Completed</>:"Mark complete"}</button>
-          : <Link className="btn ghost small" href="/signup">Create free account</Link>}
+          : <Link className="btn ghost small" href={signupHref(lessonPath(slug))}>Create free account</Link>}
       </span>
     </div>
     {s.lowData && embed && <p className="small muted save-data-note" role="status">
@@ -246,8 +278,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       </> : <>
         <p className="muted" style={{marginTop:0}}>Jot down what you learn as you watch.
           Notes save to your free account, so they follow you from phone to laptop.</p>
-        <p style={{margin:0}}><Link className="btn" href="/signup">Create free account to save notes</Link>{" "}
-          <Link href="/login">Log in</Link></p>
+        <p style={{margin:0}}><Link className="btn" href={signupHref(lessonPath(slug))}>Create free account to save notes</Link>{" "}
+          <Link href={loginHref(lessonPath(slug))}>Log in</Link></p>
       </>}
     </div>
     </div>

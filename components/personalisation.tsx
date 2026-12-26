@@ -21,12 +21,12 @@ export function Avatar({ name, src, size = "md" }:
     {(name.trim()[0] || "S").toUpperCase()}</span>;
 }
 
-export function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
+export function GoogleButton({ label = "Continue with Google", next = "" }: { label?: string; next?: string }) {
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
   if (!PRODUCTION) return null; // demo mode: no real OAuth
   const go = async () => {
     setBusy(true); setError("");
-    try { await signInWithGoogle(); }
+    try { await signInWithGoogle(next); }
     catch (err: any) {
       setError(err.message || "Google sign-in is not available right now.");
       setBusy(false);

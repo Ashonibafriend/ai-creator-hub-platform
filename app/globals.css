@@ -1323,3 +1323,17 @@ html,body{overflow-x:clip}
     .nav nav a:not(.header-cta):not(.avatar-link)::after{transform:scaleX(1)}
   }
 }
+
+/* Free-course gate (Sam, 2026-12-26): visitor teaser for a lesson.
+   Art + signup CTA only; no player/notes/resources render. */
+.lesson-gate{padding:0;overflow:hidden;margin-top:18px}
+.lesson-gate-art{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.lesson-gate-body{padding:22px}
+.lesson-gate-body .lock-icon{color:var(--color-primary);display:flex}
+.lesson-gate-body h2{margin:8px 0 10px}
+.lesson-gate-body .cta-row{margin:18px 0 14px}
+@media(min-width:1024px){
+  .lesson-gate{display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch}
+  .lesson-gate-art{height:100%;aspect-ratio:auto;min-height:340px}
+  .lesson-gate-body{padding:34px;display:flex;flex-direction:column;justify-content:center}
+}

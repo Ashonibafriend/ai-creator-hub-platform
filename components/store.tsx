@@ -7,8 +7,10 @@
 //    written back via lib/prod.ts. RLS is the security boundary; demo
 //    shortcuts and example data never appear.
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { SEED_LESSONS, SEED_RESOURCES, SEED_POSTS, SEED_COMMENTS, SEED_SUBMISSIONS,
-  SEED_STUDENTS, SEED_ANNOUNCEMENTS, SEED_COUPONS, SEED_EVENTS } from "@/lib/seed";
+// NOTE: lib/seed (demo lessons incl. full written bodies) is loaded
+// with a dynamic import in DEMO mode only, so lesson content never
+// ships in the production bundle a logged-out visitor downloads
+// (free-course gate, Sam 2026-12-26).
 import type { Onboarding } from "@/lib/features";
 import type { Announcement, Coupon, CrmStudent, DemoEvent, EventType,
   OrderBump, ReferralReward } from "@/lib/owner";
@@ -24,15 +26,15 @@ import { loadPersonalisation, savePersonalisation, applyPersonalisation,
   type Personalisation } from "@/lib/personalisation";
 
 export const PRODUCTION = supabaseConfigured() && !DEMO_MODE;
-const demoInitial: State = {
+const demoInitialFrom = (seed: typeof import("@/lib/seed")): State => ({
   user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false,
-  submissions:SEED_SUBMISSIONS, certificate:null,
+  submissions:seed.SEED_SUBMISSIONS, certificate:null,
   access:{resources:false,cohort:false,private:false}, completed:[],
-  lessons:SEED_LESSONS, resources:SEED_RESOURCES,
-  resourceCatalog:SEED_RESOURCES.map(r=>({id:r.id,lessonSlug:r.lessonSlug,kind:r.kind,title:r.title})), posts:SEED_POSTS, comments:SEED_COMMENTS,
+  lessons:seed.SEED_LESSONS, resources:seed.SEED_RESOURCES,
+  resourceCatalog:seed.SEED_RESOURCES.map(r=>({id:r.id,lessonSlug:r.lessonSlug,kind:r.kind,title:r.title})), posts:seed.SEED_POSTS, comments:seed.SEED_COMMENTS,
   purchases:[], bookings:[],
-  students:SEED_STUDENTS, announcements:SEED_ANNOUNCEMENTS, dismissedAnnouncements:[],
-  coupons:SEED_COUPONS, events:SEED_EVENTS, referralCode:"", referredBy:"",
+  students:seed.SEED_STUDENTS, announcements:seed.SEED_ANNOUNCEMENTS, dismissedAnnouncements:[],
+  coupons:seed.SEED_COUPONS, events:seed.SEED_EVENTS, referralCode:"", referredBy:"",
   welcomeDismissedFor:"",
   settings:{ prices:{...PRICES}, cohortStart:"", cohortEnd:"", highlevelLocationId:"",
     highlevelConnected:false,
@@ -40,13 +42,24 @@ const demoInitial: State = {
       headline:"Add a cohort seat now — one month learning with Sam, weekly teaching" },
     referralReward:{ enabled:false, note:"" },
     welcome:{ ...DEFAULT_WELCOME } },
-};
+});
 // Production starts EMPTY (no examples); hydrate() fills real data.
-const prodInitial: State = { ...demoInitial, submissions:[], lessons:[], resources:[], resourceCatalog:[],
-  posts:[], comments:[], students:[], announcements:[], coupons:[], events:[],
-  settings:{ ...demoInitial.settings,
-    orderBump:{ enabled:false, price:0, headline:"" } } };
-const initial = PRODUCTION ? prodInitial : demoInitial;
+const prodInitial: State = {
+  user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false,
+  submissions:[], certificate:null,
+  access:{resources:false,cohort:false,private:false}, completed:[],
+  lessons:[], resources:[], resourceCatalog:[], posts:[], comments:[],
+  purchases:[], bookings:[], students:[], announcements:[],
+  dismissedAnnouncements:[], coupons:[], events:[], referralCode:"", referredBy:"",
+  welcomeDismissedFor:"",
+  settings:{ prices:{...PRICES}, cohortStart:"", cohortEnd:"", highlevelLocationId:"",
+    highlevelConnected:false,
+    orderBump:{ enabled:false, price:0, headline:"" },
+    referralReward:{ enabled:false, note:"" },
+    welcome:{ ...DEFAULT_WELCOME } },
+};
+// Both modes start from the empty shape; demo fills seeds after mount.
+const initial = prodInitial;
 const KEY="ai-creator-hub-demo-v1";
 interface Ctx { s:State; set:(fn:(s:State)=>State)=>void; ready:boolean;
   refresh:()=>Promise<void> }
@@ -80,24 +93,31 @@ export function StoreProvider({children}:{children:React.ReactNode}){
   },[refresh]);
   useEffect(()=>{
     if(PRODUCTION){ refresh().catch(()=>setReady(true)); return; }
+    let live=true;
+    import("@/lib/seed").then(seed=>{
+      if(!live) return;
+      const demoInitial=demoInitialFrom(seed);
     try{ const raw=localStorage.getItem(KEY); if(raw){ const saved=JSON.parse(raw);
       const p=saved?.settings?.prices;
       if(p && p.resources===5000 && p.cohort===50000 && p.private===30000)
         saved.settings={...saved.settings,prices:{...PRICES}};
       if(saved && !("onboarding" in saved))
         saved.onboarding={goal:"",level:"",weeklyTime:"",done:false,skipped:true};
-      if(saved && !saved.students) saved.students=SEED_STUDENTS;
-      if(saved && !saved.announcements) saved.announcements=SEED_ANNOUNCEMENTS;
-      if(saved && !saved.coupons) saved.coupons=SEED_COUPONS;
-      if(saved && !saved.events) saved.events=SEED_EVENTS;
+      if(saved && !saved.students) saved.students=seed.SEED_STUDENTS;
+      if(saved && !saved.announcements) saved.announcements=seed.SEED_ANNOUNCEMENTS;
+      if(saved && !saved.coupons) saved.coupons=seed.SEED_COUPONS;
+      if(saved && !saved.events) saved.events=seed.SEED_EVENTS;
       if(saved?.settings && !saved.settings.orderBump)
-        saved.settings={...saved.settings,orderBump:initial.settings.orderBump,
-          referralReward:initial.settings.referralReward};
+        saved.settings={...saved.settings,orderBump:demoInitial.settings.orderBump,
+          referralReward:demoInitial.settings.referralReward};
       if(saved?.settings && !saved.settings.welcome)
         saved.settings={...saved.settings,welcome:{...DEFAULT_WELCOME}};
-      setS({...initial,...saved,
-        settings:{...initial.settings,...(saved.settings||{})}}); } }catch{}
+      setS({...demoInitial,...saved,
+        settings:{...demoInitial.settings,...(saved.settings||{})}});
+      } else setS(demoInitial); }catch{ setS(demoInitial); }
     setReady(true);
+    }).catch(()=>{ if(live) setReady(true); });
+    return ()=>{ live=false; };
   },[refresh]);
 
   // Theme + accent: profile choice wins once loaded; before that (and

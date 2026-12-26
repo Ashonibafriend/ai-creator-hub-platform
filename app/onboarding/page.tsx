@@ -7,8 +7,9 @@
 // UI UX Pro Max guidance applied: Skip + Back always available, immediate
 // selection feedback, 150–300ms transitions, reduced-motion respected,
 // large touch targets, SVG icons (no emoji).
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeNext } from "@/lib/gate";
 import { useStore } from "@/components/store";
 import { NeedLogin } from "@/components/ui";
 import { GOALS, LEVELS, WEEKLY_TIME, goalInfo } from "@/lib/features";
@@ -65,7 +66,8 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-export default function Onboarding() {
+function Inner() {
+  const params = useSearchParams(); const next = safeNext(params.get("next"));
   const { s, set } = useStore(); const router = useRouter();
   const [answers, setAnswers] = useState({
     goal: s.onboarding?.goal || "",
@@ -125,11 +127,11 @@ export default function Onboarding() {
 
   const finish = () => {
     set(x => ({ ...x, onboarding: { ...answers, done: true, skipped: false } }));
-    router.push("/dashboard");
+    router.push(next || "/dashboard");
   };
   const skip = () => {
     set(x => ({ ...x, onboarding: { ...answers, done: false, skipped: true } }));
-    router.push("/dashboard");
+    router.push(next || "/dashboard");
   };
 
   const onKeys = (e: React.KeyboardEvent) => {
@@ -200,7 +202,7 @@ export default function Onboarding() {
                 .map(v => <span key={v} className="badge">{v}</span>)}
             </div>
             <button type="button" className="btn ob-cta" onClick={finish}>
-              Go to my dashboard</button>
+              {next ? "Go to my lesson" : "Go to my dashboard"}</button>
             <p className="small muted">You can change these answers anytime in your profile.</p>
           </div>
         )}
@@ -208,3 +210,4 @@ export default function Onboarding() {
     </section>
   );
 }
+export default function Onboarding() { return <Suspense><Inner/></Suspense>; }
