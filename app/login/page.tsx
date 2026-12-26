@@ -37,7 +37,7 @@ export default function Login(){
         ? "That email and password do not match an account. Check them, or reset your password below."
         : (err.message||"Could not log in. Check your connection and try again."));
     }finally{ setBusy(false); } };
-  return <section><div className="wrap form">
+  return <section><div className="wrap form auth-form">
     <h1>Welcome back</h1><p>Log in to continue your lessons.</p>
     <GoogleButton/>
     <form noValidate onSubmit={submit}>

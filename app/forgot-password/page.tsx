@@ -5,7 +5,7 @@ import { recoverPassword } from "@/lib/supabase";
 export default function Forgot(){
   const [email,setEmail]=useState(""); const [sent,setSent]=useState(false);
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
-  return <section><div className="wrap form">
+  return <section><div className="wrap form auth-form">
     <h1>Reset your password</h1>
     {sent ? <><p className="lead">If an account exists for <strong>{email}</strong>, a reset link is on its way.
       Check your inbox and spam folder.</p>

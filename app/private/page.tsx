@@ -12,7 +12,7 @@ export default function PrivatePage(){
       <div className="card"><h3>Honest feedback</h3><p>You will hear what is working and what to change — character, script, scenes, edit — in plain language.</p></div>
       <div className="card"><h3>A clear next step</h3><p>You leave each session knowing exactly what to create next and how.</p></div>
     </div>
-    <div className="card" style={{marginTop:24}}><h3>Book a private lesson — <Price product="private"/></h3>
+    <div className="card cta-card" style={{marginTop:24}}><h3>Book a private lesson — <Price product="private"/></h3>
       <p>After payment, choose your session time on the My Sessions page.</p>
       <BuyButton product="private" label="Book a private lesson"/>{" "}
       <Link className="btn ghost" href="/my-sessions">My sessions</Link></div>

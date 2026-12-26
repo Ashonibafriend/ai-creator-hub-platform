@@ -30,7 +30,7 @@ export default function Assignments() {
       and Sam leaves feedback. {mine.length} submission{mine.length === 1 ? "" : "s"} so far
       {mine.some(m => m.status === "pending") &&
         <> · {mine.filter(m => m.status === "pending").length} waiting for feedback</>}.</p>
-    <div>
+    <div className="assignment-list">
       {s.lessons.map(l => {
         const subs = mine.filter(m => m.lessonSlug === l.slug);
         const reviewed = subs.some(m => m.status === "reviewed");

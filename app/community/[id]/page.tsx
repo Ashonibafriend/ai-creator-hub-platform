@@ -12,7 +12,7 @@ export default function PostPage({params}:{params:Promise<{id:string}>}){
   const post=s.posts.find(p=>p.id===id && !p.hidden);
   if(!post) return <section><div className="wrap"><h1>Post not found</h1><p><Link href="/community">Back to community</Link></p></div></section>;
   const comments=s.comments.filter(c=>c.postId===id);
-  return <section><div className="wrap" style={{maxWidth:760}}>
+  return <section><div className="wrap post-page">
     <p className="small"><Link href="/community">← Community</Link></p>
     <span className="badge">{post.category}</span>{post.example && <> <span className="badge lock">Example post</span></>}
     <h1>{post.title}</h1>

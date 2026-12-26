@@ -17,7 +17,7 @@ export function AdminShell({title,children}:{title:string;children:React.ReactNo
     ["/admin/students","Students (CRM)"],["/admin/announcements","Announcements"],["/admin/coupons","Coupons & Order Bump"],
     ["/admin/referrals","Referrals"],["/admin/analytics","Funnel Analytics"],["/admin/payments","Payments"],
     ["/admin/submissions","Submissions"],["/admin/moderation","Moderation"],["/admin/settings","Settings"]];
-  return <section><div className="wrap">
+  return <section><div className="wrap admin-wrap">
     <p className="eyebrow">Lecturer / Admin</p><h1>{title}</h1>
     <nav className="admin-nav" aria-label="Admin sections">
       {links.map(([h,l])=><Link key={h} href={h}

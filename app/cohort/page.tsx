@@ -18,7 +18,7 @@ export default function Cohort(){
       <div className="card"><h3>Feedback</h3><p>Post your work in the cohort room and get corrections on your character, scenes, script and edit.</p></div>
       <div className="card"><h3>Accountability</h3><p>When you see other students posting their results, you will not want to be the one who did nothing this week.</p></div>
     </div>
-    <div className="card" style={{marginTop:24}}><h3>Join the cohort — <Price product="cohort"/></h3>
+    <div className="card cta-card" style={{marginTop:24}}><h3>Join the cohort — <Price product="cohort"/></h3>
       <p>One payment for the cohort month, including the weekly teaching sessions with Sam. Cohort dates are announced before each cohort starts. Cohort members also get the cohort room inside the platform.</p>
       <BuyButton product="cohort" label="Join the cohort"/></div>
   </div></section>;

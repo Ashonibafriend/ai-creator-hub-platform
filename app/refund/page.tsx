@@ -1,5 +1,5 @@
 export default function Page(){
-  return <section><div className="wrap" style={{maxWidth:760}}>
+  return <section><div className="wrap legal-page">
     <h1>Refund Policy</h1>
     <p>Digital products: because prompt packs and guides can be copied immediately after unlock, refunds are considered case by case.</p>
     <p>If you paid and could not access what you bought because of a technical problem on our side, contact us and we will fix it or refund you.</p>

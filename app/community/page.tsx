@@ -10,7 +10,7 @@ export default function Community(){
   const [posted,setPosted]=useState(false); const [composing,setComposing]=useState(false); const [error,setError]=useState("");
   if(!ready) return <SkeletonPage label="Loading community…"/>;
   if(!s.user) return <NeedLogin what="enter the community"/>;
-  if(!s.access.resources) return <section><div className="wrap">
+  if(!s.access.resources) return <section><div className="wrap community-page">
     <h1>Student community</h1>
     <p className="lead">This is where students post their first results, ask questions and help each other.
     Seeing somebody else succeed is often the push you need.</p>
@@ -25,7 +25,7 @@ export default function Community(){
     setTitle(""); setBody(""); setPosted(true); setComposing(false); };
   const like=(id:string)=>set(x=>({...x,posts:x.posts.map(p=>p.id===id
     ? {...p,likes:p.likes.includes(x.user!.id||x.user!.email)?p.likes.filter(l=>l!==(x.user!.id||x.user!.email)):[...p.likes,x.user!.id||x.user!.email]}:p)}));
-  return <section><div className="wrap">
+  return <section><div className="wrap community-page">
     <h1>Student community</h1>
     <p className="lead">Post your first result. Ask your question. Help somebody else. That is how this room works.</p>
     {posted && <p className="form-status" role="status">Your post is live below. Well done for sharing.</p>}
@@ -46,7 +46,7 @@ export default function Community(){
       <p className="cta-row"><button className="btn" type="submit">Post to community</button>
       <button className="btn ghost" type="button" onClick={()=>setComposing(false)}>Cancel</button></p>
     </form>}
-    <div style={{marginTop:28}}>{posts.length===0 &&
+    <div className="community-feed" style={{marginTop:28}}>{posts.length===0 &&
       <div className="empty welcome-empty">
         <p className="eyebrow">Welcome to the room</p>
         <h3>Be the first to post</h3>

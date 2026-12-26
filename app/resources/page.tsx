@@ -18,7 +18,7 @@ export default function Resources(){
   </div></section>;
   return <section><div className="wrap">
     <h1>Resources library</h1><p className="lead"><span className="status-ok"><IconCheck size={18}/> Unlocked.</span> Copy what you need, lesson by lesson.</p>
-    {s.lessons.map(l=><div key={l.slug} style={{marginBottom:28}}>
+    {s.lessons.map(l=><div key={l.slug} className="resource-group" style={{marginBottom:28}}>
       <h2>Lesson {l.n}: {l.title}</h2>
       <div className="grid">{s.resources.filter(r=>r.lessonSlug===l.slug).map(r=>
         <div className="card" key={r.id}><span className="badge">{r.kind}</span>

@@ -14,7 +14,7 @@ export default function Course(){
       <strong>Lesson videos are landing soon</strong> — the full written lessons are complete,
       so you can start learning every workflow now.</p>}
     <div className="lesson-list">{s.lessons.map(l=><LessonCard key={l.slug} lesson={l}/>)}</div>
-    <div className="card" style={{marginTop:28}}>
+    <div className="card cta-card" style={{marginTop:28}}>
       <h3>Want the prompts and guides for these lessons?</h3>
       <p>The lessons teach you the workflow. The Resources pack gives you the exact prompts and checklists to move faster,
       plus access to the student community.</p>

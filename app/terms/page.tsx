@@ -1,5 +1,5 @@
 export default function Page(){
-  return <section><div className="wrap" style={{maxWidth:760}}>
+  return <section><div className="wrap legal-page">
     <h1>Terms of Use</h1>
     <p>Welcome to AI Creator Hub. By creating an account you agree to these terms.</p>
     <p>The free course: all 9 lessons are free to watch with a free account, for your personal learning.</p>

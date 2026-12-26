@@ -1055,3 +1055,118 @@ html,body{overflow-x:clip}
   .lesson-card:hover{transform:none}
   .hero-collage img:nth-child(2),.hero-collage img:nth-child(4){transform:none}
 }
+
+/* ===== Desktop view, all pages 2026-12-26 (Sam: "do for the rest") =====
+   ≥1024px only; phone layout untouched. Every route fills the 1240px
+   container sensibly: marketing grids, dashboard bento, lesson panels
+   side by side, community feed, two-column profile, auth brand panel,
+   admin tables/KPIs, readable legal measure. Transform-only hover. */
+.legal-page,.post-page{max-width:760px}
+.center-page{text-align:center;max-width:640px}
+@media(min-width:1024px){
+  /* page heads + cards everywhere */
+  section .wrap>h1,.admin-wrap>h1{font-size:3rem;line-height:1.12;max-width:20ch}
+  .lead{max-width:46em}
+  .card{padding:28px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+  .grid .card,.lesson-row{transition:transform var(--motion) var(--ease),box-shadow var(--motion) var(--ease)}
+  .grid .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .locked{padding:44px 40px;max-width:860px;margin:0 auto}
+  .empty{padding:40px 32px}
+  /* marketing: course/pricing/cohort/private/about */
+  .cta-card{display:grid;grid-template-columns:1fr auto;column-gap:40px;align-items:center}
+  .cta-card h3,.cta-card p{grid-column:1}
+  .cta-card .btn{grid-column:2;grid-row:1/span 3;justify-self:end}
+  .faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px;margin-top:8px}
+  .faq-item{border-top:1px solid var(--color-border);padding:14px 0 6px}
+  .prose-page>p{max-width:62em;font-size:1.06rem}
+  /* auth: brand panel + form card side by side */
+  section:has(>.auth-form){display:grid;grid-template-columns:1.05fr .95fr;
+    gap:56px;align-items:stretch;max-width:1240px;margin:0 auto;
+    padding:64px 32px}
+  section:has(>.auth-form)::before{content:"AI Creator Hub\A\A Learn how to create videos with AI — all 9 types, step by step.\A\A 9 free lessons · prompts & guides inside · built by Sam in Nigeria";
+    white-space:pre-line;font-family:var(--font-heading);font-size:1.9rem;
+    line-height:1.35;color:#fdf9f1;border-radius:var(--radius-xl);
+    padding:48px;box-shadow:var(--shadow-lift);
+    background:linear-gradient(160deg,rgba(74,44,23,.88),rgba(36,26,18,.94)),
+      url("/images/lessons/hero-1.jpg") center/cover}
+  .auth-form{max-width:520px;width:100%;margin:0;justify-self:center;align-self:center;
+    background:var(--frost);border:1px solid var(--color-border);
+    border-radius:var(--radius-xl);box-shadow:var(--shadow-card);padding:40px}
+  .auth-form h1{font-size:2.2rem}
+  /* onboarding: wider card, options two across */
+  .ob-top{max-width:900px}
+  .ob-card{max-width:760px}
+  .ob-options{grid-template-columns:1fr 1fr}
+  .ob-done .ob-options{grid-template-columns:1fr}
+  /* dashboard bento */
+  .dash-hero{padding:40px}
+  .dash-hero .big-stat{font-size:4.2rem}
+  .welcome-card{padding:32px}
+  .welcome-poster,.welcome-player{max-width:820px}
+  .dash-lessons{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .dash-lessons .lesson-row{margin-bottom:0}
+  .post-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .post-grid .card{margin-bottom:0!important}
+  /* lesson player: wider, resources + notes side by side (resources first) */
+  .lesson-wrap{max-width:1100px}
+  .lesson-title{font-size:2.6rem}
+  .lesson-panels{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .lesson-panels .lesson-resources-card,.lesson-panels .lesson-notes-card{margin-top:22px}
+  .lesson-notes-card textarea{min-height:180px}
+  .lesson-body{max-width:72em}
+  .step-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .step-list li{margin-bottom:0}
+  /* resources library */
+  .resource-group .grid{grid-template-columns:1fr 1fr}
+  .resource-group pre{max-height:320px;overflow:auto}
+  /* community: feed two across, composer wide */
+  .community-feed{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .community-feed .card{margin-bottom:0!important}
+  .community-feed .empty{grid-column:1/-1}
+  .composer{max-width:820px;padding:32px}
+  .post-page{max-width:880px}
+  /* profile two columns */
+  .profile-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+  .profile-col .card,.profile-col form{max-width:560px}
+  /* tables as frosted panels (purchases, sessions, admin) */
+  table{background:var(--frost);border:1px solid var(--color-border);
+    border-radius:var(--radius-xl);box-shadow:var(--shadow-card);
+    border-collapse:separate;border-spacing:0;overflow:hidden}
+  th,td{padding:16px 18px}
+  tbody tr{transition:background var(--motion-fast) var(--ease)}
+  tbody tr:hover{background:var(--color-surface-warm)}
+  .table-wrap{border-radius:var(--radius-xl)}
+  .my-sessions-form,.card.form{max-width:640px}
+  /* assignments two across */
+  .assignment-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .assignment-list .lesson-row{margin-bottom:0}
+  /* certificate */
+  .cert-sheet{max-width:980px;padding:72px 56px}
+  /* legal + centred pages: readable measure on a frosted panel */
+  .legal-page{max-width:880px;background:var(--frost);
+    border:1px solid var(--color-border);border-radius:var(--radius-xl);
+    box-shadow:var(--shadow-card);padding:48px 56px}
+  .legal-page p{font-size:1.05rem;line-height:1.65}
+  .center-page{max-width:760px;background:var(--frost);
+    border:1px solid var(--color-border);border-radius:var(--radius-xl);
+    box-shadow:var(--shadow-card);padding:56px 48px}
+  /* admin: nav wraps, KPI grid, full-width tables, form grids */
+  .admin-nav{flex-wrap:wrap;overflow-x:visible}
+  .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+  .kpi{padding:22px}
+  .kpi .num{font-size:2.1rem}
+  .admin-wrap .card{margin-bottom:20px}
+  .admin-wrap .form-grid{gap:0 28px}
+  .bar-row{grid-template-columns:minmax(180px,1fr) 3fr auto}
+  /* skeleton fills width */
+  .sk-hero{min-height:240px}
+}
+@media(min-width:1280px){
+  section .wrap>h1,.admin-wrap>h1{font-size:3.3rem}
+  .lesson-wrap{max-width:1140px}
+}
+@media(prefers-reduced-motion:reduce){
+  .grid .card,.lesson-row{transition:none}
+  .grid .card:hover{transform:none}
+}

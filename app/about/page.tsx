@@ -9,7 +9,7 @@ export default function About(){
     ["How do private lessons work?","You book a session, we meet online, and we work directly on your videos and questions."],
     ["Do you guarantee income?","No, and be careful with anybody who does. This platform teaches you how to create videos with AI. What you earn depends on your practice, your consistency and your market."],
   ];
-  return <section><div className="wrap">
+  return <section><div className="wrap prose-page">
     <p className="eyebrow">About</p><h1>About Sam</h1>
     <p className="lead">I am Sam, a video creator in Nigeria. I create AI videos and short dramas, and I teach what I actually use.</p>
     <p>I built AI Creator Hub because many people want to create videos with AI but they are scattered — one tutorial here,
@@ -18,6 +18,6 @@ export default function About(){
     <p>Start with the free course. If it helps you, unlock the resources. If you want structure, join a cohort.
     If you want direct help, book a private lesson. That is the whole system — simple and honest.</p>
     <h2 style={{marginTop:36}}>Frequently asked questions</h2>
-    {faqs.map(([q,a])=><div key={q}><h3>{q}</h3><p>{a}</p></div>)}
+    <div className="faq-grid">{faqs.map(([q,a])=><div className="faq-item" key={q}><h3>{q}</h3><p>{a}</p></div>)}</div>
   </div></section>;
 }

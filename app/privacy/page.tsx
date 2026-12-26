@@ -1,5 +1,5 @@
 export default function Page(){
-  return <section><div className="wrap" style={{maxWidth:760}}>
+  return <section><div className="wrap legal-page">
     <h1>Privacy Policy</h1>
     <p>What we collect: your name, email address, course progress, community posts and purchase records.</p>
     <p>Why: to run your account, unlock what you paid for, send receipts and course emails, and improve the course.</p>

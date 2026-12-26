@@ -40,11 +40,11 @@ function Inner(){
   const next = product==="cohort" ? ["/cohort-room","Enter the cohort room"]
     : product==="private" ? ["/my-sessions","Choose your session time"]
     : ["/resources","Open your resources"];
-  if(status==="verifying") return <section><div className="wrap" style={{textAlign:"center",maxWidth:640}}>
+  if(status==="verifying") return <section><div className="wrap center-page">
     <h1>Confirming your payment…</h1>
     <p className="lead" role="status">One moment while we confirm with Paystack.</p>
   </div></section>;
-  if(status==="pending" && !unlocked) return <section><div className="wrap" style={{textAlign:"center",maxWidth:640}}>
+  if(status==="pending" && !unlocked) return <section><div className="wrap center-page">
     <h1>Payment received — unlocking</h1>
     <p className="lead">Paystack is still confirming your payment. This usually takes
       under a minute — stay on this page and
@@ -54,7 +54,7 @@ function Inner(){
     <p className="small muted">Paid but still locked after 10 minutes? Contact Sam with
       your Paystack receipt{reference?<> and reference <strong>{reference}</strong></>:""}.</p>
   </div></section>;
-  return <section><div className="wrap" style={{textAlign:"center",maxWidth:640}}>
+  return <section><div className="wrap center-page">
     <p aria-hidden="true" style={{color:"var(--color-primary)",display:"flex",justifyContent:"center"}}><IconCheckCircle size={56}/></p>
     <h1>Payment successful</h1>
     <p className="lead">Welcome in. <strong>{name}</strong> is now unlocked on your account.</p>

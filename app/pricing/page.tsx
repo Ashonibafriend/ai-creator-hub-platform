@@ -27,8 +27,10 @@ export default function Pricing(){
         <p><a href="/cohort">Cohort details →</a><br/><a href="/private">Private lesson details →</a></p></div>
     </div>
     <h2 style={{marginTop:36}}>Questions</h2>
-    <h3>Is the course really free?</h3><p>Yes. All 9 lessons are free to watch with a free account. You only pay for the prompts, guides and community.</p>
-    <h3>How do I pay?</h3><p>By card, bank transfer or USSD through Paystack. Access unlocks instantly once your payment confirms.</p>
-    <h3>Do you promise I will make money?</h3><p>No. This teaches you a real skill. Results depend on your practice and effort.</p>
+    <div className="faq-grid">
+    <div className="faq-item"><h3>Is the course really free?</h3><p>Yes. All 9 lessons are free to watch with a free account. You only pay for the prompts, guides and community.</p></div>
+    <div className="faq-item"><h3>How do I pay?</h3><p>By card, bank transfer or USSD through Paystack. Access unlocks instantly once your payment confirms.</p></div>
+    <div className="faq-item"><h3>Do you promise I will make money?</h3><p>No. This teaches you a real skill. Results depend on your practice and effort.</p></div>
+    </div>
   </Reveal></div></section>;
 }

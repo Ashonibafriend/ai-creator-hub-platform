@@ -170,6 +170,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
            updatedAt:new Date().toISOString()}}}))}/>
     </p>}
 
+    <div className="lesson-panels">
     <div className="card lesson-resources-card">
       <button type="button" className="lesson-card-head resource-head-btn" aria-haspopup="dialog"
         aria-label="Open resources for this lesson"
@@ -248,6 +249,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         <p style={{margin:0}}><Link className="btn" href="/signup">Create free account to save notes</Link>{" "}
           <Link href="/login">Log in</Link></p>
       </>}
+    </div>
     </div>
 
     <details className="lesson-fold">

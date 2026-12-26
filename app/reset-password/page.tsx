@@ -9,12 +9,12 @@ export default function ResetPassword(){
   const {s,ready,refresh}=useStore(); const router=useRouter();
   const [pw,setPw]=useState(""); const [pw2,setPw2]=useState("");
   const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
-  if(ready && !s.user) return <section><div className="wrap form">
+  if(ready && !s.user) return <section><div className="wrap form auth-form">
     <h1>Reset link expired</h1>
     <p className="lead">This password-reset link is no longer valid. Request a fresh one.</p>
     <p><Link className="btn" href="/forgot-password">Send a new reset link</Link></p>
   </div></section>;
-  return <section><div className="wrap form">
+  return <section><div className="wrap form auth-form">
     <h1>Choose a new password</h1>
     <form noValidate onSubmit={async e=>{e.preventDefault();
       if(pw.length<6){setError("Your password needs at least 6 characters.");return;}

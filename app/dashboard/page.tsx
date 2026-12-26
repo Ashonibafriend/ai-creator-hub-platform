@@ -115,7 +115,7 @@ export default function Dashboard(){
 
     <h2 style={{marginTop:36}}>Your lessons</h2>
     {s.lessons.some(l=>!l.videoId) && <p className="form-status" role="note"><strong>Lesson videos are landing soon</strong> — the written lessons are complete, so keep learning.</p>}
-    <div>
+    <div className="dash-lessons">
       {s.lessons.map(l=>{
         const isDone=s.completed.includes(l.slug);
         const isNext=next?.slug===l.slug;
@@ -178,14 +178,14 @@ export default function Dashboard(){
     {s.access.resources ? <>
       {recentPosts.length===0
         ? <div className="empty"><p><strong>No posts yet.</strong></p><p>Be the first to share a result — it encourages everybody else.</p></div>
-        : recentPosts.map(p=><article className="card" key={p.id} style={{marginBottom:14}}>
+        : <div className="post-grid">{recentPosts.map(p=><article className="card" key={p.id} style={{marginBottom:14}}>
             <span className="badge">{p.category}</span>
             {p.example && <> <span className="badge lock">Example post</span></>}
             <h3><Link href={`/community/${p.id}`}>{p.title}</Link></h3>
             <p className="small muted byline"><Avatar name={p.author} src={p.authorAvatar} size="sm"/> By {p.author} ·{" "}
               {new Date(p.createdAt).toLocaleDateString("en-NG")} ·{" "}
               {s.comments.filter(c=>c.postId===p.id).length} comments · <IconHeart size={14}/> {p.likes.length} likes</p>
-          </article>)}
+          </article>)}</div>}
       <p><Link href="/community">Open the community →</Link></p>
     </> : <div className="locked" role="note">
       <p className="lock-icon" aria-hidden="true"><IconLock size={30}/></p>

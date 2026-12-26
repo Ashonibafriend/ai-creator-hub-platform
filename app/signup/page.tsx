@@ -52,14 +52,14 @@ function Inner(){
             referralCode:myCode, referredBy:ref, purchases:[] }],
     },"signup"));
     router.push("/onboarding"); };
-  if(confirmSent) return <section><div className="wrap form">
+  if(confirmSent) return <section><div className="wrap form auth-form">
     <h1>Check your email</h1>
     <p className="lead">We sent a confirmation link to <strong>{email}</strong>.
       Tap it to activate your free account, then log in.</p>
     <p className="small muted">No email after a few minutes? Check spam/promotions.</p>
     <p><Link className="btn" href="/login">Go to log in</Link></p>
   </div></section>;
-  return <section><div className="wrap form">
+  return <section><div className="wrap form auth-form">
     <h1>Create your free account</h1>
     <p>Watch all 9 lessons free. No card needed.</p>
     <GoogleButton label="Sign up with Google"/>
