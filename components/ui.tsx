@@ -53,7 +53,7 @@ export function Header() {
         aria-label="Open menu" aria-haspopup="dialog" aria-expanded={drawer}
         onClick={() => setDrawer(true)}><IconMenu size={22} /></button>
       <Link className="logo" href="/" aria-label="AI Creator Hub — home">
-        <span className="logo-mark" aria-hidden="true">A</span>
+        <span className="logo-mark" aria-hidden="true"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#4a2c17"/><path d="M30 78 L50 22 L70 78 L60 78 L50 42 L40 78 Z" fill="#faf6ef"/><path d="M45 58 L45 74 L60 66 Z" fill="#c9a87c"/></svg></span>
         <span className="logo-word">AI CREATOR&nbsp;<span>HUB</span></span></Link>
       {badge && <span className={`account-badge${badge === "Paid" ? " paid" : ""}`}>{badge}</span>}
       <nav aria-label="Main">
@@ -155,7 +155,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
     <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu"
       onClick={e => e.stopPropagation()}>
       <div className="drawer-head">
-        <span className="logo-mark" aria-hidden="true">A</span>
+        <span className="logo-mark" aria-hidden="true"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#4a2c17"/><path d="M30 78 L50 22 L70 78 L60 78 L50 42 L40 78 Z" fill="#faf6ef"/><path d="M45 58 L45 74 L60 66 Z" fill="#c9a87c"/></svg></span>
         <span className="drawer-title">AI Creator Hub</span>
         <button ref={closeRef} type="button" className="icon-btn drawer-close"
           aria-label="Close menu" onClick={onClose}><IconX size={20} /></button>
@@ -202,7 +202,7 @@ export function Footer() {
       <div className="footer-grid">
         <div className="footer-brand-col">
           <p className="footer-brand">
-            <span className="logo-mark" aria-hidden="true">A</span>
+            <span className="logo-mark" aria-hidden="true"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#4a2c17"/><path d="M30 78 L50 22 L70 78 L60 78 L50 42 L40 78 Z" fill="#faf6ef"/><path d="M45 58 L45 74 L60 66 Z" fill="#c9a87c"/></svg></span>
             <span className="footer-brand-name">AI Creator Hub</span>
           </p>
           <p className="footer-tagline">Learn how to create videos with AI, step by step —
