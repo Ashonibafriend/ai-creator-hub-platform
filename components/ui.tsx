@@ -53,8 +53,7 @@ export function Header() {
         aria-label="Open menu" aria-haspopup="dialog" aria-expanded={drawer}
         onClick={() => setDrawer(true)}><IconMenu size={22} /></button>
       <Link className="logo" href="/" aria-label="AI Creator Hub — home">
-        <span className="logo-mark" aria-hidden="true"><img src="/logo-icon.png" alt="" width="34" height="34" style={{borderRadius:"50%",display:"block"}} /></span>
-        <span className="logo-word">AI CREATOR&nbsp;<span>HUB</span></span></Link>
+        <img src="/logo.png" alt="AI Creator Hub" height="40" style={{height:40,width:"auto",display:"block"}} /></Link>
       {badge && <span className={`account-badge${badge === "Paid" ? " paid" : ""}`}>{badge}</span>}
       <nav aria-label="Main">
         <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
@@ -202,8 +201,7 @@ export function Footer() {
       <div className="footer-grid">
         <div className="footer-brand-col">
           <p className="footer-brand">
-            <span className="logo-mark" aria-hidden="true"><img src="/logo-icon.png" alt="" width="34" height="34" style={{borderRadius:"50%",display:"block"}} /></span>
-            <span className="footer-brand-name">AI Creator Hub</span>
+            <img src="/logo.png" alt="AI Creator Hub" height="52" style={{height:52,width:"auto",display:"block"}} />
           </p>
           <p className="footer-tagline">Learn how to create videos with AI, step by step —
             all 9 lessons free with a free account, with prompt packs, community and coaching when you want to go further.</p>
