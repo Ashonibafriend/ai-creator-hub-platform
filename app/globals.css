@@ -1363,3 +1363,6 @@ html,body{overflow-x:clip}
 .price-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:.9rem}
 .price-list li::before{content:"↗ ";color:var(--color-accent);font-weight:800}
 @media(min-width:1024px){.price-grid{grid-template-columns:repeat(4,1fr)}.price-panel{padding:48px 36px}}
+.price-card.featured h3,.price-card.featured .price-amount{color:#4a2c17!important}
+.price-card.featured .price-amount span,.price-card.featured .trust-line{color:#65564a!important}
+.price-card.featured .price-list li::before{color:#7d5f36}
