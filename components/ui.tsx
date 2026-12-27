@@ -53,7 +53,7 @@ export function Header() {
         aria-label="Open menu" aria-haspopup="dialog" aria-expanded={drawer}
         onClick={() => setDrawer(true)}><IconMenu size={22} /></button>
       <Link className="logo" href="/" aria-label="AI Creator Hub — home">
-        <img src="/logo-icon.png?v=2" alt="" height="40" width="40" style={{height:40,width:40,borderRadius:"50%",display:"block"}} /><span className="logo-word">AI Creator Hub</span></Link>
+        <img src="/logo-icon.png?v=4" alt="" height="40" width="40" style={{height:40,width:40,borderRadius:"50%",display:"block",objectFit:"cover",transform:"scale(1.12)",clipPath:"circle(50% at 50% 50%)"}} /><span className="logo-word">AI Creator Hub</span></Link>
       {badge && <span className={`account-badge${badge === "Paid" ? " paid" : ""}`}>{badge}</span>}
       <nav aria-label="Main">
         <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
@@ -154,7 +154,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
     <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu"
       onClick={e => e.stopPropagation()}>
       <div className="drawer-head">
-        <span className="logo-mark" aria-hidden="true"><img src="/logo-icon.png?v=2" alt="" width="34" height="34" style={{borderRadius:"50%",display:"block"}} /></span>
+        <span className="logo-mark" aria-hidden="true"><img src="/logo-icon.png?v=4" alt="" width="34" height="34" style={{borderRadius:"50%",display:"block",objectFit:"cover",transform:"scale(1.12)",clipPath:"circle(50% at 50% 50%)"}} /></span>
         <span className="drawer-title">AI Creator Hub</span>
         <button ref={closeRef} type="button" className="icon-btn drawer-close"
           aria-label="Close menu" onClick={onClose}><IconX size={20} /></button>
@@ -201,7 +201,7 @@ export function Footer() {
       <div className="footer-grid">
         <div className="footer-brand-col">
           <p className="footer-brand">
-            <img src="/logo-icon.png?v=2" alt="" height="52" width="52" style={{height:52,width:52,borderRadius:"50%",display:"block"}} /><span className="footer-brand-name">AI Creator Hub</span>
+            <img src="/logo-icon.png?v=4" alt="" height="52" width="52" style={{height:52,width:52,borderRadius:"50%",display:"block",objectFit:"cover",transform:"scale(1.12)",clipPath:"circle(50% at 50% 50%)"}} /><span className="footer-brand-name">AI Creator Hub</span>
           </p>
           <p className="footer-tagline">Learn how to create videos with AI, step by step —
             all 9 lessons free with a free account, with prompt packs, community and coaching when you want to go further.</p>
