@@ -154,7 +154,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
     <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu"
       onClick={e => e.stopPropagation()}>
       <div className="drawer-head">
-        <img src="/logo-icon.png?v=9" alt="" width="44" height="44" style={{borderRadius:"50%",display:"block"}} /></span>
+        <img src="/logo-icon.png?v=9" alt="" width="44" height="44" style={{borderRadius:"50%",display:"block"}} />
         <span className="drawer-title">AI Creator Hub</span>
         <button ref={closeRef} type="button" className="icon-btn drawer-close"
           aria-label="Close menu" onClick={onClose}><IconX size={20} /></button>
