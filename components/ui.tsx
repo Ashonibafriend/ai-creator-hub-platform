@@ -38,7 +38,7 @@ type DrawerItem = { href: string; label: string; Icon: (p: { size?: number }) =>
   badge?: string; badgeKind?: "free" | "price" | "done"; locked?: boolean };
 
 export function Header() {
-  const { s } = useStore(); const path = usePathname() || "/";
+  const { s, ready } = useStore(); const path = usePathname() || "/";
   const [drawer, setDrawer] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const cur = (href: string) => isActive(path, href) ? "page" as const : undefined;
@@ -61,7 +61,7 @@ export function Header() {
         <Link className="hide-mobile" href="/community" aria-current={cur("/community")}>Community</Link>
         <Link className="hide-mobile" href="/cohort" aria-current={cur("/cohort")}>Cohort</Link>
         <Link className="hide-mobile" href="/private" aria-current={cur("/private")}>Private Lessons</Link>
-        {s.user ? <>
+        {!ready ? <span className="header-auth-skeleton" aria-hidden="true" /> : s.user ? <>
           {s.user.role === "student" && !paid &&
             <Link className="btn small header-cta" href="/pricing">Unlock {naira(s.settings.prices.resources)}</Link>}
           <Link className="avatar-link" href="/profile" aria-current={cur("/profile")}
@@ -86,7 +86,7 @@ export function Header() {
 // Basic focus management: focus moves to Close on open, Esc/backdrop/link
 // close it, focus returns to the hamburger.
 function Drawer({ onClose }: { onClose: () => void }) {
-  const { s } = useStore(); const path = usePathname() || "/";
+  const { s, ready } = useStore(); const path = usePathname() || "/";
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -160,7 +160,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
           aria-label="Close menu" onClick={onClose}><IconX size={20} /></button>
       </div>
       <div className="drawer-account">
-        {s.user ? <>
+        {!ready ? <span className="small muted">Loading your account…</span> : s.user ? <>
           <Avatar name={s.user.name} src={s.user.avatarUrl} size="big" />
           <span className="drawer-account-text">
             <strong>{s.user.name}</strong>
