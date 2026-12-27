@@ -53,7 +53,7 @@ export function Header() {
         aria-label="Open menu" aria-haspopup="dialog" aria-expanded={drawer}
         onClick={() => setDrawer(true)}><IconMenu size={22} /></button>
       <Link className="logo" href="/" aria-label="AI Creator Hub — home">
-        <img src="/logo-icon.png?v=7" alt="" height="40" width="40" style={{height:40,width:40,borderRadius:"50%",display:"block"}} /><span className="logo-word">AI Creator Hub</span></Link>
+        <img src="/logo-icon.png?v=9" alt="" height="40" width="40" style={{height:40,width:40,borderRadius:"50%",display:"block"}} /><span className="logo-word">AI Creator Hub</span></Link>
       {badge && <span className={`account-badge${badge === "Paid" ? " paid" : ""}`}>{badge}</span>}
       <nav aria-label="Main">
         <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
@@ -154,7 +154,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
     <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu"
       onClick={e => e.stopPropagation()}>
       <div className="drawer-head">
-        <img src="/logo-icon.png?v=7" alt="" width="44" height="44" style={{borderRadius:"50%",display:"block"}} /></span>
+        <img src="/logo-icon.png?v=9" alt="" width="44" height="44" style={{borderRadius:"50%",display:"block"}} /></span>
         <span className="drawer-title">AI Creator Hub</span>
         <button ref={closeRef} type="button" className="icon-btn drawer-close"
           aria-label="Close menu" onClick={onClose}><IconX size={20} /></button>
@@ -201,7 +201,7 @@ export function Footer() {
       <div className="footer-grid">
         <div className="footer-brand-col">
           <p className="footer-brand">
-            <img src="/logo-icon.png?v=7" alt="" height="52" width="52" style={{height:52,width:52,borderRadius:"50%",display:"block"}} /><span className="footer-brand-name">AI Creator Hub</span>
+            <img src="/logo-icon.png?v=9" alt="" height="52" width="52" style={{height:52,width:52,borderRadius:"50%",display:"block"}} /><span className="footer-brand-name">AI Creator Hub</span>
           </p>
           <p className="footer-tagline">Learn how to create videos with AI, step by step —
             all 9 lessons free with a free account, with prompt packs, community and coaching when you want to go further.</p>
