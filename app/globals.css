@@ -1339,3 +1339,5 @@ html,body{overflow-x:clip}
 }
 :root[data-theme="dark"] .logo-word,:root[data-theme="dark"] .footer-brand-name{color:#f5eedd}
 .logo-word{font-family:var(--font-heading);font-size:1.15rem}
+
+.drawer-head img{border-radius:50%}
