@@ -52,7 +52,7 @@ export function ReferralCard() {
 }
 
 // Coupon apply + discounted total + checkout for one product (pricing page).
-export function CouponCheckout({ product }: { product: ProductId }) {
+export function CouponCheckout({ product, label }: { product: ProductId; label?: string }) {
   const { s } = useStore();
   const [code, setCode] = useState("");
   const [applied, setApplied] = useState<string>("");
@@ -92,7 +92,7 @@ export function CouponCheckout({ product }: { product: ProductId }) {
       Code <strong>{coupon.code}</strong> applied: {naira(price)} → <strong>{naira(total)}</strong>
       {" "}(you save {naira(price - total)}).</p>}
     <BuyButton product={product} amount={total} couponCode={PRODUCTION ? (applied || undefined) : (coupon && total < price ? coupon.code : undefined)}
-      label={`Unlock — ${naira(total)}`} />
+      label={label ? `${label} — ${naira(total)}` : `Unlock — ${naira(total)}`} />
   </div>;
 }
 
