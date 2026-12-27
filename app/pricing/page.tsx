@@ -4,28 +4,42 @@ import { CouponCheckout } from "@/components/owner";
 import { PRODUCTS } from "@/lib/config";
 export default function Pricing(){
   return <section><div className="wrap"><Reveal>
-    <p className="eyebrow">Resources + Community</p>
-    <h1>The lessons are free with a free account. The shortcuts are here.</h1>
-    <p className="lead">One unlock gives you everything below. This is how the free course stays free.</p>
-    <div className="grid">
-      <div className="card"><h3>Free Course</h3><p className="lead"><strong>₦0</strong></p>
-        <ul><li>All 9 lessons, free forever with a free account</li><li>Step-by-step workflow in every lesson</li><li>Track your progress</li></ul>
-        <a className="btn ghost" href="/signup?next=%2Flearn%2Ftalking-head-videos">Create free account</a></div>
-      <div className="card" style={{borderColor:"var(--brown)",borderWidth:2}}>
-        <span className="badge">Best value</span>
-        <h3>{PRODUCTS.resources.name}</h3><p className="lead"><strong><Price product="resources"/></strong></p>
-        <ul><li>Prompt pack for every one of the 9 lessons</li>
-        <li>Step-by-step guide/checklist for every lesson</li>
-        <li>Full access to the student community</li>
-        <li>Post your results, ask questions, learn from other students</li></ul>
+    <div className="price-panel">
+    <p className="eyebrow" style={{textAlign:"center"}}>Resources + Community</p>
+    <h1 style={{textAlign:"center"}}>Start growing today</h1>
+    <p className="lead" style={{textAlign:"center"}}>The lessons are free with a free account. Choose how far you want to go.</p>
+    <div className="price-grid">
+      <div className="price-card"><h3>Free Course</h3><p className="price-amount">₦0 <span>forever</span></p>
+        <p className="price-desc">For anyone starting AI video creation.</p>
+        <a className="btn ghost price-cta" href="/signup?next=%2Flearn%2Ftalking-head-videos">Create free account</a>
+        <div className="price-divider"/>
+        <p className="price-includes">Includes:</p>
+        <ul className="price-list"><li>All 9 lessons, free forever with a free account</li><li>Step-by-step workflow in every lesson</li><li>Track your progress</li></ul></div>
+      <div className="price-card featured"><span className="price-badge">Best Value</span>
+        <h3>{PRODUCTS.resources.name}</h3><p className="price-amount"><Price product="resources"/> <span>one payment</span></p>
+        <p className="price-desc">For students who want the shortcuts, feedback and community.</p>
         <CouponCheckout product="resources"/>
         <p className="trust-line">Secure payment by Paystack · card, transfer, USSD</p>
-        <p className="small muted">One payment, unlocks instantly after checkout. The 9 lessons themselves stay free with a free account.</p></div>
-      <div className="card"><h3>Go further</h3>
-        <p><strong>Cohort / Challenge</strong> — <Price product="cohort"/><br/>One month learning with a group, with weekly teaching sessions with Sam.</p>
-        <p><strong>Private 1-on-1</strong> — <Price product="private"/><br/>Direct sessions with Sam.</p>
-        <p><a href="/cohort">Cohort details →</a><br/><a href="/private">Private lesson details →</a></p></div>
-    </div>
+        <div className="price-divider"/>
+        <p className="price-includes">Includes everything in Free, plus:</p>
+        <ul className="price-list"><li>Prompt pack for every one of the 9 lessons</li>
+        <li>Step-by-step guide/checklist for every lesson</li>
+        <li>Assignments with lecturer feedback</li>
+        <li>Full access to the student community</li>
+        <li>Unlocks instantly after checkout</li></ul></div>
+      <div className="price-card"><h3>Cohort / Challenge</h3><p className="price-amount"><Price product="cohort"/> <span>about one month</span></p>
+        <p className="price-desc">For students who want to learn with a group and weekly teaching from Sam.</p>
+        <a className="btn ghost price-cta" href="/cohort">See cohort details</a>
+        <div className="price-divider"/>
+        <p className="price-includes">Includes:</p>
+        <ul className="price-list"><li>One month learning with a group</li><li>Weekly teaching sessions with Sam</li></ul></div>
+      <div className="price-card"><h3>Private 1-on-1</h3><p className="price-amount"><Price product="private"/></p>
+        <p className="price-desc">For students who want direct, personal sessions with Sam.</p>
+        <a className="btn ghost price-cta" href="/private">See private details</a>
+        <div className="price-divider"/>
+        <p className="price-includes">Includes:</p>
+        <ul className="price-list"><li>Direct sessions with Sam</li><li>Personal guidance on your videos</li></ul></div>
+    </div></div>
     <h2 style={{marginTop:36}}>Questions</h2>
     <div className="faq-grid">
     <div className="faq-item"><h3>Is the course really free?</h3><p>Yes. All 9 lessons are free to watch with a free account. You only pay for the prompts, guides and community.</p></div>
