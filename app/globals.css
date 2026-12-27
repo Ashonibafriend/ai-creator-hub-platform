@@ -1337,3 +1337,5 @@ html,body{overflow-x:clip}
   .lesson-gate-art{height:100%;aspect-ratio:auto;min-height:340px}
   .lesson-gate-body{padding:34px;display:flex;flex-direction:column;justify-content:center}
 }
+:root[data-theme="dark"] .logo-word,:root[data-theme="dark"] .footer-brand-name{color:#f5eedd}
+.logo-word{font-family:var(--font-heading);font-size:1.15rem}
