@@ -31,6 +31,20 @@ test("fallback extract has no source label, only the final pointer", () => {
   assert.equal(out.match(/Lesson \d/g).length, 1);
 });
 
+test("untaught topics retrieve nothing instead of a wrong lesson", () => {
+  // Lessons 3+ knowledge is not loaded yet; generic words must not pull
+  // in Lesson 1/2 chunks and produce a confident wrong answer.
+  assert.deepEqual(retrieve("How do I make a comedy video?"), []);
+  assert.deepEqual(retrieve("How do I make a short drama?"), []);
+  assert.deepEqual(retrieve("My video has no sound, what do I do?"), []);
+  assert.match(fallbackAnswer("How do I make a comedy video?", []),
+    /don't have enough on that yet/);
+  // Taught topics and short strong questions still retrieve.
+  assert.ok(retrieve("How do I keep my character consistent?").length > 0);
+  assert.ok(retrieve("captions?").length > 0);
+  assert.ok(retrieve("How much is the cohort?").length > 0);
+});
+
 test("system prompt forbids referencing", () => {
   assert.match(SYSTEM, /NEVER cite or reference/);
   assert.match(SYSTEM, /Do not add a closing lesson pointer/);

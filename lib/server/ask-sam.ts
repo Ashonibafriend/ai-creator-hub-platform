@@ -9,6 +9,13 @@ export function retrieve(q:string,n=4):Chunk[]{
   if(/script|hook/.test(q.toLowerCase())&&/stage 1/.test(t)) s+=3;
   if(/price|cost|pay|unlock|cohort|private|certificate|account|community/.test(q.toLowerCase())&&c.source==="AI Creator Hub") s+=5;
   return {c,s};}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ // Weak-match guard (2026-12-29): a full question whose best chunk only
+ // shares generic words ("make", "video") is about something Ask Sam has
+ // not been taught yet — e.g. comedy or short drama before those lessons
+ // are loaded. Return nothing so it honestly says it does not have that
+ // yet, instead of answering from an unrelated lesson. Short questions
+ // ("captions?") still match on their one strong word.
+ if(words.length>=3&&(scored[0]?.s??0)<3) return [];
  return scored.slice(0,n).map(x=>x.c);
 }
 export const OFF_TOPIC=/\b(football|politics|election|weather|recipe|cook|movie review|betting|forex|crypto price|medical|diagnos|legal advice)\b/i;
