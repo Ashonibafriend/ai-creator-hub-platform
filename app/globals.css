@@ -1366,3 +1366,27 @@ html,body{overflow-x:clip}
 .price-card.featured h3,.price-card.featured .price-amount{color:#4a2c17!important}
 .price-card.featured .price-amount span,.price-card.featured .trust-line{color:#65564a!important}
 .price-card.featured .price-list li::before{color:#7d5f36}
+
+/* Ask Sam chatbot (Sam approved 2026-12-29) */
+.ask-sam-page{max-width:760px}
+.ask-sam-head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.ask-sam-head h1{margin:0}
+.ask-sam-head p{margin:4px 0 0}
+.ask-sam-thread{display:grid;gap:14px;margin-bottom:16px}
+.ask-sam-starters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ask-sam-msg{display:flex;gap:10px;align-items:flex-start}
+.ask-sam-msg.user{justify-content:flex-end}
+.ask-sam-bubble{background:var(--color-surface-warm);border:1px solid var(--color-border);
+  border-radius:18px;padding:12px 16px;max-width:88%}
+.ask-sam-msg.user .ask-sam-bubble{background:var(--color-primary);color:#fff;border-color:transparent}
+.ask-sam-bubble p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ask-sam-bubble p:last-of-type{margin-bottom:0}
+.ask-sam-typing{display:flex;gap:5px;padding:16px}
+.ask-sam-typing span{width:8px;height:8px;border-radius:50%;background:var(--color-primary);
+  animation:ask-sam-blink 1.2s infinite}
+.ask-sam-typing span:nth-child(2){animation-delay:.2s}
+.ask-sam-typing span:nth-child(3){animation-delay:.4s}
+@keyframes ask-sam-blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ask-sam-typing span{animation:none}}
+.ask-sam-form{display:flex;gap:10px;align-items:flex-end;position:sticky;bottom:calc(var(--bottomnav-h,0px) + 10px)}
+.ask-sam-form textarea{flex:1}

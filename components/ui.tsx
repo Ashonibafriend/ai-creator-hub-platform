@@ -59,6 +59,7 @@ export function Header() {
         <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
         <Link className="hide-mobile" href="/pricing" aria-current={cur("/pricing")}>Resources</Link>
         <Link className="hide-mobile" href="/community" aria-current={cur("/community")}>Community</Link>
+        {s.user && <Link className="hide-mobile" href="/ask-sam" aria-current={cur("/ask-sam")}>Ask Sam</Link>}
         <Link className="hide-mobile" href="/cohort" aria-current={cur("/cohort")}>Cohort</Link>
         <Link className="hide-mobile" href="/private" aria-current={cur("/private")}>Private Lessons</Link>
         {!ready ? <span className="header-auth-skeleton" aria-hidden="true" /> : s.user ? <>
@@ -125,7 +126,8 @@ function Drawer({ onClose }: { onClose: () => void }) {
       { title: "Learn", items: [
         ...(s.user ? [{ href: "/dashboard", label: "Your dashboard", Icon: IconDashboard }] : []),
         { href: "/course", label: "Free course", Icon: IconGradCap, badge: "9 free lessons", badgeKind: "free" as const },
-        ...(s.user ? [{ href: "/certificate", label: "Your certificate", Icon: IconAward }] : []),
+        ...(s.user ? [{ href: "/ask-sam", label: "Ask Sam", Icon: IconSparkle, badge: paid ? "50/day" : "5/day", badgeKind: "free" as const },
+          { href: "/certificate", label: "Your certificate", Icon: IconAward }] : []),
       ]},
       { title: "Unlock more", items: [
         unlockItem("/resources", "Prompt packs & guides", IconFolder),
