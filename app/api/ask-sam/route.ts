@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/server/auth";
 import { dbConfigured, dbSelect, dbInsert } from "@/lib/server/db";
-import { retrieve, fallbackAnswer, OFF_TOPIC, SYSTEM } from "@/lib/server/ask-sam";
+import { retrieve, fallbackAnswer, formatAnswer, OFF_TOPIC, SYSTEM } from "@/lib/server/ask-sam";
 // Ask Sam: signed-in only. Free 5/day, paid (any access grant or admin) 50/day.
 // Brain: Cloudflare Workers AI binding (free tier). Retrieval: chunked Sam
 // knowledge in code (Vectorize index would need Sam's Cloudflare auth to
@@ -52,7 +52,8 @@ export async function POST(req: NextRequest) {
   if (OFF_TOPIC.test(q)) return NextResponse.json({ remaining, limit,
     answer: "I only teach AI video creation and AI Creator Hub topics — that's Sam's lane. Ask me about your script, character, scene, generation or editing and I'll walk you through it step by step." });
   const chunks = retrieve(q);
-  const knowledge = chunks.map(c => `[${c.source}]\n${c.text}`).join("\n\n---\n\n");
+  // No source labels: Sam wants a natural answer, not visible references.
+  const knowledge = chunks.map(c => c.text).join("\n\n---\n\n");
   let answer = "";
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
@@ -62,13 +63,14 @@ export async function POST(req: NextRequest) {
         .map((h: any) => ({ role: h.role === "user" ? "user" : "assistant",
           content: String(h.content || "").slice(0, 600) })) : [];
       const out: any = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-        messages: [{ role: "system", content: `${SYSTEM}\n\nSAM'S KNOWLEDGE:\n${knowledge || "(nothing retrieved)"}` },
+        messages: [{ role: "system", content: `${SYSTEM}\n\nBACKGROUND KNOWLEDGE (use silently, never reference it):\n${knowledge || "(nothing retrieved)"}` },
           ...hist, { role: "user", content: q }],
         max_tokens: 550, temperature: 0.4 });
       answer = String(out?.response || "").trim();
     }
   } catch { /* fall through to extractive answer */ }
-  if (!answer) answer = fallbackAnswer(q, chunks);
-  return NextResponse.json({ answer, remaining, limit,
-    sources: [...new Set(chunks.map(c => c.source))] });
+  // Enforce Sam's format server-side even if the model adds references:
+  // natural body, then at most one final lesson-pointer line.
+  answer = answer ? formatAnswer(answer, chunks) : fallbackAnswer(q, chunks);
+  return NextResponse.json({ answer, remaining, limit });
 }
