@@ -197,7 +197,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
 }
 export function Footer() {
   const pathname = usePathname();
-  if (pathname?.startsWith("/learn/")) return null;
+  if (pathname?.startsWith("/learn/") || pathname === "/ask-sam") return null;
   return <footer className="site"><div className="wrap">
     <div className="footer-panel">
       <div className="footer-grid">

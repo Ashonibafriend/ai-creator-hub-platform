@@ -1367,26 +1367,96 @@ html,body{overflow-x:clip}
 .price-card.featured .price-amount span,.price-card.featured .trust-line{color:#65564a!important}
 .price-card.featured .price-list li::before{color:#7d5f36}
 
-/* Ask Sam chatbot (Sam approved 2026-12-29) */
+/* Ask Sam chatbot — Sam's reference UX (2026-12-29), brand brown/cream/gold.
+   Rounded chat card, header bar, light assistant bubbles, solid brand user
+   bubbles, suggestion chips, pill input + solid send. No footer on this page. */
+.ask-sam-section{padding:18px 0 24px}
 .ask-sam-page{max-width:760px}
-.ask-sam-head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
-.ask-sam-head h1{margin:0}
-.ask-sam-head p{margin:4px 0 0}
-.ask-sam-thread{display:grid;gap:14px;margin-bottom:16px}
-.ask-sam-starters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ask-sam-msg{display:flex;gap:10px;align-items:flex-start}
+.ask-sam-card{display:flex;flex-direction:column;overflow:hidden;
+  height:min(780px,calc(100dvh - 196px));min-height:520px;
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:28px;box-shadow:var(--shadow-lift)}
+.ask-sam-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;
+  background:linear-gradient(120deg,var(--color-surface-warm),var(--color-track));
+  border-bottom:1px solid var(--color-border)}
+.ask-sam-avatar{border-radius:50%;flex-shrink:0;object-fit:cover;
+  border:2px solid var(--color-tan);background:var(--color-surface-warm)}
+.ask-sam-bar-text{min-width:0}
+.ask-sam-bar h1{margin:0;font-size:1.3rem;line-height:1.15}
+.ask-sam-bar p{margin:2px 0 0;font-size:.88rem;color:var(--color-text-muted);
+  display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ask-sam-online-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;
+  background:var(--color-ok);box-shadow:0 0 0 3px rgba(30,122,60,.16)}
+.ask-sam-limit{margin-left:auto;flex-shrink:0;font-size:.8rem;font-weight:700;
+  color:var(--color-primary);background:var(--frost,rgba(255,255,255,.92));
+  border:1px solid var(--color-border);border-radius:999px;padding:5px 11px}
+.ask-sam-thread{flex:1;overflow-y:auto;display:flex;flex-direction:column;
+  gap:14px;padding:20px 16px;scroll-behavior:smooth}
+.ask-sam-msg{display:flex;gap:8px;align-items:flex-start}
 .ask-sam-msg.user{justify-content:flex-end}
-.ask-sam-bubble{background:var(--color-surface-warm);border:1px solid var(--color-border);
-  border-radius:18px;padding:12px 16px;max-width:88%}
-.ask-sam-msg.user .ask-sam-bubble{background:var(--color-primary);color:#fff;border-color:transparent}
-.ask-sam-bubble p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ask-sam-bubble p:last-of-type{margin-bottom:0}
-.ask-sam-typing{display:flex;gap:5px;padding:16px}
-.ask-sam-typing span{width:8px;height:8px;border-radius:50%;background:var(--color-primary);
-  animation:ask-sam-blink 1.2s infinite}
-.ask-sam-typing span:nth-child(2){animation-delay:.2s}
-.ask-sam-typing span:nth-child(3){animation-delay:.4s}
+.ask-sam-bubble{background:var(--color-surface-warm);
+  border:1px solid var(--color-border);color:var(--color-text);
+  border-radius:18px;border-bottom-left-radius:6px;padding:12px 15px;
+  max-width:85%;box-shadow:var(--shadow-card)}
+.ask-sam-msg.user .ask-sam-bubble{background:var(--color-primary);
+  color:var(--color-on-primary);border-color:transparent;
+  border-radius:18px;border-bottom-right-radius:6px}
+.ask-sam-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ask-sam-copy{margin-top:8px;min-height:36px;padding:5px 12px;border-radius:999px;
+  border:1px solid var(--color-border);background:var(--color-surface);
+  color:var(--color-primary);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.ask-sam-copy:hover{background:var(--color-track)}
+.ask-sam-typing{display:flex;flex-direction:column;gap:5px;padding:13px 16px}
+.ask-sam-dots{display:flex;gap:5px}
+.ask-sam-dots span{width:8px;height:8px;border-radius:50%;
+  background:var(--color-primary);animation:ask-sam-blink 1.2s infinite}
+.ask-sam-dots span:nth-child(2){animation-delay:.2s}
+.ask-sam-dots span:nth-child(3){animation-delay:.4s}
+.ask-sam-typing-text{font-size:.8rem;color:var(--color-text-muted)}
 @keyframes ask-sam-blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ask-sam-typing span{animation:none}}
-.ask-sam-form{display:flex;gap:10px;align-items:flex-end;position:sticky;bottom:calc(var(--bottomnav-h,0px) + 10px)}
-.ask-sam-form textarea{flex:1}
+@media(prefers-reduced-motion:reduce){
+  .ask-sam-dots span{animation:none}
+  .ask-sam-thread{scroll-behavior:auto}}
+.ask-sam-error{margin:0;padding:0 18px 8px}
+.ask-sam-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ask-sam-chips::-webkit-scrollbar{display:none}
+.ask-sam-chip{flex:0 0 auto;min-height:40px;padding:8px 14px;border-radius:999px;
+  border:1.5px solid var(--color-border);background:var(--color-surface);
+  color:var(--color-primary);font:inherit;font-size:.86rem;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  transition:background var(--motion-fast) var(--ease),border-color var(--motion-fast) var(--ease)}
+.ask-sam-chip:hover:not(:disabled){background:var(--color-surface-warm);
+  border-color:var(--color-accent)}
+.ask-sam-chip:disabled{opacity:.55;cursor:default}
+.ask-sam-form{display:flex;gap:10px;align-items:center;padding:0 16px}
+.ask-sam-form textarea{flex:1;min-width:0;resize:none;height:52px;min-height:52px;
+  border-radius:999px;padding:15px 20px;line-height:1.4;background:var(--color-surface-warm)}
+.ask-sam-send{flex-shrink:0;width:52px;height:52px;border:0;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:var(--color-primary);color:var(--color-on-primary);
+  box-shadow:var(--shadow-card);
+  transition:background var(--motion-fast) var(--ease),opacity var(--motion-fast) var(--ease)}
+.ask-sam-send:hover:not(:disabled){background:var(--color-primary-hover)}
+.ask-sam-send:disabled{opacity:.45;cursor:default}
+.ask-sam-note{margin:0;padding:10px 20px 16px;font-size:.8rem;
+  color:var(--color-text-muted);text-align:center}
+:root[data-theme="dark"] .ask-sam-bar{
+  background:linear-gradient(120deg,#2e2013,#3a2a1a)}
+:root[data-theme="dark"] .ask-sam-copy{background:rgba(38,27,17,.92)}
+:root[data-theme="dark"] .ask-sam-chip{background:rgba(38,27,17,.92)}
+:root[data-theme="dark"] .ask-sam-form textarea{background:rgba(26,18,11,.92)}
+@media(min-width:1024px){
+  .ask-sam-section{padding:28px 0 36px}
+  .ask-sam-card{height:min(800px,calc(100dvh - 190px))}
+  .ask-sam-thread{padding:24px 22px}
+  .ask-sam-bubble{max-width:78%}
+}
+
+@media(max-width:480px){
+  .ask-sam-bar{padding:12px 14px;gap:10px}
+  .ask-sam-bar h1{font-size:1.18rem}
+  .ask-sam-bar p{font-size:.8rem}
+  .ask-sam-limit{font-size:.72rem;padding:4px 9px}
+  .ask-sam-note{font-size:.74rem;padding:8px 16px 12px}
+}
