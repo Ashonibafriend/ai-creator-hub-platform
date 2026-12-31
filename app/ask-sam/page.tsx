@@ -38,6 +38,13 @@ function IconNew() {
     strokeLinejoin="round" aria-hidden="true">
     <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>;
 }
+function IconMic() {
+  return <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+    strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="2.5" width="6" height="11" rx="3" />
+    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5" /></svg>;
+}
 function IconTrash() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
     stroke="currentColor" strokeWidth="2" strokeLinecap="round"
@@ -56,6 +63,11 @@ export default function AskSam() {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [copied, setCopied] = useState(-1);
   const [recentOpen, setRecentOpen] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState("");
+  const recognitionRef = useRef<any>(null);
+  const voiceBaseRef = useRef("");
+  const voiceFinalRef = useRef("");
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const userKey = s.user ? ((s.user as { id?: string }).id || s.user.email) : "";
@@ -93,6 +105,9 @@ export default function AskSam() {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
 
+  // Stop voice recognition if the student leaves mid-dictation.
+  useEffect(() => () => { try { recognitionRef.current?.abort(); } catch {} }, []);
+
   // Auto-grow the typing box; no native scrollbar arrows.
   useEffect(() => {
     const el = inputRef.current;
@@ -107,12 +122,76 @@ export default function AskSam() {
   const paid = s.access.resources || s.access.cohort || s.access.private || s.user.role === "admin";
   const dailyLimit = paid ? 50 : 5;
 
+  // Voice typing (Sam, 2026-12-31): free browser speech recognition —
+  // tap mic, speak like a voice note, words fill the box live, student
+  // edits then sends. Never auto-sends, no audio stored, ₦0. Chrome
+  // Android/desktop support it; unsupported browsers keep typing.
+  function stopVoice() {
+    try { recognitionRef.current?.stop(); } catch {}
+    setListening(false);
+  }
+  function toggleVoice() {
+    if (listening) { stopVoice(); return; }
+    const SR = (window as any).SpeechRecognition
+      || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      setVoiceMsg("Voice typing isn't supported in this browser — "
+        + "try Chrome, or type your question below.");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "en-NG"; // Nigerian English; browsers fall back if absent
+    rec.interimResults = true;
+    rec.continuous = true;
+    voiceBaseRef.current = input.trim() ? input.replace(/\s+$/, "") + " " : "";
+    voiceFinalRef.current = "";
+    rec.onresult = (e: any) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) voiceFinalRef.current += t;
+        else interim += t;
+      }
+      setInput((voiceBaseRef.current + voiceFinalRef.current + interim)
+        .slice(0, 1000));
+    };
+    rec.onerror = (e: any) => {
+      setListening(false);
+      if (e.error === "aborted") return;
+      setVoiceMsg(
+        e.error === "not-allowed" || e.error === "service-not-allowed"
+          ? "Microphone permission was blocked. Allow the mic in your "
+            + "browser settings, or type your question."
+        : e.error === "no-speech"
+          ? "I didn't hear anything — tap the mic and speak again, "
+            + "or type your question."
+        : e.error === "audio-capture"
+          ? "No microphone found on this device — type your question instead."
+        : e.error === "network"
+          ? "Voice typing needs a connection — check your network, "
+            + "or type your question."
+          : "Voice typing stopped — your words so far are in the box. "
+            + "Tap the mic to continue, or type.");
+    };
+    rec.onend = () => {
+      setListening(false);
+      if (voiceFinalRef.current.trim())
+        setVoiceMsg("Check your words, edit if needed, then tap send.");
+    };
+    recognitionRef.current = rec;
+    setVoiceMsg("");
+    try { rec.start(); setListening(true); }
+    catch { setVoiceMsg("Voice typing couldn't start — type your question instead."); }
+  }
+
   function newChat() {
+    stopVoice(); setVoiceMsg("");
     setActiveId(null); setMsgs([]); setError(""); setCopied(-1);
     setRecentOpen(false);
     requestAnimationFrame(() => inputRef.current?.focus());
   }
   function openChat(chat: Chat) {
+    stopVoice(); setVoiceMsg("");
     setActiveId(chat.id); setMsgs(chat.messages); setError(""); setCopied(-1);
     setRecentOpen(false);
   }
@@ -123,6 +202,7 @@ export default function AskSam() {
 
   async function ask(text: string) {
     const q = text.trim(); if (!q || busy) return;
+    stopVoice(); setVoiceMsg("");
     setError(""); setInput(""); setBusy(true);
     const id = activeId ?? (crypto.randomUUID?.() ??
       `chat-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -200,12 +280,24 @@ export default function AskSam() {
       {error && <p className="field-error ask-sam-error" role="alert">{error}{" "}
         {!paid && <Link href="/pricing">Unlock 50 a day</Link>}</p>}
 
+      {(listening || voiceMsg) && <p className="ask-sam-voice-status" role="status">
+        {listening
+          ? <><span className="ask-sam-listening-dot" aria-hidden="true" />
+            Listening… speak now, tap the mic to stop</>
+          : voiceMsg}</p>}
+
       <form className="ask-sam-form" onSubmit={e => { e.preventDefault(); ask(input); }}>
         <label className="sr-only" htmlFor="ask-input">Your question for Ask Sam</label>
         <textarea id="ask-input" ref={inputRef} rows={1} value={input} maxLength={1000}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input); } }}
-          placeholder="Ask anything…" />
+          placeholder={listening ? "Listening…" : "Ask anything… or tap the mic"} />
+        <button type="button"
+          className={`ask-sam-mic${listening ? " listening" : ""}`}
+          aria-label={listening ? "Stop voice typing" : "Ask by voice"}
+          aria-pressed={listening}
+          title={listening ? "Tap to stop" : "Ask by voice"}
+          onClick={toggleVoice}><IconMic /></button>
         <button className="ask-sam-send" type="submit" aria-label="Send question"
           disabled={busy || !input.trim()}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
