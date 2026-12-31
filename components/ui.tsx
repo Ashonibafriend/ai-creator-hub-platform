@@ -269,7 +269,7 @@ export function LessonCard({ lesson }: { lesson: Lesson }) {
           {steps > 0 && <span>{steps} steps</span>}
           <span>{s.user ? `${doneCount} of ${s.lessons.length} done` : "Free with a free account"}</span>
         </span>
-        <span className="lesson-card-cta"><IconPlay size={19} />{cta}</span>
+        <span className="lesson-card-cta"><IconPlay size={19} /><span className="lesson-card-cta-text">{cta}</span></span>
       </span>
     </Link>
   </article>;
