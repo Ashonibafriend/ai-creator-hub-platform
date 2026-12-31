@@ -234,29 +234,42 @@ export function Footer() {
   </div></footer>;
 }
 export function LessonCard({ lesson }: { lesson: Lesson }) {
-  const { s } = useStore(); const done = s.completed.includes(lesson.slug);
+  const { s } = useStore();
+  const done = s.completed.includes(lesson.slug);
+  const started = s.started.includes(lesson.slug);
   const doneCount = s.lessons.filter(l => s.completed.includes(l.slug)).length;
+  const isNext = !!s.user && !done &&
+    s.lessons.find(l => !s.completed.includes(l.slug))?.slug === lesson.slug;
   const steps = lesson.stepCount ?? lesson.steps.length;
+  const status = done ? "Completed"
+    : started ? "In progress"
+    : isNext && doneCount > 0 ? "Up next"
+    : s.user ? "Not started" : "Free lesson";
+  const cta = !s.user ? "Create free account to watch"
+    : done ? "Review lesson"
+    : started || (isNext && doneCount > 0) ? "Continue lesson"
+    : "Watch free lesson";
   // Free-course gate: visitors go to signup and return to this lesson.
   return <article className="card lesson-card">
     <Link className="lesson-card-link" href={lessonCtaHref(lesson.slug, !!s.user)}
-      aria-label={s.user ? `Watch free lesson ${lesson.n}: ${lesson.title}`
+      aria-label={s.user ? `${cta} ${lesson.n}: ${lesson.title}`
         : `Create a free account to watch lesson ${lesson.n}: ${lesson.title}`}>
-      <img src={lesson.image} alt="" loading="lazy" />
+      <span className="lesson-card-media">
+        <img src={lesson.image} alt="" loading="lazy" />
+        <span className="lesson-number-badge">Lesson {lesson.n}</span>
+        <span className={`lesson-status-badge${done ? " done" : ""}`}>
+          {done && <IconCheck size={13} />}{status}</span>
+        <span className="lesson-play-badge" aria-hidden="true"><IconPlay size={30} /></span>
+      </span>
       <span className="lesson-card-body">
-        <span className="lesson-eyebrow">Lesson {lesson.n}</span>
         <span className="lesson-card-title">{lesson.title}</span>
         {lesson.subtitle && <span className="lesson-card-sub">{lesson.subtitle}</span>}
+        {lesson.intro?.[0] && <span className="lesson-card-desc">{lesson.intro[0]}</span>}
         <span className="lesson-meta">
           {steps > 0 && <span>{steps} steps</span>}
-          <span>{s.user ? `${doneCount} of 9 done` : "Free with a free account"}</span>
+          <span>{s.user ? `${doneCount} of ${s.lessons.length} done` : "Free with a free account"}</span>
         </span>
-        <span className="lesson-pills">
-          {done
-            ? <span className="free-pill done"><IconCheck size={13} /> Completed</span>
-            : <span className="free-pill"><IconSparkle size={13} /> {s.user ? "Free lesson" : "Free · account needed"}</span>}
-        </span>
-        <span className="lesson-card-cta">{s.user ? "Watch free lesson →" : "Create free account to watch →"}</span>
+        <span className="lesson-card-cta"><IconPlay size={19} />{cta}</span>
       </span>
     </Link>
   </article>;

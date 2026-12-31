@@ -8,8 +8,8 @@ import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext, withNext } from "@/lib/gate";
 import { useStore } from "@/components/store";
-import { NeedLogin, SkeletonPage } from "@/components/ui";
-import { IconAward, IconCheck, IconCheckCircle, IconCircle, IconHeart, IconLock, IconSend, IconSparkle, IconTarget } from "@/components/icons";
+import { LessonCard, NeedLogin, SkeletonPage } from "@/components/ui";
+import { IconAward, IconCheck, IconCheckCircle, IconCircle, IconHeart, IconLock, IconSend, IconTarget } from "@/components/icons";
 import { goalInfo } from "@/lib/features";
 import { WinsShowcase } from "@/components/assignments";
 import { AnnouncementBanners, ReferralCard } from "@/components/owner";
@@ -119,28 +119,8 @@ function Inner(){
 
     <h2 style={{marginTop:36}}>Your lessons</h2>
     {s.lessons.some(l=>!l.videoId) && <p className="form-status" role="note"><strong>Lesson videos are landing soon</strong> — the written lessons are complete, so keep learning.</p>}
-    <div className="dash-lessons">
-      {s.lessons.map(l=>{
-        const isDone=s.completed.includes(l.slug);
-        const isNext=next?.slug===l.slug;
-        return <div className="lesson-row" key={l.slug}>
-          <span className={isDone?"tick":"todo"} aria-hidden="true">{isDone?<IconCheckCircle size={24}/>:<IconCircle size={24}/>}</span>
-          <div className="grow">
-            <p className="lesson-eyebrow" style={{margin:0}}>Lesson {l.n}</p>
-            <h3>{l.title}</h3>
-            <p className="lesson-meta" style={{margin:"2px 0 6px"}}>
-              <span>{l.steps.length} steps</span><span>{done} of {total} done</span>
-            </p>
-            <p className="lesson-pills" style={{margin:0}}>
-              {isDone ? <span className="free-pill done"><IconCheck size={13}/> Completed</span>
-                : <span className="free-pill"><IconSparkle size={13}/> Free lesson</span>}
-              {isNext && done>0 && <span className="badge">Up next</span>}
-            </p>
-          </div>
-          <Link className={`btn small${isDone?" ghost":""}`} href={`/learn/${l.slug}`}>
-            {isDone?"Review":isNext?(done===0?"Start":"Continue"):"Watch free"}</Link>
-        </div>;
-      })}
+    <div className="lesson-list">
+      {s.lessons.map(l=><LessonCard key={l.slug} lesson={l}/>)}
     </div>
 
     <h2 style={{marginTop:36}}>Go further</h2>
