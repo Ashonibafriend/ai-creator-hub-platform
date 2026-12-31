@@ -15,5 +15,5 @@ export const PUBLIC = {
   // Paste Sam's Client ID here (ends .apps.googleusercontent.com) once he
   // sends it; until then the GIS button stays off and the existing
   // Supabase OAuth redirect button is used, so sign-in never breaks.
-  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
+  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "361401695606-4shlrjh7cuksstaddsoogtlm8h76idgv.apps.googleusercontent.com",
 };
