@@ -46,6 +46,10 @@ export function Header() {
   useEffect(() => { setDrawer(false); }, [path]);
   const closeDrawer = () => { setDrawer(false); burgerRef.current?.focus(); };
   const paid = s.access.resources;
+  // Ask Sam is a full-screen chat (Sam, 2026-12-31): no site header,
+  // bottom nav or drawer there — only its own top bar (back to
+  // dashboard, recent chats, new chat). Footer already hidden there.
+  if (path === "/ask-sam" || path.startsWith("/ask-sam/")) return null;
   const badge = !s.user ? null
     : s.user.role === "admin" ? "Lecturer" : paid ? "Paid" : "Free account";
   return <>

@@ -1380,10 +1380,10 @@ html,body{overflow-x:clip}
 /* Ask Sam chatbot — Sam's reference UX (2026-12-29), brand brown/cream/gold.
    Rounded chat card, header bar, light assistant bubbles, solid brand user
    bubbles, suggestion chips, pill input + solid send. No footer on this page. */
-.ask-sam-section{padding:18px 0 24px}
+.ask-sam-section{padding:10px 0 12px}
 .ask-sam-page{max-width:760px}
 .ask-sam-card{display:flex;flex-direction:column;overflow:hidden;
-  height:min(780px,calc(100dvh - 196px));min-height:520px;
+  height:min(820px,calc(100dvh - 22px));min-height:480px;position:relative;
   background:var(--color-surface);border:1px solid var(--color-border);
   border-radius:28px;box-shadow:var(--shadow-lift)}
 .ask-sam-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;
@@ -1428,20 +1428,13 @@ html,body{overflow-x:clip}
   .ask-sam-dots span{animation:none}
   .ask-sam-thread{scroll-behavior:auto}}
 .ask-sam-error{margin:0;padding:0 18px 8px}
-.ask-sam-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.ask-sam-chips::-webkit-scrollbar{display:none}
-.ask-sam-chip{flex:0 0 auto;min-height:40px;padding:8px 14px;border-radius:999px;
-  border:1.5px solid var(--color-border);background:var(--color-surface);
-  color:var(--color-primary);font:inherit;font-size:.86rem;font-weight:600;
-  cursor:pointer;white-space:nowrap;
-  transition:background var(--motion-fast) var(--ease),border-color var(--motion-fast) var(--ease)}
-.ask-sam-chip:hover:not(:disabled){background:var(--color-surface-warm);
-  border-color:var(--color-accent)}
-.ask-sam-chip:disabled{opacity:.55;cursor:default}
-.ask-sam-form{display:flex;gap:10px;align-items:center;padding:0 16px}
-.ask-sam-form textarea{flex:1;min-width:0;resize:none;height:52px;min-height:52px;
-  border-radius:999px;padding:15px 20px;line-height:1.4;background:var(--color-surface-warm)}
+.ask-sam-form{display:flex;gap:10px;align-items:flex-end;padding:0 16px}
+.ask-sam-form textarea{flex:1;min-width:0;resize:none;min-height:52px;max-height:140px;
+  overflow-y:hidden;scrollbar-width:thin;
+  border-radius:26px;padding:15px 20px;line-height:1.4;background:var(--color-surface-warm)}
+.ask-sam-form textarea::-webkit-scrollbar{width:5px}
+.ask-sam-form textarea::-webkit-scrollbar-thumb{background:var(--color-border);border-radius:99px}
+.ask-sam-form textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
 .ask-sam-send{flex-shrink:0;width:52px;height:52px;border:0;border-radius:16px;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
   background:var(--color-primary);color:var(--color-on-primary);
@@ -1454,11 +1447,10 @@ html,body{overflow-x:clip}
 :root[data-theme="dark"] .ask-sam-bar{
   background:linear-gradient(120deg,#2e2013,#3a2a1a)}
 :root[data-theme="dark"] .ask-sam-copy{background:rgba(38,27,17,.92)}
-:root[data-theme="dark"] .ask-sam-chip{background:rgba(38,27,17,.92)}
 :root[data-theme="dark"] .ask-sam-form textarea{background:rgba(26,18,11,.92)}
 @media(min-width:1024px){
   .ask-sam-section{padding:28px 0 36px}
-  .ask-sam-card{height:min(800px,calc(100dvh - 190px))}
+  .ask-sam-card{height:min(840px,calc(100dvh - 56px))}
   .ask-sam-thread{padding:24px 22px}
   .ask-sam-bubble{max-width:78%}
 }
@@ -1470,6 +1462,61 @@ html,body{overflow-x:clip}
   .ask-sam-limit{font-size:.72rem;padding:4px 9px}
   .ask-sam-note{font-size:.74rem;padding:8px 16px 12px}
 }
+
+/* Ask Sam full-screen chat (Sam, 2026-12-31): own top bar only,
+   recent-chats slide-over, starter cards in empty state only. */
+.ask-sam-bar-text{flex:1 1 auto}
+.ask-sam-icon-btn{display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--color-border);
+  background:var(--color-surface);color:var(--color-primary);cursor:pointer;
+  text-decoration:none;font:inherit}
+.ask-sam-icon-btn:hover{background:var(--color-surface-warm)}
+.ask-sam-starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:6px 0 2px 36px}
+.ask-sam-starter{text-align:left;min-height:64px;padding:14px 16px;
+  border-radius:18px;border:1.5px solid var(--color-border);
+  background:var(--color-surface);color:var(--color-primary);
+  font:inherit;font-size:.92rem;font-weight:600;line-height:1.35;cursor:pointer;
+  transition:background var(--motion-fast) var(--ease),border-color var(--motion-fast) var(--ease)}
+.ask-sam-starter:hover:not(:disabled){background:var(--color-surface-warm);
+  border-color:var(--color-accent)}
+.ask-sam-starter:disabled{opacity:.55;cursor:default}
+.ask-sam-recent-backdrop{position:absolute;inset:0;z-index:30;
+  background:rgba(36,26,18,.45);border-radius:inherit}
+.ask-sam-recent{position:absolute;left:0;top:0;bottom:0;width:min(320px,86%);
+  display:flex;flex-direction:column;gap:10px;padding:16px 14px;
+  background:var(--color-surface);border-right:1px solid var(--color-border);
+  border-radius:28px 0 0 28px;box-shadow:var(--shadow-lift);
+  animation:drawer-in 260ms var(--ease) both;overflow:hidden}
+.ask-sam-recent-head{display:flex;align-items:center;justify-content:space-between}
+.ask-sam-recent-head h2{margin:0;font-size:1.15rem}
+.ask-sam-recent-new{display:flex;align-items:center;gap:10px;min-height:48px;
+  padding:10px 14px;border-radius:14px;border:1.5px dashed var(--color-border);
+  background:transparent;color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer}
+.ask-sam-recent-new:hover{background:var(--color-surface-warm)}
+.ask-sam-recent-empty{color:var(--color-text-muted);margin:8px 4px;line-height:1.5}
+.ask-sam-recent-list{list-style:none;margin:0;padding:0;overflow-y:auto;
+  display:flex;flex-direction:column;gap:4px}
+.ask-sam-recent-list li{display:flex;align-items:center;border-radius:14px}
+.ask-sam-recent-list li.current{background:var(--color-surface-warm)}
+.ask-sam-recent-item{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
+  align-items:flex-start;gap:2px;min-height:52px;padding:10px 12px;border:0;
+  background:transparent;color:var(--color-text);font:inherit;text-align:left;cursor:pointer}
+.ask-sam-recent-title{max-width:100%;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-weight:600}
+.ask-sam-recent-date{font-size:.78rem;color:var(--color-text-muted)}
+.ask-sam-recent-delete{flex:0 0 auto;width:40px;height:44px;border:0;background:transparent;
+  color:var(--color-text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ask-sam-recent-delete:hover{color:#b3261e}
+:root[data-theme="dark"] .ask-sam-starter,
+:root[data-theme="dark"] .ask-sam-icon-btn{background:rgba(38,27,17,.92)}
+@media(max-width:480px){
+  .ask-sam-starters{grid-template-columns:1fr;padding-left:0}
+  .ask-sam-starter{min-height:52px}
+  .ask-sam-icon-btn{width:40px;height:40px}
+  .ask-sam-bar{gap:8px;padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){.ask-sam-recent{animation:none}}
 
 /* Central resources: one card per lesson -> dedicated lesson page */
 .resource-lesson-card{padding:0;overflow:hidden}
