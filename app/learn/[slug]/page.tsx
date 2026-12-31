@@ -4,7 +4,8 @@
 // gate only — no video, written lesson, resources, notes or assignment
 // render (and production hydration never sends them the body/video).
 // directly under it (private, synced to the account across devices via
-// public.lesson_notes), then this lesson's resources (titles visible to
+// public.lesson_notes), then this lesson's resources card, linking to the
+// dedicated /resources/[slug] page (titles visible to
 // everyone; content only after the ₦1,500 Resources + Community unlock —
 // enforced by RLS, free students never receive the body). Written lesson
 // and assignment live in quiet collapsibles below.
@@ -12,22 +13,15 @@
 // embeds cannot report position, so we keep last-opened + manual note.
 import { use, useEffect, useRef, useState } from "react"; import Link from "next/link";
 import { useStore, recordEvent } from "@/components/store";
-import { BuyButton, CopyButton, SkeletonPage } from "@/components/ui";
+import { BuyButton, SkeletonPage } from "@/components/ui";
 import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed, isHlsUrl, pickHlsVariant } from "@/lib/video";
 import { naira } from "@/lib/config";
 import { signupHref, loginHref, lessonPath } from "@/lib/gate";
-import { IconCheck, IconCheckCircle, IconCircle, IconDownload, IconList,
+import { IconCheck, IconCheckCircle, IconCircle, IconList,
   IconChevronRight, IconLock, IconNote, IconPlay, IconX } from "@/components/icons";
 
 const fmt = (sec:number)=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
-
-function downloadText(title:string, body:string){
-  const url=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));
-  const a=document.createElement("a");
-  a.href=url; a.download=`${title.replace(/[^\w\- ]+/g,"").trim()||"resource"}.txt`;
-  a.click(); setTimeout(()=>URL.revokeObjectURL(url),4000);
-}
 
 export default function Learn({params}:{params:Promise<{slug:string}>}){
   const {slug}=use(params); const {s,set,ready}=useStore();
@@ -36,13 +30,10 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const [speed,setSpeed]=useState(1);
   const [noteState,setNoteState]=useState<"idle"|"saving"|"saved">("idle");
   const [curriculum,setCurriculum]=useState(false);
-  const [openRes,setOpenRes]=useState<string|null>(null);
-  const resTriggerRef=useRef<HTMLButtonElement|null>(null);
-  const resCloseRef=useRef<HTMLButtonElement>(null);
   const pillRef=useRef<HTMLButtonElement>(null);
   const sheetCloseRef=useRef<HTMLButtonElement>(null);
   const noteTimer=useRef<any>(null);
-  useEffect(()=>{ setCurriculum(false); setOpenRes(null); setVideoLoaded(false); setNoteState("idle");
+  useEffect(()=>{ setCurriculum(false); setVideoLoaded(false); setNoteState("idle");
     },[slug]);
   useEffect(()=>()=>clearTimeout(noteTimer.current),[]);
   useEffect(()=>{
@@ -53,14 +44,6 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     const prev=document.body.style.overflow; document.body.style.overflow="hidden";
     return ()=>{ document.removeEventListener("keydown",onKey); document.body.style.overflow=prev; };
   },[curriculum]);
-  useEffect(()=>{
-    if(!openRes) return;
-    resCloseRef.current?.focus();
-    const onKey=(e:KeyboardEvent)=>{ if(e.key==="Escape"){ setOpenRes(null); resTriggerRef.current?.focus(); } };
-    document.addEventListener("keydown",onKey);
-    const prev=document.body.style.overflow; document.body.style.overflow="hidden";
-    return ()=>{ document.removeEventListener("keydown",onKey); document.body.style.overflow=prev; };
-  },[openRes]);
   const videoRef=useRef<HTMLVideoElement>(null);
   const lastSave=useRef(0);
   const lesson=s.lessons.find(l=>l.slug===slug);
@@ -204,10 +187,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
 
     <div className="lesson-panels">
     <div className="card lesson-resources-card">
-      <button type="button" className="lesson-card-head resource-head-btn" aria-haspopup="dialog"
-        aria-label="Open resources for this lesson"
-        onClick={e=>{resTriggerRef.current=e.currentTarget;
-          setOpenRes((paid?resources[0]?.id:lockedTitles[0]?.id) ?? "empty");}}>
+      <Link className="lesson-card-head resource-head-btn"
+        aria-label="Open resources for this lesson" href={`/resources/${slug}`}>
         <h2>Resources for this lesson</h2>
         <span className="resource-head-meta">
           {paid
@@ -216,11 +197,10 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           <span className="small muted tap-to-open">Tap to open</span>
           <IconChevronRight size={20}/>
         </span>
-      </button>
+      </Link>
       {paid ? (resources.length ? <ul className="resource-row-list">
         {resources.map(r=><li key={r.id}>
-          <button type="button" className="resource-row" aria-haspopup="dialog"
-            onClick={e=>{resTriggerRef.current=e.currentTarget; setOpenRes(r.id);}}>
+          <Link className="resource-row" href={`/resources/${slug}`}>
             <span className="resource-row-main">
               <span className="resource-row-title">{r.title}</span>
               <span className="resource-row-meta"><span className="badge">{r.kind}</span>
@@ -228,7 +208,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
                 <span className="small muted">Tap to view</span></span>
             </span>
             <IconChevronRight size={20}/>
-          </button>
+          </Link>
         </li>)}
         </ul>
         : <p className="muted" style={{margin:0}}>Resources for this lesson are being
@@ -236,15 +216,14 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       : <>
         <ul className="resource-row-list">
           {lockedTitles.map(r=><li key={r.id}>
-            <button type="button" className="resource-row" aria-haspopup="dialog"
-              onClick={e=>{resTriggerRef.current=e.currentTarget; setOpenRes(r.id);}}>
+            <Link className="resource-row" href={`/resources/${slug}`}>
               <span className="resource-row-main">
                 <span className="resource-row-title"><IconLock size={16}/> {r.title}</span>
                 <span className="resource-row-meta"><span className="badge lock">{r.kind}</span>
                   <span className="small muted">Tap to see what's inside</span></span>
               </span>
               <IconChevronRight size={20}/>
-            </button>
+            </Link>
           </li>)}
         </ul>
         <p className="muted">The copy-and-paste prompts and checklist for this
@@ -344,45 +323,5 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       </nav>
     </div>
   </div>}
-  {openRes && (()=>{ const r=paid?resources.find(x=>x.id===openRes):undefined;
-    const locked=!paid?lockedTitles.find(x=>x.id===openRes):undefined;
-    if(!r && !locked && openRes!=="empty") return null;
-    const close=()=>{ setOpenRes(null); resTriggerRef.current?.focus(); };
-    return <div className="drawer-backdrop sheet-backdrop" onClick={close}>
-    <div className="curriculum-sheet resource-sheet" role="dialog" aria-modal="true"
-      aria-label={r?r.title:locked?locked.title:"Resources for this lesson"} onClick={e=>e.stopPropagation()}>
-      <div className="drawer-head">
-        <span className="drawer-title">{r?r.title:locked?locked.title:"Resources for this lesson"}</span>
-        <button ref={resCloseRef} type="button" className="icon-btn drawer-close"
-          aria-label="Close resource" onClick={close}><IconX size={20}/></button>
-      </div>
-      <p className="resource-row-meta" style={{margin:"0 0 12px"}}>
-        {(r||locked) && <span className="badge">{r?r.kind:locked!.kind}</span>}
-        {r?.example && <span className="badge lock">Example content</span>}
-        {r ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
-           : <span className="badge lock"><IconLock size={13}/> Paid</span>}
-      </p>
-      {openRes==="empty" ? <p className="muted">Resources for this lesson are being
-        prepared — they will appear here, ready to tap and view.</p>
-      : r ? <>
-        <pre className="resource-body">{r.body}</pre>
-        <p className="resource-actions">
-          <CopyButton text={r.body} label={r.kind==="Prompt pack"?"Copy prompt":"Copy checklist"}/>
-          <button type="button" className="btn ghost small"
-            onClick={()=>downloadText(r.title,r.body)}>
-            <IconDownload size={15}/> Download</button>
-        </p>
-      </> : <>
-        <p className="muted">This {locked!.kind.toLowerCase()} is part of
-          Resources + Community. Unlock once for {naira(s.settings.prices.resources)} and
-          every lesson's prompt packs and checklists open right here in the
-          lesson area — plus assignments with feedback from Sam and the
-          student community. The lesson itself stays free.</p>
-        <p style={{marginBottom:0}}>
-          <BuyButton product="resources"
-            label={`Unlock with Resources + Community — ${naira(s.settings.prices.resources)}`}/></p>
-      </>}
-    </div>
-  </div>; })()}
   </section>;
 }

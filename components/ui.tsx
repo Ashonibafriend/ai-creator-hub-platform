@@ -57,7 +57,7 @@ export function Header() {
       {badge && <span className={`account-badge${badge === "Paid" ? " paid" : ""}`}>{badge}</span>}
       <nav aria-label="Main">
         <Link className="hide-mobile" href="/course" aria-current={cur("/course")}>Free Course</Link>
-        <Link className="hide-mobile" href="/pricing" aria-current={cur("/pricing")}>Resources</Link>
+        <Link className="hide-mobile" href={s.user?"/resources":"/pricing"} aria-current={cur(s.user?"/resources":"/pricing")}>Resources</Link>
         <Link className="hide-mobile" href="/community" aria-current={cur("/community")}>Community</Link>
         {s.user && <Link className="hide-mobile" href="/ask-sam" aria-current={cur("/ask-sam")}>Ask Sam</Link>}
         <Link className="hide-mobile" href="/cohort" aria-current={cur("/cohort")}>Cohort</Link>

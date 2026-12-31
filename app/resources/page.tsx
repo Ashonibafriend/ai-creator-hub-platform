@@ -1,30 +1,42 @@
 "use client";
+// Central resources page (Sam, 2026-12-31): all 9 lessons as cards;
+// tapping a card opens that lesson's dedicated resources page.
 import Link from "next/link";
 import { useStore } from "@/components/store";
-import { CopyButton, LockedBox, NeedLogin, SkeletonPage } from "@/components/ui";
-import { IconCheck, IconLock } from "@/components/icons";
+import { LockedBox, NeedLogin, SkeletonPage } from "@/components/ui";
+import { IconCheck, IconChevronRight, IconLock } from "@/components/icons";
 export default function Resources(){
   const {s,ready}=useStore();
   if(!ready) return <SkeletonPage label="Loading resources…"/>;
   if(!s.user) return <NeedLogin what="see the resources library"/>;
-  if(!s.access.resources && s.user.role!=="admin") return <section><div className="wrap">
-    <h1>Resources library</h1>
-    <p className="lead">Prompt packs and guides for all 9 lessons, in one place.</p>
-    <div className="grid">{s.lessons.map(l=><div className="card" key={l.slug}>
-      <span className="badge lock"><IconLock size={13}/> Locked</span><h3>{l.title}</h3>
-      <p className="muted">Prompt pack + step-by-step checklist</p></div>)}</div>
-    <div style={{marginTop:24}}><LockedBox title="Unlock all resources + the community">
-      <p>One unlock opens every prompt pack and guide, plus the student community.</p></LockedBox></div>
-  </div></section>;
+  const paid=s.access.resources || s.user.role==="admin";
   return <section><div className="wrap">
-    <h1>Resources library</h1><p className="lead"><span className="status-ok"><IconCheck size={18}/> Unlocked.</span> Copy what you need, lesson by lesson.</p>
-    {s.lessons.map(l=><div key={l.slug} className="resource-group" style={{marginBottom:28}}>
-      <h2>Lesson {l.n}: {l.title}</h2>
-      <div className="grid">{s.resources.filter(r=>r.lessonSlug===l.slug).map(r=>
-        <div className="card" key={r.id}><span className="badge">{r.kind}</span>
-          {r.example && <> <span className="badge lock">Example content</span></>}
-          <h3>{r.title}</h3><pre>{r.body}</pre>
-          <CopyButton text={r.body}/></div>)}
-      </div><p className="small"><Link href={`/learn/${l.slug}`}>Open the lesson →</Link></p></div>)}
+    <h1>Resources</h1>
+    <p className="lead">{paid
+      ? <><span className="status-ok"><IconCheck size={18}/> Unlocked.</span> Pick a lesson to open its prompt pack, checklist and guides.</>
+      : "Prompt packs and guides for all 9 lessons. Pick a lesson to see what's inside."}</p>
+    <div className="grid">{s.lessons.map(l=>{
+      const count=(paid?s.resources:s.resourceCatalog).filter(r=>r.lessonSlug===l.slug).length;
+      return <article className="card resource-lesson-card" key={l.slug}>
+        <Link className="resource-lesson-link" href={`/resources/${l.slug}`}
+          aria-label={`Open resources for Lesson ${l.n}: ${l.title}`}>
+          <img src={l.image} alt="" loading="lazy"/>
+          <span className="resource-lesson-body">
+            <span className="lesson-eyebrow">Lesson {l.n}</span>
+            <span className="resource-lesson-title">{l.title}</span>
+            <span className="muted">{count?`${count} resource${count===1?"":"s"} — prompt pack, checklist and guides`
+              :"Prompt pack + step-by-step checklist"}</span>
+            <span className="resource-row-meta">
+              {paid
+                ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
+                : <span className="badge lock"><IconLock size={13}/> Locked</span>}
+              <span className="resource-lesson-cta">Open resources <IconChevronRight size={17}/></span>
+            </span>
+          </span>
+        </Link>
+      </article>;})}
+    </div>
+    {!paid && <div style={{marginTop:24}}><LockedBox title="Unlock all resources + the community">
+      <p>One unlock opens every lesson's prompt pack and guides, plus assignments with feedback and the student community.</p></LockedBox></div>}
   </div></section>;
 }

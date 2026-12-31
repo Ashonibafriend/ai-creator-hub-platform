@@ -1460,3 +1460,14 @@ html,body{overflow-x:clip}
   .ask-sam-limit{font-size:.72rem;padding:4px 9px}
   .ask-sam-note{font-size:.74rem;padding:8px 16px 12px}
 }
+
+/* Central resources: one card per lesson -> dedicated lesson page */
+.resource-lesson-card{padding:0;overflow:hidden}
+.resource-lesson-link{display:block;color:inherit;text-decoration:none}
+.resource-lesson-link img{border-radius:0;aspect-ratio:16/10;object-fit:cover;width:100%;display:block}
+.resource-lesson-body{display:grid;gap:6px;padding:18px 20px 20px;min-width:0}
+.resource-lesson-title{font-size:1.15rem;font-weight:700;line-height:1.3}
+.resource-lesson-cta{display:inline-flex;align-items:center;gap:2px;font-weight:650;color:var(--color-primary)}
+.resource-lesson-link:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.resource-row-static{cursor:default}
+a.resource-row,a.resource-head-btn{text-decoration:none}

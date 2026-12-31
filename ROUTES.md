@@ -1,4 +1,4 @@
-# AI Creator Hub — 38 pages checklist
+# AI Creator Hub — pages checklist
 
 | # | Page | Route |
 |---|------|-------|
@@ -14,7 +14,8 @@
 | 9b | Set new password (reset-email landing) | `/reset-password` |
 | 10 | Student dashboard (welcome message at top — text + optional tap-to-play video, collapsible to a slim bar — then announcements, progress hero: % complete, next lesson, access status, recent community) | `/dashboard` |
 | 11 | Lesson player (9 lessons) | `/learn/[slug]` e.g. `/learn/talking-head-videos` |
-| 12 | Resources library | `/resources` |
+| 12 | Central resources — all 9 lessons as cards, tap a card for that lesson's resources | `/resources` |
+| 12b | Dedicated resources page for one lesson (locked titles + unlock for free students; full contents with copy/download for paid/admin). Lesson-area Resources card/rows link here | `/resources/[slug]` e.g. `/resources/talking-head-videos` |
 | 13 | Community feed | `/community` |
 | 14 | Community post + comments | `/community/[id]` e.g. `/community/ex1` |
 | 15 | Profile & settings | `/profile` |
@@ -40,6 +41,7 @@
 | 35 | Admin coupons & order bump (codes, expiry/limits, bump price on/off) | `/admin/coupons` |
 | 36 | Admin referrals (tracking report; reward off by default) | `/admin/referrals` |
 | 37 | Admin funnel analytics (visitors → signups → Lesson 1 → paid → cohort) | `/admin/analytics` |
+| 38 | Ask Sam knowledge chatbot (signed-in; free 5/day, paid 50/day) | `/ask-sam` |
 
 API routes (not pages): `/api/paystack/initialize`, `/api/paystack/verify`,
-`/api/paystack/webhook`, `/api/highlevel/sync`.
+`/api/paystack/webhook`, `/api/highlevel/sync`, `/api/ask-sam`.
