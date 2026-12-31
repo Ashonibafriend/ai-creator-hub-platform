@@ -195,9 +195,17 @@ function Drawer({ onClose }: { onClose: () => void }) {
     </div>
   </div>;
 }
+// Footer shows on public marketing/legal/auth pages only. Inside the
+// signed-in student/app area (and admin) it is hidden so the platform
+// feels like an app, not a website (Sam, 2026-12-31).
+const NO_FOOTER_PREFIXES = [
+  "/dashboard", "/learn", "/resources", "/community", "/profile",
+  "/purchases", "/assignments", "/certificate", "/cohort-room",
+  "/my-sessions", "/onboarding", "/ask-sam", "/admin", "/payment-success",
+];
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname?.startsWith("/learn/") || pathname === "/ask-sam") return null;
+  const pathname = usePathname() || "/";
+  if (NO_FOOTER_PREFIXES.some(p => pathname === p || pathname.startsWith(p + "/"))) return null;
   return <footer className="site"><div className="wrap">
     <div className="footer-panel">
       <div className="footer-grid">
