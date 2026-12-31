@@ -971,6 +971,17 @@ body:has(.curriculum-pill) footer.site{
 .player-sticky{position:sticky;top:80px;z-index:40}
 .player-sticky .player{box-shadow:var(--shadow-lift)}
 @media(max-width:559px){.player-sticky{top:76px}}
+/* Desktop (Sam, 2026-12-31): player must NOT stick — it scrolls away
+   with the page; sticky is phone/tablet only. Curriculum pill moves
+   to the bottom-right corner so it stops covering lesson text, and
+   the page gets bottom clearance so the last content scrolls clear. */
+@media(min-width:1024px){
+  .player-sticky{position:static}
+  .curriculum-pill{left:auto;right:28px;transform:none;bottom:24px}
+  .curriculum-pill:active{transform:scale(.98)}
+  body .curriculum-pill:hover{transform:translateY(-2px)}
+  body:has(.curriculum-pill) main{padding-bottom:96px}
+}
 @media print{.player-sticky{position:static}
   .player-sticky .player{box-shadow:none}}
 
