@@ -127,6 +127,17 @@ export async function signInWithGoogle(next = ""): Promise<void> {
   window.location.href = `${URL_}/auth/v1/authorize?provider=google` +
     `&redirect_to=${encodeURIComponent(redirect)}`;
 }
+// Google Identity Services (GIS) button flow: Google runs on our own
+// page, so the consent screen shows our app instead of the Supabase
+// project domain. The credential is a Google ID token; exchange it for
+// a Supabase session (equivalent of supabase-js signInWithIdToken).
+// `nonce` is the RAW nonce; Google received its SHA-256 hex hash.
+export async function signInWithGoogleIdToken(
+  credential: string, nonce: string): Promise<Session> {
+  const s = toSession(await authFetch("token?grant_type=id_token",
+    { provider: "google", id_token: credential, nonce }));
+  saveSession(s); return s;
+}
 // OAuth failures come back in the URL hash (error_description).
 export function authErrorFromHash(): string {
   if (typeof window === "undefined") return "";

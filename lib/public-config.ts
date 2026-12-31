@@ -11,4 +11,9 @@ export const PUBLIC = {
   highlevelLocationId: process.env.HIGHLEVEL_LOCATION_ID || "ooaam9Mv55824MEWn6cY",
   brevoSenderEmail: process.env.BREVO_SENDER_EMAIL || "hi.aicreatorhub@gmail.com",
   brevoSenderName: process.env.BREVO_SENDER_NAME || "AI Creator Hub",
+  // Google Identity Services Web client ID (public, safe to commit).
+  // Paste Sam's Client ID here (ends .apps.googleusercontent.com) once he
+  // sends it; until then the GIS button stays off and the existing
+  // Supabase OAuth redirect button is used, so sign-in never breaks.
+  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
 };

@@ -2,11 +2,14 @@
 // Profile personalisation UI (Sam-approved 2026-12-25, ₦0): avatar
 // upload (resized on the phone first), Continue with Google, theme
 // (System/Light/Dark) + curated accent colour settings.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useStore, PRODUCTION } from "./store";
 import { ACCENTS, THEMES, loadPersonalisation, savePersonalisation,
   applyPersonalisation, type ThemePref, type AccentId } from "@/lib/personalisation";
-import { signInWithGoogle, uploadAvatar, deleteAvatar } from "@/lib/supabase";
+import { signInWithGoogle, signInWithGoogleIdToken, uploadAvatar, deleteAvatar } from "@/lib/supabase";
+import { PUBLIC } from "@/lib/public-config";
+import { withNext } from "@/lib/gate";
 
 // Avatar with photo when available, initial letter otherwise. The ring
 // uses the student's accent colour.
@@ -21,10 +24,29 @@ export function Avatar({ name, src, size = "md" }:
     {(name.trim()[0] || "S").toUpperCase()}</span>;
 }
 
+// Google sign-in. Preferred: Google Identity Services button rendered
+// on our own page (consent shows AI Creator Hub, not the Supabase
+// domain), credential exchanged via signInWithIdToken. Fallback: the
+// existing Supabase OAuth redirect — used when no public client ID is
+// configured yet, GIS fails to load/render, or the student taps the
+// "another way" link. Sign-in must never break.
+declare global { interface Window { google?: any } }
+async function noncePair(): Promise<{ raw: string; hashed: string }> {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const raw = btoa(String.fromCharCode(...bytes));
+  const digest = await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(raw));
+  const hashed = Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+  return { raw, hashed };
+}
 export function GoogleButton({ label = "Continue with Google", next = "" }: { label?: string; next?: string }) {
+  const { refresh } = useStore(); const router = useRouter();
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
-  if (!PRODUCTION) return null; // demo mode: no real OAuth
-  const go = async () => {
+  const [gisReady, setGisReady] = useState(false);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const clientId = PUBLIC.googleClientId;
+  const goRedirect = async () => {
     setBusy(true); setError("");
     try { await signInWithGoogle(next); }
     catch (err: any) {
@@ -32,16 +54,83 @@ export function GoogleButton({ label = "Continue with Google", next = "" }: { la
       setBusy(false);
     }
   };
+  useEffect(() => {
+    if (!PRODUCTION || !clientId || !slotRef.current) return;
+    let cancelled = false;
+    const fail = () => { if (!cancelled) setGisReady(false); };
+    const timer = setTimeout(fail, 6000); // slow/blocked GIS -> fallback
+    (async () => {
+      try {
+        if (!window.google?.accounts?.id) {
+          await new Promise<void>((resolve, reject) => {
+            const existing = document.querySelector<HTMLScriptElement>(
+              'script[src="https://accounts.google.com/gsi/client"]');
+            const script = existing || document.createElement("script");
+            script.addEventListener("load", () => resolve(), { once: true });
+            script.addEventListener("error", () => reject(new Error("gis")), { once: true });
+            if (!existing) {
+              script.src = "https://accounts.google.com/gsi/client";
+              script.async = true; script.defer = true;
+              document.head.appendChild(script);
+            } else if (window.google?.accounts?.id) resolve();
+          });
+        }
+        if (cancelled || !slotRef.current || !window.google?.accounts?.id) return fail();
+        const { raw, hashed } = await noncePair();
+        window.google.accounts.id.initialize({
+          client_id: clientId, nonce: hashed, ux_mode: "popup",
+          callback: async (resp: any) => {
+            if (!resp?.credential) { setError("Google sign-in did not finish. Try again."); return; }
+            setBusy(true); setError("");
+            try {
+              const session = await signInWithGoogleIdToken(resp.credential, raw);
+              await refresh(); // hydrates profile incl. Google name/photo adoption
+              fetch("/api/highlevel/sync", { method: "POST",
+                headers: { "Content-Type": "application/json",
+                  Authorization: `Bearer ${session.access_token}` },
+                body: JSON.stringify({ email: session.user.email, tag: "free-student" }) }).catch(() => {});
+              // Dashboard forwards to `next` (lesson), via onboarding/admin as needed.
+              router.push(withNext("/dashboard", next));
+            } catch (err: any) {
+              setError(err.message || "Google sign-in did not finish. Try again, or use email below.");
+              setBusy(false);
+            }
+          },
+        });
+        const dark = document.documentElement.dataset.theme === "dark";
+        slotRef.current.innerHTML = "";
+        window.google.accounts.id.renderButton(slotRef.current, {
+          type: "standard", theme: dark ? "filled_black" : "outline",
+          size: "large", shape: "pill", logo_alignment: "center",
+          text: /sign up/i.test(label) ? "signup_with" : "continue_with",
+          width: Math.min(400, Math.max(240,
+            Math.floor(slotRef.current.clientWidth || 320))),
+        });
+        if (!cancelled) { clearTimeout(timer); setGisReady(true); }
+      } catch { fail(); }
+    })();
+    return () => { cancelled = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientId]);
+  if (!PRODUCTION) return null; // demo mode: no real OAuth
   return <div className="google-row">
-    <button type="button" className="btn ghost google-btn" onClick={go}
-      disabled={busy} aria-busy={busy}>
-      <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
-        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/>
-        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
-      </svg>
-      {busy ? "Opening Google…" : label}</button>
+    {/* GIS slot keeps a fixed height so swapping in never shifts layout. */}
+    <div ref={slotRef} className="gis-slot" hidden={!gisReady}
+      aria-hidden={!gisReady} />
+    {!gisReady &&
+      <button type="button" className="btn ghost google-btn" onClick={goRedirect}
+        disabled={busy} aria-busy={busy}>
+        <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        {busy ? "Opening Google…" : label}</button>}
+    {gisReady &&
+      <p className="gis-fallback"><button type="button" className="linklike"
+        onClick={goRedirect} disabled={busy}>
+        {busy ? "Signing you in…" : "Trouble with the Google button? Continue another way"}</button></p>}
     <p className="auth-divider" aria-hidden="true"><span>or with email</span></p>
     {error && <p className="field-error" role="alert">{error}</p>}
   </div>;

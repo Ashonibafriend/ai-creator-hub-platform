@@ -781,6 +781,16 @@ body:has(.curriculum-pill) footer.site{
 .avatar-edit-actions label.btn{cursor:pointer;margin:0}
 .google-row{margin:18px 0 4px}
 .google-btn{width:100%;min-height:52px;font-weight:700}
+/* GIS rendered button: fixed-height full-width slot, centred iframe,
+   same footprint as .google-btn so there is no layout shift. */
+.gis-slot{min-height:52px;display:flex;align-items:center;justify-content:center;width:100%}
+.gis-slot[hidden]{display:none}
+.gis-slot>div{margin:0 auto}
+.gis-fallback{text-align:center;margin:8px 0 0}
+.linklike{background:none;border:0;padding:4px;font:inherit;font-size:.88rem;
+  font-weight:600;color:var(--color-text-muted);text-decoration:underline;
+  cursor:pointer}
+.linklike:disabled{opacity:.6;cursor:default}
 .auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0 2px;
   color:var(--color-text-muted);font-size:.88rem;font-weight:600}
 .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;
