@@ -33,6 +33,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const [curriculum,setCurriculum]=useState(false);
   const [partId,setPartId]=useState("");
   const pillRef=useRef<HTMLButtonElement>(null);
+  const playerAnchorRef=useRef<HTMLDivElement>(null);
   const sheetCloseRef=useRef<HTMLButtonElement>(null);
   const noteTimer=useRef<any>(null);
   useEffect(()=>{ setCurriculum(false); setVideoLoaded(false); setNoteState("idle"); setPartId("");
@@ -105,9 +106,27 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   </div></section>;
   const embed=activePart?buildEmbed(activePart.videoProvider,activePart.videoId,{saveData:s.lowData}):null;
   const doneParts=prog.done.filter(id=>parts.some(p=>p.id===id));
+  // Sam (2026-12-31): tapping a part (or Next part) takes the student
+  // straight to the video player — no scrolling back up themselves.
+  // Anchor is a non-sticky sentinel above the player: on mobile the
+  // player itself is sticky, so its own rect would report the stuck
+  // position, not its place in the page. Offset clears the floating
+  // header by its measured height (76px small phones, ~80px desktop,
+  // more if the header ever wraps to two rows).
+  const scrollToPlayer=()=>{
+    const anchor=playerAnchorRef.current; if(!anchor) return;
+    const header=document.querySelector("header.site");
+    const offset=header?header.getBoundingClientRect().bottom+8
+      :(window.innerWidth<560?76:80);
+    const top=anchor.getBoundingClientRect().top+window.scrollY-offset;
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top:Math.max(0,top),
+      behavior:(reduced?"instant":"smooth") as ScrollBehavior});
+  };
   const selectPart=(id:string)=>{ setPartId(id); setVideoLoaded(false);
     set(x=>({...x,partProgress:{...x.partProgress,[slug]:
-      {done:x.partProgress[slug]?.done||[],current:id}}})); };
+      {done:x.partProgress[slug]?.done||[],current:id}}}));
+    scrollToPlayer(); };
   const togglePartDone=(id:string)=>set(x=>{
     const cur=x.partProgress[slug]||{done:[],current:""};
     const isDone=cur.done.includes(id);
@@ -146,6 +165,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     <h1 className="lesson-title">{lesson.title}</h1>
     {lesson.subtitle && <p className="lead lesson-sub">{lesson.subtitle}</p>}
 
+    <div ref={playerAnchorRef} aria-hidden="true"/>
     <div className="player-sticky">
     {embed ? (showVideo ? <div className="player" style={{padding:0}}>
         {embed.kind==="iframe"
