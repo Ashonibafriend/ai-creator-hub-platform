@@ -16,6 +16,7 @@ import { useStore, recordEvent } from "@/components/store";
 import { BuyButton, SkeletonPage } from "@/components/ui";
 import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed, isHlsUrl, pickHlsVariant } from "@/lib/video";
+import { lessonParts, resumePartId } from "@/lib/parts";
 import { naira } from "@/lib/config";
 import { signupHref, loginHref, lessonPath } from "@/lib/gate";
 import { IconCheck, IconCheckCircle, IconCircle, IconList,
@@ -30,10 +31,11 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const [speed,setSpeed]=useState(1);
   const [noteState,setNoteState]=useState<"idle"|"saving"|"saved">("idle");
   const [curriculum,setCurriculum]=useState(false);
+  const [partId,setPartId]=useState("");
   const pillRef=useRef<HTMLButtonElement>(null);
   const sheetCloseRef=useRef<HTMLButtonElement>(null);
   const noteTimer=useRef<any>(null);
-  useEffect(()=>{ setCurriculum(false); setVideoLoaded(false); setNoteState("idle");
+  useEffect(()=>{ setCurriculum(false); setVideoLoaded(false); setNoteState("idle"); setPartId("");
     },[slug]);
   useEffect(()=>()=>clearTimeout(noteTimer.current),[]);
   useEffect(()=>{
@@ -47,6 +49,11 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const videoRef=useRef<HTMLVideoElement>(null);
   const lastSave=useRef(0);
   const lesson=s.lessons.find(l=>l.slug===slug);
+  const parts=lesson?lessonParts(lesson):[];
+  const prog=s.partProgress[slug]||{done:[],current:""};
+  const activePart=parts.find(p=>p.id===partId)
+    || parts.find(p=>p.id===resumePartId(parts,prog)) || parts[0];
+  const activeIdx=activePart?parts.indexOf(activePart):0;
   const userEmail=s.user?.email;
   useEffect(()=>{ // remember last-opened lesson (resume entry point)
     if(userEmail && lesson) set(x=>({...x,lastLesson:slug,
@@ -57,7 +64,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   useEffect(()=>{ // Save data + direct HLS: play the ~360p variant playlist
     setHlsSrc(null);
     if(!saveData || !videoLoaded || !lesson) return;
-    const e=buildEmbed(lesson.videoProvider,lesson.videoId);
+    const e=activePart?buildEmbed(activePart.videoProvider,activePart.videoId):null;
     if(!e || e.kind!=="video" || !isHlsUrl(e.src)) return;
     let live=true;
     fetch(e.src).then(r=>r.ok?r.text():null).then(t=>{
@@ -65,7 +72,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     }).catch(()=>{ /* CORS/offline: keep master playlist */ });
     return ()=>{ live=false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[slug,saveData,videoLoaded,lesson?.videoId]);
+  },[slug,saveData,videoLoaded,activePart?.videoId,activePart?.videoProvider]);
   if(!ready) return <SkeletonPage label="Loading lesson…"/>;
   if(!lesson) return <section><div className="wrap"><h1>Lesson not found</h1><p><Link href="/course">See all lessons</Link></p></div></section>;
   if(!s.user) return <section><div className="wrap lesson-wrap">
@@ -96,7 +103,25 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       </div>
     </div>
   </div></section>;
-  const embed=buildEmbed(lesson.videoProvider,lesson.videoId,{saveData:s.lowData});
+  const embed=activePart?buildEmbed(activePart.videoProvider,activePart.videoId,{saveData:s.lowData}):null;
+  const doneParts=prog.done.filter(id=>parts.some(p=>p.id===id));
+  const selectPart=(id:string)=>{ setPartId(id); setVideoLoaded(false);
+    set(x=>({...x,partProgress:{...x.partProgress,[slug]:
+      {done:x.partProgress[slug]?.done||[],current:id}}})); };
+  const togglePartDone=(id:string)=>set(x=>{
+    const cur=x.partProgress[slug]||{done:[],current:""};
+    const isDone=cur.done.includes(id);
+    const done=isDone?cur.done.filter(d=>d!==id):[...cur.done,id];
+    const allDone=parts.length>0&&parts.every(p=>done.includes(p.id));
+    let next={...x,partProgress:{...x.partProgress,[slug]:{done,current:id}}};
+    if(allDone&&!x.completed.includes(slug))
+      next=recordEvent({...next,completed:[...x.completed,slug]},"lesson_complete",{lessonSlug:slug});
+    if(!allDone&&isDone) next={...next,completed:x.completed.filter(c=>c!==slug)};
+    return next; });
+  const nextPart=parts[activeIdx+1];
+  const goNextPart=()=>{ if(!nextPart||!activePart) return;
+    if(!prog.done.includes(activePart.id)) togglePartDone(activePart.id);
+    selectPart(nextPart.id); };
   const done=s.completed.includes(slug);
   const paid=s.access.resources || s.user?.role==="admin"; // lecturer always unlocked
   const resources=s.resources.filter(r=>r.lessonSlug===slug);
@@ -124,8 +149,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
     <div className="player-sticky">
     {embed ? (showVideo ? <div className="player" style={{padding:0}}>
         {embed.kind==="iframe"
-          ? <iframe src={embed.src} title={`${lesson.title} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen/>
-          : <video ref={videoRef} src={hlsSrc||embed.src} controls playsInline
+          ? <iframe key={activePart?.id} src={embed.src} title={`${lesson.title} — Part ${activeIdx+1}: ${activePart?.title||""}`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen/>
+          : <video key={activePart?.id} ref={videoRef} src={hlsSrc||embed.src} controls playsInline
               preload={s.lowData?"none":"metadata"}
               onLoadedMetadata={e=>{ const v=e.currentTarget; v.playbackRate=speed;
                 if(saved?.seconds>5 && saved.seconds<v.duration-5) v.currentTime=saved.seconds; }}
@@ -145,8 +170,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
         </div></div>)
     : <div className="player"><div>
         <img src={lesson.image} alt={`Illustration for Lesson ${lesson.n}: ${lesson.title}`} style={{borderRadius:8,maxHeight:260,objectFit:"cover",width:"100%"}}/>
-        <h3>Video coming soon</h3>
-        <p className="muted">Sam is recording this lesson. Your notes and the written lesson below are ready now.</p>
+        <h3>Part {activeIdx+1} coming soon</h3>
+        <p className="muted">{activePart?.title} — Sam is recording this part. Pick another part below, or use your notes and the written lesson.</p>
       </div></div>}
     </div>
 
@@ -154,7 +179,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       <p className="small muted" style={{margin:0}} role="status">
         {embed?.kind==="video" && saved?.seconds>5
           ? `Resumed at ${fmt(saved.seconds)}`
-          : `Lesson ${lesson.n} of 9${done?" · completed":""}`}</p>
+          : `Part ${activeIdx+1} of ${parts.length} · ${doneParts.length} of ${parts.length} parts done`}</p>
       <span className="lesson-status-actions">
         <label className="low-data-toggle">
           <input type="checkbox" checked={s.lowData}
@@ -184,6 +209,45 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           {seconds:x.playback[slug]?.seconds||0,manualNote:e.target.value.trim(),
            updatedAt:new Date().toISOString()}}}))}/>
     </p>}
+
+    <div className="card parts-card">
+      <div className="lesson-card-head">
+        <h2><IconList size={19}/> Lesson parts</h2>
+        <span className="small muted">{doneParts.length} of {parts.length} done</span>
+      </div>
+      <div className="parts-progress" aria-hidden="true"><span
+        style={{width:`${parts.length?Math.round(doneParts.length/parts.length*100):0}%`}}/></div>
+      <ol className="parts-list">
+        {parts.map((part,i)=>{ const isDone=doneParts.includes(part.id);
+          const isActive=activePart?.id===part.id; const hasVideo=!!part.videoId;
+          return <li key={part.id}>
+            <button type="button" className={`part-row${isActive?" active":""}`}
+              aria-current={isActive?"true":undefined}
+              onClick={()=>selectPart(part.id)}>
+              <span className={isDone?"tick":"todo"} aria-hidden="true">
+                {isDone?<IconCheckCircle size={22}/>:<IconCircle size={22}/>}</span>
+              <span className="part-row-main">
+                <span className="part-row-title">Part {i+1} — {part.title}</span>
+                <span className="small muted">{isActive?"Now playing"
+                  :hasVideo?"Tap to play":"Coming soon"}
+                  {part.duration?` · ${part.duration}`:""}</span>
+              </span>
+              <IconPlay size={18}/>
+            </button>
+          </li>; })}
+      </ol>
+      <div className="parts-actions">
+        {activePart && <button type="button" className="btn ghost small"
+          aria-pressed={doneParts.includes(activePart.id)}
+          onClick={()=>togglePartDone(activePart.id)}>
+          {doneParts.includes(activePart.id)
+            ?<><IconCheck size={15}/> Part done</>:"Mark part done"}</button>}
+        {nextPart
+          ? <button type="button" className="btn small" onClick={goNextPart}>
+              Next part: {nextPart.title} →</button>
+          : <span className="small muted">Last part of this lesson</span>}
+      </div>
+    </div>
 
     <div className="lesson-panels">
     <div className="card lesson-resources-card">

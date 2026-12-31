@@ -7,6 +7,7 @@ import { freshSession } from "@/lib/supabase";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import { lessonCtaHref, signupHref, loginHref } from "@/lib/gate";
 import type { Lesson } from "@/lib/seed";
+import { lessonParts } from "@/lib/parts";
 import { Avatar, ThemeQuickToggle } from "./personalisation";
 import { IconAward, IconBook, IconCalendar, IconCard, IconChart, IconCheck,
   IconDashboard, IconFolder, IconGradCap, IconHome, IconList, IconMenu, IconNote,
@@ -240,9 +241,11 @@ export function LessonCard({ lesson }: { lesson: Lesson }) {
   const doneCount = s.lessons.filter(l => s.completed.includes(l.slug)).length;
   const isNext = !!s.user && !done &&
     s.lessons.find(l => !s.completed.includes(l.slug))?.slug === lesson.slug;
-  const steps = lesson.stepCount ?? lesson.steps.length;
+  const parts = lessonParts(lesson);
+  const doneParts = (s.partProgress[lesson.slug]?.done || [])
+    .filter(id => parts.some(p => p.id === id)).length;
   const status = done ? "Completed"
-    : started ? "In progress"
+    : started || doneParts > 0 ? "In progress"
     : isNext && doneCount > 0 ? "Up next"
     : s.user ? "Not started" : "Free lesson";
   const cta = !s.user ? "Create free account to watch"
@@ -266,8 +269,9 @@ export function LessonCard({ lesson }: { lesson: Lesson }) {
         {lesson.subtitle && <span className="lesson-card-sub">{lesson.subtitle}</span>}
         {lesson.intro?.[0] && <span className="lesson-card-desc">{lesson.intro[0]}</span>}
         <span className="lesson-meta">
-          {steps > 0 && <span>{steps} steps</span>}
-          <span>{s.user ? `${doneCount} of ${s.lessons.length} done` : "Free with a free account"}</span>
+          <span>{s.user ? `${doneParts} of ${parts.length} parts done`
+            : `${parts.length} parts`}</span>
+          {!s.user && <span>Free with a free account</span>}
         </span>
         <span className="lesson-card-cta"><IconPlay size={19} /><span className="lesson-card-cta-text">{cta}</span></span>
       </span>

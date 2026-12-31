@@ -1540,3 +1540,19 @@ a.resource-row,a.resource-head-btn{text-decoration:none}
   .lesson-card,.lesson-card-media img{transition:none!important}
   .lesson-card:hover,.lesson-card:hover .lesson-card-media img{transform:none!important}
 }
+
+/* Lesson parts playlist (Sam, 2026-12-31) */
+.parts-card{margin:18px 0}
+.parts-progress{height:8px;border-radius:999px;background:var(--color-surface-warm);overflow:hidden;margin:10px 0 14px}
+.parts-progress span{display:block;height:100%;border-radius:999px;background:var(--color-primary);transition:width 300ms var(--ease)}
+.parts-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.part-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:12px 14px;border-radius:var(--radius-lg);border:1px solid var(--color-border);
+  background:var(--color-surface);color:inherit;cursor:pointer;font:inherit}
+.part-row.active{border-color:var(--color-primary);background:var(--color-surface-warm)}
+.part-row-main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.part-row-title{font-weight:700;line-height:1.35}
+.parts-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.admin-part{border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:14px;margin:12px 0}
+.admin-part-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.parts-progress span{transition:none}}

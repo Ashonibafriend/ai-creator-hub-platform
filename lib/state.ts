@@ -21,6 +21,8 @@ export interface State {
   notes: Record<string, string>;
   playback: Record<string, { seconds: number; manualNote: string; updatedAt: string }>;
   lastLesson: string; lowData: boolean;
+  // Parts playlist progress per lesson slug (done part ids + resume part).
+  partProgress: Record<string, { done: string[]; current: string }>;
   submissions: Submission[];
   certificate: Certificate | null;
   access: Record<ProductId, boolean>;

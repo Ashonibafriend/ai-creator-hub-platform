@@ -28,6 +28,7 @@ export function lessonFromRow(r: any): Lesson {
     audienceClose: b.audienceClose || "", steps: b.steps || [],
     stepCount: typeof r.step_count === "number" ? r.step_count
       : (b.steps || []).length,
+    parts: Array.isArray(b.parts) ? b.parts : undefined,
     image: r.image_url || `/images/lessons/hero-${r.position}.jpg`,
     videoProvider: r.video_provider || "youtube", videoId: r.video_id || "" };
 }
@@ -76,7 +77,7 @@ const safe = async <T,>(p: Promise<T>, fallback: T): Promise<T> => {
 export async function hydrate(rest: Rest, base: State,
   me: Identity | null): Promise<State> {
   const s: State = { ...base, user: null, onboarding: null, started: [], notes: {},
-    playback: {}, lastLesson: "", submissions: [], certificate: null,
+    playback: {}, lastLesson: "", partProgress: {}, submissions: [], certificate: null,
     access: { resources: false, cohort: false, private: false }, completed: [],
     lessons: [], resources: [], resourceCatalog: [], posts: [], comments: [], purchases: [], bookings: [],
     students: [], announcements: [], dismissedAnnouncements: [], coupons: [],
@@ -158,6 +159,9 @@ export async function hydrate(rest: Rest, base: State,
   s.started = profile.started_lessons || [];
   s.lastLesson = profile.last_lesson || "";
   s.lowData = !!profile.low_data;
+  // Parts progress (supabase/lesson-parts.sql); absent until Sam runs it.
+  s.partProgress = (profile.part_progress && typeof profile.part_progress === "object")
+    ? profile.part_progress : {};
 
   const [grants, progress, notes, playback, resources, posts, comments, likes,
     submissions, announcements, dismissals, bookings, payments, certs] =
@@ -287,6 +291,10 @@ export async function syncDiff(rest: Rest, prev: State, next: State): Promise<vo
       accent: next.user.accent || "brown",
     }));
   }
+  // Parts progress in its OWN update: before lesson-parts.sql runs the
+  // column does not exist; that failure must not break other sync.
+  if (me && next.user && JSON.stringify(prev.partProgress) !== JSON.stringify(next.partProgress))
+    job(rest.update("profiles", eq("id", me), { part_progress: next.partProgress }));
   // Progress
   if (me) {
     for (const slug of next.completed) if (!prev.completed.includes(slug) && lessonIds[slug])
@@ -365,10 +373,16 @@ export async function syncDiff(rest: Rest, prev: State, next: State): Promise<vo
   const prevLessons = new Map(prev.lessons.map(l => [l.slug, l]));
   for (const l of next.lessons) {
     const old = prevLessons.get(l.slug);
-    if (old && changed(old, l, ["videoProvider", "videoId", "title", "subtitle"]))
+    if (old && changed(old, l, ["videoProvider", "videoId", "title", "subtitle", "parts"]))
       job(rest.update("lessons", eq("slug", l.slug),
         { video_provider: l.videoProvider, video_id: l.videoId,
-          title: l.title, subtitle: l.subtitle, updated_at: new Date().toISOString() }));
+          title: l.title, subtitle: l.subtitle, updated_at: new Date().toISOString(),
+          body: { intro: l.intro, definitionTitle: l.definitionTitle,
+            definition: l.definition, definitionPoints: l.definitionPoints,
+            definitionClose: l.definitionClose, purposeLead: l.purposeLead,
+            purpose: l.purpose, audienceLead: l.audienceLead,
+            audience: l.audience, audienceClose: l.audienceClose,
+            steps: l.steps, parts: l.parts || [] } }));
   }
   const prevRes = byId(prev.resources), nextRes = byId(next.resources);
   for (const r of next.resources) {

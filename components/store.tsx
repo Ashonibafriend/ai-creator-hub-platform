@@ -27,7 +27,7 @@ import { loadPersonalisation, savePersonalisation, applyPersonalisation,
 
 export const PRODUCTION = supabaseConfigured() && !DEMO_MODE;
 const demoInitialFrom = (seed: typeof import("@/lib/seed")): State => ({
-  user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false,
+  user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false, partProgress:{},
   submissions:seed.SEED_SUBMISSIONS, certificate:null,
   access:{resources:false,cohort:false,private:false}, completed:[],
   lessons:seed.SEED_LESSONS, resources:seed.SEED_RESOURCES,
@@ -45,7 +45,7 @@ const demoInitialFrom = (seed: typeof import("@/lib/seed")): State => ({
 });
 // Production starts EMPTY (no examples); hydrate() fills real data.
 const prodInitial: State = {
-  user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false,
+  user:null, onboarding:null, started:[], notes:{}, playback:{}, lastLesson:"", lowData:false, partProgress:{},
   submissions:[], certificate:null,
   access:{resources:false,cohort:false,private:false}, completed:[],
   lessons:[], resources:[], resourceCatalog:[], posts:[], comments:[],

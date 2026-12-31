@@ -1,7 +1,8 @@
 import lessonsJson from "./lessons-data.json";
 import type { VideoProvider } from "./video";
 import type { Announcement, Coupon, CrmStudent, DemoEvent } from "./owner";
-export interface Lesson { id?:string; n:number; slug:string; title:string; subtitle:string; intro:string[];
+export interface LessonPart { id:string; title:string; videoProvider:VideoProvider; videoId:string; duration?:string }
+export interface Lesson { id?:string; parts?:LessonPart[]; n:number; slug:string; title:string; subtitle:string; intro:string[];
   definitionTitle:string; definition:string[]; definitionPoints:[string,string][]; definitionClose:string;
   purposeLead:string; purpose:[string,string][]; audienceLead:string; audience:string[]; audienceClose:string;
   steps:[string,string][]; stepCount?:number; image:string; videoProvider:VideoProvider; videoId:string; }
