@@ -57,6 +57,7 @@ export function GoogleButton({ label = "Continue with Google", next = "" }: { la
   useEffect(() => {
     if (!PRODUCTION || !clientId || !slotRef.current) return;
     let cancelled = false;
+    let cleanup: (() => void) | undefined;
     const fail = () => { if (!cancelled) setGisReady(false); };
     const timer = setTimeout(fail, 6000); // slow/blocked GIS -> fallback
     (async () => {
@@ -97,26 +98,41 @@ export function GoogleButton({ label = "Continue with Google", next = "" }: { la
             }
           },
         });
-        const dark = document.documentElement.dataset.theme === "dark";
-        slotRef.current.innerHTML = "";
-        window.google.accounts.id.renderButton(slotRef.current, {
-          type: "standard", theme: dark ? "filled_black" : "outline",
-          size: "large", shape: "pill", logo_alignment: "center",
-          text: /sign up/i.test(label) ? "signup_with" : "continue_with",
-          width: Math.min(400, Math.max(240,
-            Math.floor(slotRef.current.clientWidth || 320))),
+        // Re-render whenever the page theme flips or the slot resizes,
+        // so the button background always matches the card (dark pill
+        // on dark, outline on light) at the exact container width.
+        const render = () => {
+          if (cancelled || !slotRef.current) return;
+          const dark = document.documentElement.dataset.theme === "dark";
+          slotRef.current.innerHTML = "";
+          window.google.accounts.id.renderButton(slotRef.current, {
+            type: "standard", theme: dark ? "filled_black" : "outline",
+            size: "large", shape: "pill", logo_alignment: "center",
+            text: /sign up/i.test(label) ? "signup_with" : "continue_with",
+            width: Math.floor(slotRef.current.clientWidth || 320),
+          });
+        };
+        render();
+        const themeObs = new MutationObserver(render);
+        themeObs.observe(document.documentElement,
+          { attributes: true, attributeFilter: ["data-theme"] });
+        let lastW = slotRef.current.clientWidth;
+        const sizeObs = new ResizeObserver(() => {
+          const w = slotRef.current?.clientWidth || 0;
+          if (Math.abs(w - lastW) > 2) { lastW = w; render(); }
         });
+        sizeObs.observe(slotRef.current);
+        cleanup = () => { themeObs.disconnect(); sizeObs.disconnect(); };
         if (!cancelled) { clearTimeout(timer); setGisReady(true); }
       } catch { fail(); }
     })();
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => { cancelled = true; clearTimeout(timer); cleanup?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientId]);
   if (!PRODUCTION) return null; // demo mode: no real OAuth
-  return <div className="google-row">
+  return <div className={`google-row${gisReady ? "" : " gis-pending"}`}>
     {/* GIS slot keeps a fixed height so swapping in never shifts layout. */}
-    <div ref={slotRef} className="gis-slot" hidden={!gisReady}
-      aria-hidden={!gisReady} />
+    <div ref={slotRef} className="gis-slot" aria-hidden={!gisReady} />
     {!gisReady &&
       <button type="button" className="btn ghost google-btn" onClick={goRedirect}
         disabled={busy} aria-busy={busy}>

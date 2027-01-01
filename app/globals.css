@@ -783,9 +783,15 @@ body:has(.curriculum-pill) footer.site{
 .google-btn{width:100%;min-height:52px;font-weight:700}
 /* GIS rendered button: fixed-height full-width slot, centred iframe,
    same footprint as .google-btn so there is no layout shift. */
-.gis-slot{min-height:52px;display:flex;align-items:center;justify-content:center;width:100%}
-.gis-slot[hidden]{display:none}
-.gis-slot>div{margin:0 auto}
+/* GIS iframe paints white around its pill; clip the slot itself to a
+   pill with a theme-matched background so no white rectangle shows. */
+.gis-slot{height:44px;width:min(400px,100%);margin:0 auto;border-radius:999px;
+  overflow:hidden;background:#fff;color-scheme:light}
+:root[data-theme="dark"] .gis-slot{background:#202124;color-scheme:dark}
+.gis-slot>div{margin:0 auto;width:100%}
+.gis-slot iframe{display:block;border:0;margin:0 auto}
+.google-row{position:relative}
+.google-row.gis-pending .google-btn{position:absolute;top:0;left:0;right:0}
 .gis-fallback{text-align:center;margin:8px 0 0}
 .linklike{background:none;border:0;padding:4px;font:inherit;font-size:.88rem;
   font-weight:600;color:var(--color-text-muted);text-decoration:underline;
