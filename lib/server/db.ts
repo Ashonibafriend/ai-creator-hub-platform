@@ -16,6 +16,16 @@ export async function dbInsert(table:string, row:object, onConflict?:string){
   if(!res.ok) throw new Error(`DB insert ${table} failed: ${res.status} ${await res.text()}`);
   return res.json();
 }
+export async function dbUpdate(table:string, query:string, row:object){
+  const res = await fetch(`${url()}/rest/v1/${table}?${query}`, {
+    method:"PATCH",
+    headers:{ apikey:key()!, Authorization:`Bearer ${key()}`,
+      "Content-Type":"application/json", Prefer:"return=representation" },
+    body: JSON.stringify(row),
+  });
+  if(!res.ok) throw new Error(`DB update ${table} failed: ${res.status}`);
+  return res.json();
+}
 export async function dbSelect(table:string, query:string){
   const res = await fetch(`${url()}/rest/v1/${table}?${query}`, {
     headers:{ apikey:key()!, Authorization:`Bearer ${key()}` },

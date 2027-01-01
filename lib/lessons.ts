@@ -4,9 +4,30 @@
 // keep demo mode and every student-facing list consistent with that.
 import type { Lesson } from "./seed";
 
-export const isPublished = (l: Lesson) => l.published !== false;
+// Scheduled lessons store published=false + publishAt (ISO UTC).
+// Live = published flag on, OR schedule time reached (the flip to
+// published=true happens via pg_cron / publish-due API; this keeps
+// every list correct the moment the time passes).
+export const isScheduled = (l: Lesson, now = Date.now()) =>
+  l.published === false && !!l.publishAt && Date.parse(l.publishAt) > now;
+export const isPublished = (l: Lesson, now = Date.now()) =>
+  l.published !== false ||
+  (!!l.publishAt && Date.parse(l.publishAt) <= now);
+// Africa/Lagos is UTC+1 year-round (no DST): picker wall-time <-> ISO.
+export const lagosLocalToISO = (local: string) =>
+  local ? new Date(`${local}:00+01:00`).toISOString() : "";
+export const isoToLagosLocal = (iso?: string) => {
+  if (!iso) return "";
+  const d = new Date(Date.parse(iso) + 3600000);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 16);
+};
+export const formatWAT = (iso?: string) => !iso ? "" :
+  new Intl.DateTimeFormat("en-NG", { timeZone: "Africa/Lagos",
+    weekday: "short", day: "numeric", month: "short", year: "numeric",
+    hour: "numeric", minute: "2-digit", hour12: true })
+    .format(new Date(iso)) + " WAT";
 export const publishedLessons = (lessons: Lesson[]) =>
-  [...lessons].filter(isPublished).sort((a, b) => a.n - b.n);
+  [...lessons].filter(l => isPublished(l)).sort((a, b) => a.n - b.n);
 export const sortedLessons = (lessons: Lesson[]) =>
   [...lessons].sort((a, b) => a.n - b.n);
 
@@ -27,7 +48,7 @@ export const nextPosition = (lessons: Lesson[]) =>
 
 export interface NewLessonInput { title: string; subtitle?: string;
   description?: string; image?: string; position?: number;
-  published?: boolean; id?: string }
+  published?: boolean; publishAt?: string; id?: string }
 export function blankLesson(input: NewLessonInput, lessons: Lesson[]): Lesson {
   const title = input.title.trim();
   const slug = uniqueSlug(title, lessons);
@@ -47,7 +68,8 @@ export function blankLesson(input: NewLessonInput, lessons: Lesson[]): Lesson {
       title: t, videoProvider: "youtube" as const, videoId: "", duration: "" })),
     image: (input.image || "").trim() || "/images/lessons/hero-1.jpg",
     videoProvider: "youtube", videoId: "",
-    published: input.published === true };
+    published: input.published === true && !input.publishAt,
+    publishAt: input.publishAt || undefined };
 }
 // Certificate: earned when every currently-published lesson is done.
 // An already-issued certificate stays earned if Sam publishes another

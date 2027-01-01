@@ -6,26 +6,32 @@ import { VIDEO_PROVIDERS, VideoProvider, buildEmbed } from "@/lib/video";
 import { IconAlert, IconCheck } from "@/components/icons";
 import { lessonParts } from "@/lib/parts";
 import type { LessonPart } from "@/lib/seed";
-import { blankLesson, nextPosition, sortedLessons } from "@/lib/lessons";
+import { blankLesson, nextPosition, sortedLessons, isScheduled, formatWAT, lagosLocalToISO, isoToLagosLocal } from "@/lib/lessons";
 export default function AdminLessons(){
   const {s,set}=useStore();
   const [showForm,setShowForm]=useState(false);
   const [form,setForm]=useState({title:"",subtitle:"",description:"",
-    image:"",position:"",status:"draft"});
+    image:"",position:"",status:"draft",publishAt:""});
   const [msg,setMsg]=useState("");
+  const [sched,setSched]=useState<Record<string,string>>({});
   const createLesson=(e:React.FormEvent)=>{
     e.preventDefault();
     if(!form.title.trim()){ setMsg("Give the lesson a title first."); return; }
+    if(form.status==="scheduled" && !form.publishAt){
+      setMsg("Pick the date and time it should drop (Nigeria time)."); return; }
     const lesson=blankLesson({title:form.title,subtitle:form.subtitle,
       description:form.description,image:form.image,
       position:parseInt(form.position,10)||undefined,
       published:form.status==="published",
+      publishAt:form.status==="scheduled"?lagosLocalToISO(form.publishAt):undefined,
       id:typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():undefined},
       s.lessons);
     set(x=>({...x,lessons:sortedLessons([...x.lessons,lesson])}));
-    setForm({title:"",subtitle:"",description:"",image:"",position:"",status:"draft"});
+    setForm({title:"",subtitle:"",description:"",image:"",position:"",status:"draft",publishAt:""});
     setShowForm(false);
-    setMsg(`Lesson ${lesson.n} “${lesson.title}” created as ${lesson.published?"published":"a draft"}. Add its part videos below${lesson.published?"":", then tap Publish when ready"}.`);
+    setMsg(lesson.publishAt
+      ? `Lesson ${lesson.n} “${lesson.title}” scheduled — it drops automatically on ${formatWAT(lesson.publishAt)}. Add its part videos below.`
+      : `Lesson ${lesson.n} “${lesson.title}” created as ${lesson.published?"published":"a draft"}. Add its part videos below${lesson.published?"":", then tap Publish when ready"}.`);
   };
   const update=(slug:string,patch:object)=>set(x=>({...x,lessons:x.lessons.map(l=>l.slug===slug?{...l,...patch}:l)}));
   // Parts: first edit materialises the derived playlist into stored parts.
@@ -76,28 +82,63 @@ export default function AdminLessons(){
         onChange={e=>setForm({...form,status:e.target.value})}>
         <option value="draft">Draft — only you can see it</option>
         <option value="published">Published — students can see it now</option>
+        <option value="scheduled">Scheduled — drops automatically later</option>
       </select>
+      {form.status==="scheduled" && <>
+        <label htmlFor="new-lesson-publish-at">Drop date &amp; time (Nigeria time)</label>
+        <input id="new-lesson-publish-at" type="datetime-local" required
+          value={form.publishAt}
+          onChange={e=>setForm({...form,publishAt:e.target.value})}/>
+        <p className="small muted">Hidden from students until then — it publishes
+          itself, you don&apos;t need to come back.</p></>}
       <p style={{marginTop:14}}><button type="submit" className="btn">
         Create lesson</button></p>
     </form>}
     {sortedLessons(s.lessons).map(l=>{ const embed=buildEmbed(l.videoProvider,l.videoId); return (
       <div className="card" key={l.slug} style={{marginBottom:18}}>
         <h3>Lesson {l.n}: {l.title}{" "}
-          {l.published===false
+          {isScheduled(l)
+            ? <span className="badge lock">Scheduled — drops {formatWAT(l.publishAt)}</span>
+            : l.published===false
             ? <span className="badge lock">Draft — hidden from students</span>
             : <span className="badge"><IconCheck size={13}/> Published</span>}{" "}
           {l.videoId
           ? (embed ? <span className="badge"><IconCheck size={13}/> Video set</span> : <span className="badge lock"><IconAlert size={13}/> Link not recognised</span>)
           : <span className="badge lock">No video yet</span>}</h3>
         <div className="admin-part-actions" style={{marginBottom:10}}>
-          <button type="button" className="btn ghost small"
-            onClick={()=>update(l.slug,{published:l.published===false})}>
-            {l.published===false?"Publish lesson":"Unpublish (make draft)"}</button>
+          {l.published===false
+            ? <button type="button" className="btn ghost small"
+                onClick={()=>{update(l.slug,{published:true,publishAt:undefined});
+                  setMsg(`Lesson ${l.n} published now.`);}}>
+                {isScheduled(l)?"Publish now (skip schedule)":"Publish lesson"}</button>
+            : <button type="button" className="btn ghost small"
+                onClick={()=>update(l.slug,{published:false,publishAt:undefined})}>
+                Unpublish (make draft)</button>}
+          {isScheduled(l) && <button type="button" className="btn ghost small"
+            onClick={()=>{update(l.slug,{publishAt:undefined});
+              setMsg(`Schedule cancelled — Lesson ${l.n} is a draft again.`);}}>
+            Cancel schedule</button>}
           {l.published===false && <button type="button" className="btn ghost small"
             onClick={()=>{ if(confirm(`Delete draft Lesson ${l.n}: ${l.title}? This cannot be undone.`))
               set(x=>({...x,lessons:x.lessons.filter(y=>y.slug!==l.slug)})); }}>
             Delete draft</button>}
         </div>
+        {l.published===false && <div style={{marginBottom:10}}>
+          <label htmlFor={`sched-${l.slug}`}>
+            {isScheduled(l)?"Reschedule drop (Nigeria time)":"Or schedule it to drop later (Nigeria time)"}</label>
+          <div className="admin-part-actions">
+            <input id={`sched-${l.slug}`} type="datetime-local" style={{flex:"1 1 220px"}}
+              value={sched[l.slug] ?? isoToLagosLocal(l.publishAt)}
+              onChange={e=>setSched({...sched,[l.slug]:e.target.value})}/>
+            <button type="button" className="btn ghost small"
+              onClick={()=>{ const v=sched[l.slug] ?? isoToLagosLocal(l.publishAt);
+                if(!v){ setMsg("Pick a date and time first."); return; }
+                const iso=lagosLocalToISO(v);
+                update(l.slug,{published:false,publishAt:iso});
+                setMsg(`Lesson ${l.n} scheduled — drops ${formatWAT(iso)}.`); }}>
+              {isScheduled(l)?"Reschedule":"Schedule"}</button>
+          </div>
+        </div>}
         <details>
           <summary><strong>Lesson details</strong> — title, subtitle, description, image</summary>
           <label htmlFor={`lt-${l.slug}`}>Title</label>

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { blankLesson, certificateState, publishedLessons, uniqueSlug } from "../lib/lessons.ts";
+import { blankLesson, certificateState, publishedLessons, uniqueSlug, isScheduled, isPublished, lagosLocalToISO, isoToLagosLocal, formatWAT } from "../lib/lessons.ts";
 import { lessonFromRow, syncDiff } from "../lib/prod.ts";
 const base=(slug,n,published=true)=>({slug,n,title:slug,subtitle:"",intro:[],definitionTitle:"",definition:[],definitionPoints:[],definitionClose:"",purposeLead:"",purpose:[],audienceLead:"",audience:[],audienceClose:"",steps:[],image:"",videoProvider:"youtube",videoId:"",published});
 test("new lesson defaults draft, next number, unique slug, parts ready",()=>{
@@ -46,4 +46,24 @@ test("sync inserts new draft, publishes, deletes draft only",async()=>{
  writes.length=0;
  await syncDiff(rest,state([draft,base("a",1)]),state([]));
  assert.deepEqual(writes.map(w=>w[0]),["remove"]); // published never deleted
+});
+
+test("scheduled lesson hidden until due, then live; WAT conversion",()=>{
+ const future=new Date(Date.now()+86400000).toISOString();
+ const past=new Date(Date.now()-60000).toISOString();
+ const sched={...base("sched",10,false),publishAt:future};
+ const due={...base("due",11,false),publishAt:past};
+ assert.equal(isScheduled(sched),true); assert.equal(isPublished(sched),false);
+ assert.equal(isScheduled(due),false); assert.equal(isPublished(due),true);
+ assert.deepEqual(publishedLessons([base("a",1),sched,due]).map(l=>l.slug),["a","due"]);
+ // certificate counts only live lessons
+ assert.equal(certificateState([base("a",1),sched],["a"],false).allDone,true);
+ // Lagos wall time 9am = 08:00 UTC
+ assert.equal(lagosLocalToISO("2027-01-02T09:00"),"2027-01-02T08:00:00.000Z");
+ assert.equal(isoToLagosLocal("2027-01-02T08:00:00.000Z"),"2027-01-02T09:00");
+ assert.match(formatWAT("2027-01-02T08:00:00.000Z"),/9:00.*WAT/);
+ const made=blankLesson({title:"Later",publishAt:future},[base("a",1)]);
+ assert.equal(made.published,false); assert.equal(made.publishAt,future);
+ assert.equal(lessonFromRow({slug:"x",position:10,title:"X",
+   body:{publishAt:future},published:false}).publishAt,future);
 });

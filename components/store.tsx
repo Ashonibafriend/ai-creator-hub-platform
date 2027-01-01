@@ -74,6 +74,9 @@ export function StoreProvider({children}:{children:React.ReactNode}){
 
   const refresh=useCallback(async()=>{
     if(!PRODUCTION) return;
+    // Belt-and-braces auto-drop: flip any due scheduled lessons
+    // server-side before hydrating (pg_cron is the primary timer).
+    await fetch("/api/lessons/publish-due",{method:"POST"}).catch(()=>{});
     const session=sessionFromHash() || await freshSession();
     const next=await hydrate(browserRest(), prodInitial,
       session ? {id:session.user.id,email:session.user.email,

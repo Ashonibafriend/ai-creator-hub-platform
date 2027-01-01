@@ -30,6 +30,7 @@ export function lessonFromRow(r: any): Lesson {
       : (b.steps || []).length,
     parts: Array.isArray(b.parts) ? b.parts : undefined,
     published: r.published !== false,
+    publishAt: typeof b.publishAt === "string" ? b.publishAt : undefined,
     image: r.image_url || `/images/lessons/hero-${r.position}.jpg`,
     videoProvider: r.video_provider || "youtube", videoId: r.video_id || "" };
 }
@@ -380,7 +381,8 @@ export async function syncDiff(rest: Rest, prev: State, next: State): Promise<vo
     definitionPoints: l.definitionPoints, definitionClose: l.definitionClose,
     purposeLead: l.purposeLead, purpose: l.purpose,
     audienceLead: l.audienceLead, audience: l.audience,
-    audienceClose: l.audienceClose, steps: l.steps, parts: l.parts || [] });
+    audienceClose: l.audienceClose, steps: l.steps, parts: l.parts || [],
+    publishAt: l.publishAt || null });
   for (const l of next.lessons) {
     const old = prevLessons.get(l.slug);
     if (!old) job(rest.insert("lessons", { ...(l.id ? { id: l.id } : {}),
@@ -389,7 +391,7 @@ export async function syncDiff(rest: Rest, prev: State, next: State): Promise<vo
       video_id: l.videoId, image_url: l.image,
       published: l.published !== false }));
     else if (changed(old, l, ["videoProvider", "videoId", "title", "subtitle",
-        "parts", "published", "image", "n", "intro"]))
+        "parts", "published", "publishAt", "image", "n", "intro"]))
       job(rest.update("lessons", eq("slug", l.slug),
         { video_provider: l.videoProvider, video_id: l.videoId,
           title: l.title, subtitle: l.subtitle, position: l.n,

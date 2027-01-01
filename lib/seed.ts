@@ -5,7 +5,7 @@ export interface LessonPart { id:string; title:string; videoProvider:VideoProvid
 export interface Lesson { id?:string; parts?:LessonPart[]; n:number; slug:string; title:string; subtitle:string; intro:string[];
   definitionTitle:string; definition:string[]; definitionPoints:[string,string][]; definitionClose:string;
   purposeLead:string; purpose:[string,string][]; audienceLead:string; audience:string[]; audienceClose:string;
-  steps:[string,string][]; stepCount?:number; published?:boolean; image:string; videoProvider:VideoProvider; videoId:string; }
+  steps:[string,string][]; stepCount?:number; published?:boolean; publishAt?:string; image:string; videoProvider:VideoProvider; videoId:string; }
 export const SEED_LESSONS: Lesson[] = (lessonsJson as any[]).map(l=>({...l, videoProvider:"youtube" as VideoProvider, videoId:""}));
 export interface Resource { id:string; lessonSlug:string; kind:"Prompt pack"|"Guide"; title:string; body:string; example?:boolean }
 // Example resource content — Sam replaces these with his real prompts/guides in Admin → Resources.
