@@ -6,6 +6,7 @@
 // with copy + download.
 import { use } from "react"; import Link from "next/link";
 import { useStore } from "@/components/store";
+import { publishedLessons, sortedLessons } from "@/lib/lessons";
 import { BuyButton, CopyButton, NeedLogin, SkeletonPage } from "@/components/ui";
 import { naira } from "@/lib/config";
 import { IconCheck, IconDownload, IconLock } from "@/components/icons";
@@ -21,7 +22,8 @@ export default function LessonResources({params}:{params:Promise<{slug:string}>}
   const {slug}=use(params); const {s,ready}=useStore();
   if(!ready) return <SkeletonPage label="Loading resources…"/>;
   if(!s.user) return <NeedLogin what="see this lesson's resources"/>;
-  const lesson=s.lessons.find(l=>l.slug===slug);
+  const visibleLessons=s.user.role==="admin"?sortedLessons(s.lessons):publishedLessons(s.lessons);
+  const lesson=visibleLessons.find(l=>l.slug===slug);
   if(!lesson) return <section><div className="wrap"><h1>Lesson not found</h1>
     <p><Link href="/resources">See resources for all lessons</Link></p></div></section>;
   const paid=s.access.resources || s.user.role==="admin";
@@ -30,12 +32,13 @@ export default function LessonResources({params}:{params:Promise<{slug:string}>}
   const lockedTitles=catalog.length?catalog:[
     {id:"pp",kind:"Prompt pack",title:`Lesson ${lesson.n} prompt pack`},
     {id:"cl",kind:"Guide",title:`Lesson ${lesson.n} step-by-step checklist`}];
-  const prev=s.lessons.find(l=>l.n===lesson.n-1);
-  const next=s.lessons.find(l=>l.n===lesson.n+1);
+  const lessonIdx=visibleLessons.findIndex(l=>l.slug===slug);
+  const prev=visibleLessons[lessonIdx-1];
+  const next=visibleLessons[lessonIdx+1];
   return <section><div className="wrap">
     <p className="lesson-eyebrow-row">
       <Link href="/resources">← All resources</Link>
-      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of 9</span>
+      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of {publishedLessons(s.lessons).length}</span>
       {paid
         ? <span className="free-pill done"><IconCheck size={13}/> Unlocked</span>
         : <span className="badge lock"><IconLock size={13}/> Paid</span>}

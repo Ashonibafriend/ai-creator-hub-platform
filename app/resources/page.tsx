@@ -3,6 +3,7 @@
 // tapping a card opens that lesson's dedicated resources page.
 import Link from "next/link";
 import { useStore } from "@/components/store";
+import { publishedLessons } from "@/lib/lessons";
 import { LockedBox, NeedLogin, SkeletonPage } from "@/components/ui";
 import { IconCheck, IconChevronRight, IconLock } from "@/components/icons";
 export default function Resources(){
@@ -14,8 +15,8 @@ export default function Resources(){
     <h1>Resources</h1>
     <p className="lead">{paid
       ? <><span className="status-ok"><IconCheck size={18}/> Unlocked.</span> Pick a lesson to open its prompt pack, checklist and guides.</>
-      : "Prompt packs and guides for all 9 lessons. Pick a lesson to see what's inside."}</p>
-    <div className="grid">{s.lessons.map(l=>{
+      : `Prompt packs and guides for all ${publishedLessons(s.lessons).length} lessons. Pick a lesson to see what's inside.`}</p>
+    <div className="grid">{publishedLessons(s.lessons).map(l=>{
       const count=(paid?s.resources:s.resourceCatalog).filter(r=>r.lessonSlug===l.slug).length;
       return <article className="card resource-lesson-card" key={l.slug}>
         <Link className="resource-lesson-link" href={`/resources/${l.slug}`}

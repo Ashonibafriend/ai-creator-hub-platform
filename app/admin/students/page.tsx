@@ -7,6 +7,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { AdminShell } from "@/components/admin";
 import { useStore, PRODUCTION } from "@/components/store";
+import { publishedLessons } from "@/lib/lessons";
 import { PRODUCTS, naira } from "@/lib/config";
 import { SEGMENTS, Segment, accessLabel, csvCell, inSegment } from "@/lib/owner";
 import { IconCheck, IconDownload, IconLock, IconSearch } from "@/components/icons";
@@ -36,7 +37,7 @@ export default function AdminStudents() {
   };
 
   const exportCsv = () => {
-    const head = ["Name", "Email", "Access", "Progress (of 9)", "Goal", "Level",
+    const head = ["Name", "Email", "Access", `Progress (of ${publishedLessons(s.lessons).length})`, "Goal", "Level",
       "Joined", "Last active", "Referral code", "Referred by", "Total paid (NGN)"];
     const lines = [head.map(csvCell).join(",")].concat(rows.map(st => [
       st.name, st.email, accessLabel(st), st.progress, st.goal, st.level,

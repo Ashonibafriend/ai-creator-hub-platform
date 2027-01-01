@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore, recordEvent, PRODUCTION } from "./store";
+import { publishedLessons } from "@/lib/lessons";
 import { freshSession } from "@/lib/supabase";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
 import { lessonCtaHref, signupHref, loginHref } from "@/lib/gate";
@@ -178,7 +179,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
           <span className="avatar big" aria-hidden="true"><IconGradCap size={22} /></span>
           <span className="drawer-account-text">
             <strong>Welcome</strong>
-            <span className="small muted">All 9 lessons free with a free account</span>
+            <span className="small muted">All {publishedLessons(s.lessons).length} lessons free with a free account</span>
           </span>
         </>}
       </div>
@@ -219,7 +220,7 @@ export function Footer() {
             <img src="/logo-icon.png?v=9" alt="" height="52" width="52" style={{height:52,width:52,borderRadius:"50%",display:"block"}} /><span className="footer-brand-name">AI Creator Hub</span>
           </p>
           <p className="footer-tagline">Learn how to create videos with AI, step by step —
-            all 9 lessons free with a free account, with prompt packs, community and coaching when you want to go further.</p>
+            all lessons free with a free account, with prompt packs, community and coaching when you want to go further.</p>
           <p className="footer-contact">
             <span className="footer-contact-label">Questions?</span>
             <a href="mailto:hi.aicreatorhub@gmail.com">hi.aicreatorhub@gmail.com</a>
@@ -242,9 +243,9 @@ export function LessonCard({ lesson }: { lesson: Lesson }) {
   const { s } = useStore();
   const done = s.completed.includes(lesson.slug);
   const started = s.started.includes(lesson.slug);
-  const doneCount = s.lessons.filter(l => s.completed.includes(l.slug)).length;
+  const doneCount = publishedLessons(s.lessons).filter(l => s.completed.includes(l.slug)).length;
   const isNext = !!s.user && !done &&
-    s.lessons.find(l => !s.completed.includes(l.slug))?.slug === lesson.slug;
+    publishedLessons(s.lessons).find(l => !s.completed.includes(l.slug))?.slug === lesson.slug;
   const parts = lessonParts(lesson);
   const doneParts = (s.partProgress[lesson.slug]?.done || [])
     .filter(id => parts.some(p => p.id === id)).length;

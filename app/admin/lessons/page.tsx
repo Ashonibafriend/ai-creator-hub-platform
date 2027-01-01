@@ -1,12 +1,32 @@
 "use client";
+import { useState } from "react";
 import { useStore, PRODUCTION } from "@/components/store";
 import { AdminShell } from "@/components/admin";
 import { VIDEO_PROVIDERS, VideoProvider, buildEmbed } from "@/lib/video";
 import { IconAlert, IconCheck } from "@/components/icons";
 import { lessonParts } from "@/lib/parts";
 import type { LessonPart } from "@/lib/seed";
+import { blankLesson, nextPosition, sortedLessons } from "@/lib/lessons";
 export default function AdminLessons(){
   const {s,set}=useStore();
+  const [showForm,setShowForm]=useState(false);
+  const [form,setForm]=useState({title:"",subtitle:"",description:"",
+    image:"",position:"",status:"draft"});
+  const [msg,setMsg]=useState("");
+  const createLesson=(e:React.FormEvent)=>{
+    e.preventDefault();
+    if(!form.title.trim()){ setMsg("Give the lesson a title first."); return; }
+    const lesson=blankLesson({title:form.title,subtitle:form.subtitle,
+      description:form.description,image:form.image,
+      position:parseInt(form.position,10)||undefined,
+      published:form.status==="published",
+      id:typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():undefined},
+      s.lessons);
+    set(x=>({...x,lessons:sortedLessons([...x.lessons,lesson])}));
+    setForm({title:"",subtitle:"",description:"",image:"",position:"",status:"draft"});
+    setShowForm(false);
+    setMsg(`Lesson ${lesson.n} “${lesson.title}” created as ${lesson.published?"published":"a draft"}. Add its part videos below${lesson.published?"":", then tap Publish when ready"}.`);
+  };
   const update=(slug:string,patch:object)=>set(x=>({...x,lessons:x.lessons.map(l=>l.slug===slug?{...l,...patch}:l)}));
   // Parts: first edit materialises the derived playlist into stored parts.
   const setParts=(slug:string,parts:LessonPart[])=>update(slug,{parts});
@@ -20,11 +40,80 @@ export default function AdminLessons(){
     [parts[idx],parts[j]]=[parts[j],parts[idx]]; setParts(l.slug,parts); };
   return <AdminShell title="Lessons">
     <p className="lead">Add each lesson video from whichever host you prefer. Paste the link or ID — the player adjusts automatically.</p>
-    {s.lessons.map(l=>{ const embed=buildEmbed(l.videoProvider,l.videoId); return (
+    <p><button type="button" className="btn" aria-expanded={showForm}
+      onClick={()=>setShowForm(v=>!v)}>
+      {showForm?"Close form":"+ Create new lesson"}</button></p>
+    {msg && <p className="form-status" role="status">{msg}</p>}
+    {showForm && <form className="card" style={{marginBottom:18}} onSubmit={createLesson}>
+      <h3>Create new lesson</h3>
+      <p className="small muted">It starts as a draft by default — students and visitors
+        cannot see it until you publish it. It gets Theory + Stage 1–6 parts you can rename.</p>
+      <label htmlFor="new-lesson-title">Lesson title *</label>
+      <input id="new-lesson-title" value={form.title} required
+        placeholder="e.g. AI Product Photos"
+        onChange={e=>setForm({...form,title:e.target.value})}/>
+      <label htmlFor="new-lesson-subtitle">Subtitle</label>
+      <input id="new-lesson-subtitle" value={form.subtitle}
+        placeholder="Short line under the title"
+        onChange={e=>setForm({...form,subtitle:e.target.value})}/>
+      <label htmlFor="new-lesson-description">Description</label>
+      <textarea id="new-lesson-description" value={form.description} rows={3}
+        placeholder="What will students learn in this lesson?"
+        onChange={e=>setForm({...form,description:e.target.value})}/>
+      <label htmlFor="new-lesson-image">Image / thumbnail URL (optional)</label>
+      <input id="new-lesson-image" value={form.image} inputMode="url"
+        autoComplete="off" spellCheck={false}
+        placeholder="Leave blank to use a default lesson image"
+        onChange={e=>setForm({...form,image:e.target.value})}/>
+      <label htmlFor="new-lesson-position">Lesson number</label>
+      <input id="new-lesson-position" type="number" min={1} inputMode="numeric"
+        value={form.position} placeholder={String(nextPosition(s.lessons))}
+        onChange={e=>setForm({...form,position:e.target.value})}/>
+      <p className="small muted">Leave blank for the next number ({nextPosition(s.lessons)}).
+        If that number is taken, the next free number is used.</p>
+      <label htmlFor="new-lesson-status">Status</label>
+      <select id="new-lesson-status" value={form.status}
+        onChange={e=>setForm({...form,status:e.target.value})}>
+        <option value="draft">Draft — only you can see it</option>
+        <option value="published">Published — students can see it now</option>
+      </select>
+      <p style={{marginTop:14}}><button type="submit" className="btn">
+        Create lesson</button></p>
+    </form>}
+    {sortedLessons(s.lessons).map(l=>{ const embed=buildEmbed(l.videoProvider,l.videoId); return (
       <div className="card" key={l.slug} style={{marginBottom:18}}>
-        <h3>Lesson {l.n}: {l.title} {l.videoId
+        <h3>Lesson {l.n}: {l.title}{" "}
+          {l.published===false
+            ? <span className="badge lock">Draft — hidden from students</span>
+            : <span className="badge"><IconCheck size={13}/> Published</span>}{" "}
+          {l.videoId
           ? (embed ? <span className="badge"><IconCheck size={13}/> Video set</span> : <span className="badge lock"><IconAlert size={13}/> Link not recognised</span>)
           : <span className="badge lock">No video yet</span>}</h3>
+        <div className="admin-part-actions" style={{marginBottom:10}}>
+          <button type="button" className="btn ghost small"
+            onClick={()=>update(l.slug,{published:l.published===false})}>
+            {l.published===false?"Publish lesson":"Unpublish (make draft)"}</button>
+          {l.published===false && <button type="button" className="btn ghost small"
+            onClick={()=>{ if(confirm(`Delete draft Lesson ${l.n}: ${l.title}? This cannot be undone.`))
+              set(x=>({...x,lessons:x.lessons.filter(y=>y.slug!==l.slug)})); }}>
+            Delete draft</button>}
+        </div>
+        <details>
+          <summary><strong>Lesson details</strong> — title, subtitle, description, image</summary>
+          <label htmlFor={`lt-${l.slug}`}>Title</label>
+          <input id={`lt-${l.slug}`} value={l.title}
+            onChange={e=>update(l.slug,{title:e.target.value})}/>
+          <label htmlFor={`ls-${l.slug}`}>Subtitle</label>
+          <input id={`ls-${l.slug}`} value={l.subtitle}
+            onChange={e=>update(l.slug,{subtitle:e.target.value})}/>
+          <label htmlFor={`ld-${l.slug}`}>Description</label>
+          <textarea id={`ld-${l.slug}`} rows={3} value={l.intro?.[0]||""}
+            onChange={e=>update(l.slug,{intro:e.target.value?[e.target.value,...(l.intro||[]).slice(1)]:[]})}/>
+          <label htmlFor={`li-${l.slug}`}>Image / thumbnail URL</label>
+          <input id={`li-${l.slug}`} value={l.image} inputMode="url"
+            autoComplete="off" spellCheck={false}
+            onChange={e=>update(l.slug,{image:e.target.value})}/>
+        </details>
         <label htmlFor={`prov-${l.slug}`}>Video host</label>
         <select id={`prov-${l.slug}`} value={l.videoProvider}
           onChange={e=>update(l.slug,{videoProvider:e.target.value as VideoProvider})}>

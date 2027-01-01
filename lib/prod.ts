@@ -29,6 +29,7 @@ export function lessonFromRow(r: any): Lesson {
     stepCount: typeof r.step_count === "number" ? r.step_count
       : (b.steps || []).length,
     parts: Array.isArray(b.parts) ? b.parts : undefined,
+    published: r.published !== false,
     image: r.image_url || `/images/lessons/hero-${r.position}.jpg`,
     videoProvider: r.video_provider || "youtube", videoId: r.video_id || "" };
 }
@@ -258,8 +259,9 @@ const changed = (a: any, b: any, keys: string[]) =>
 
 export async function syncDiff(rest: Rest, prev: State, next: State): Promise<void> {
   const me = next.user?.id || prev.user?.id;
-  const lessonIds: Record<string, string> = (next as any)._lessonIds
-    || (prev as any)._lessonIds || {};
+  const lessonIds: Record<string, string> = { ...((prev as any)._lessonIds || {}),
+    ...((next as any)._lessonIds || {}) };
+  for (const l of [...prev.lessons, ...next.lessons]) if (l.id) lessonIds[l.slug] = l.id;
   const jobs: Promise<any>[] = [];
   const job = (p: Promise<any>) => jobs.push(p.catch(e => console.warn("sync", e)));
 
@@ -369,21 +371,36 @@ export async function syncDiff(rest: Rest, prev: State, next: State): Promise<vo
         { feedback: sub.feedback, status: sub.status, featured: sub.featured,
           reviewed_at: sub.status === "reviewed" ? new Date().toISOString() : null }));
   }
-  // Admin: lessons video/host, resources CRUD
+  // Admin: create lessons, edit video/host/details, publish toggle,
+  // delete drafts. lessons.published + RLS keep drafts student-hidden.
   const prevLessons = new Map(prev.lessons.map(l => [l.slug, l]));
+  const nextSlugs = new Set(next.lessons.map(l => l.slug));
+  const lessonBody = (l: Lesson) => ({ intro: l.intro,
+    definitionTitle: l.definitionTitle, definition: l.definition,
+    definitionPoints: l.definitionPoints, definitionClose: l.definitionClose,
+    purposeLead: l.purposeLead, purpose: l.purpose,
+    audienceLead: l.audienceLead, audience: l.audience,
+    audienceClose: l.audienceClose, steps: l.steps, parts: l.parts || [] });
   for (const l of next.lessons) {
     const old = prevLessons.get(l.slug);
-    if (old && changed(old, l, ["videoProvider", "videoId", "title", "subtitle", "parts"]))
+    if (!old) job(rest.insert("lessons", { ...(l.id ? { id: l.id } : {}),
+      slug: l.slug, position: l.n, title: l.title, subtitle: l.subtitle,
+      body: lessonBody(l), video_provider: l.videoProvider,
+      video_id: l.videoId, image_url: l.image,
+      published: l.published !== false }));
+    else if (changed(old, l, ["videoProvider", "videoId", "title", "subtitle",
+        "parts", "published", "image", "n", "intro"]))
       job(rest.update("lessons", eq("slug", l.slug),
         { video_provider: l.videoProvider, video_id: l.videoId,
-          title: l.title, subtitle: l.subtitle, updated_at: new Date().toISOString(),
-          body: { intro: l.intro, definitionTitle: l.definitionTitle,
-            definition: l.definition, definitionPoints: l.definitionPoints,
-            definitionClose: l.definitionClose, purposeLead: l.purposeLead,
-            purpose: l.purpose, audienceLead: l.audienceLead,
-            audience: l.audience, audienceClose: l.audienceClose,
-            steps: l.steps, parts: l.parts || [] } }));
+          title: l.title, subtitle: l.subtitle, position: l.n,
+          image_url: l.image, published: l.published !== false,
+          updated_at: new Date().toISOString(), body: lessonBody(l) }));
   }
+  // Only drafts are deletable from Admin; never delete a published
+  // lesson through a state diff.
+  for (const l of prev.lessons)
+    if (!nextSlugs.has(l.slug) && l.published === false)
+      job(rest.remove("lessons", eq("slug", l.slug)));
   const prevRes = byId(prev.resources), nextRes = byId(next.resources);
   for (const r of next.resources) {
     const old = prevRes.get(r.id);

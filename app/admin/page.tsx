@@ -11,6 +11,7 @@
 // purchases from Paystack-confirmed payments.
 import Link from "next/link";
 import { useStore, PRODUCTION } from "@/components/store";
+import { publishedLessons } from "@/lib/lessons";
 import { AdminShell } from "@/components/admin";
 import { accessLabel } from "@/lib/owner";
 import { PRODUCTS, ProductId, naira } from "@/lib/config";
@@ -32,7 +33,7 @@ function Kpi({num,label,sub}:{num:string;label:string;sub?:string}){
 
 export default function Admin(){
   const {s}=useStore();
-  const totalLessons=s.lessons.length;
+  const totalLessons=publishedLessons(s.lessons).length;
 
   // --- Students (CRM state: labelled examples + demo signups) ---
   const students=s.students;
@@ -68,7 +69,7 @@ export default function Admin(){
   }));
 
   // --- Content & community (from the store) ---
-  const videosAdded=s.lessons.filter(l=>l.videoId).length;
+  const videosAdded=publishedLessons(s.lessons).filter(l=>l.videoId).length;
   const exampleResources=s.resources.filter(r=>r.example).length;
   const realResources=s.resources.length-exampleResources;
   const visiblePosts=s.posts.filter(p=>!p.hidden).length;

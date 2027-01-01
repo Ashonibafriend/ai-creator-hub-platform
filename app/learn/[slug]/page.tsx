@@ -13,6 +13,7 @@
 // embeds cannot report position, so we keep last-opened + manual note.
 import { use, useEffect, useRef, useState } from "react"; import Link from "next/link";
 import { useStore, recordEvent } from "@/components/store";
+import { publishedLessons, sortedLessons } from "@/lib/lessons";
 import { BuyButton, SkeletonPage } from "@/components/ui";
 import { AssignmentPanel } from "@/components/assignments";
 import { buildEmbed, isHlsUrl, pickHlsVariant } from "@/lib/video";
@@ -49,7 +50,8 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   },[curriculum]);
   const videoRef=useRef<HTMLVideoElement>(null);
   const lastSave=useRef(0);
-  const lesson=s.lessons.find(l=>l.slug===slug);
+  const visibleLessons=s.user?.role==="admin"?sortedLessons(s.lessons):publishedLessons(s.lessons);
+  const lesson=visibleLessons.find(l=>l.slug===slug);
   const parts=lesson?lessonParts(lesson):[];
   const prog=s.partProgress[slug]||{done:[],current:""};
   const activePart=parts.find(p=>p.id===partId)
@@ -79,7 +81,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   if(!s.user) return <section><div className="wrap lesson-wrap">
     <p className="lesson-eyebrow-row">
       <Link href="/course">← All lessons</Link>
-      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of 9</span>
+      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of {publishedLessons(s.lessons).length}</span>
       <span className="free-pill"><IconLock size={13}/> Free with a free account</span>
     </p>
     <h1 className="lesson-title">{lesson.title}</h1>
@@ -90,7 +92,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
       <div className="lesson-gate-body">
         <p className="lock-icon" aria-hidden="true"><IconLock size={30}/></p>
         <h2>Create a free account to watch this lesson</h2>
-        <p className="muted">All 9 lessons are free — you just need a free
+        <p className="muted">All {publishedLessons(s.lessons).length} lessons are free — you just need a free
           account so Sam can save your progress and notes. No card needed,
           and you will come straight back to this lesson.</p>
         <p className="cta-row">
@@ -99,7 +101,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
           <Link className="btn ghost" href={loginHref(lessonPath(slug))}>Log in</Link>
         </p>
         <p className="small muted" style={{marginBottom:0}}>
-          <Link href="/course">See all 9 lessons first</Link> — the full
+          <Link href="/course">See all {publishedLessons(s.lessons).length} lessons first</Link> — the full
           curriculum is public, the lessons open after signup.</p>
       </div>
     </div>
@@ -150,8 +152,9 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   const lockedTitles=catalog.length?catalog:[
     {id:"pp",kind:"Prompt pack",title:`Lesson ${lesson.n} prompt pack`},
     {id:"cl",kind:"Guide",title:`Lesson ${lesson.n} step-by-step checklist`}];
-  const prev=s.lessons.find(l=>l.n===lesson.n-1);
-  const next=s.lessons.find(l=>l.n===lesson.n+1);
+  const lessonIdx=visibleLessons.findIndex(l=>l.slug===slug);
+  const prev=visibleLessons[lessonIdx-1];
+  const next=visibleLessons[lessonIdx+1];
   const saved=s.playback[slug];
   const showVideo=embed && (!s.lowData || videoLoaded);
   const toggleDone=()=>set(x=>done?{...x,completed:x.completed.filter(c=>c!==slug)}
@@ -159,7 +162,7 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   return <section><div className="wrap lesson-wrap">
     <p className="lesson-eyebrow-row">
       <Link href="/course">← All lessons</Link>
-      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of 9</span>
+      <span aria-hidden="true">·</span><span>Lesson {lesson.n} of {publishedLessons(s.lessons).length}</span>
       {done && <span className="free-pill done"><IconCheck size={13}/> Completed</span>}
     </p>
     <h1 className="lesson-title">{lesson.title}</h1>
@@ -380,21 +383,21 @@ export default function Learn({params}:{params:Promise<{slug:string}>}){
   <button ref={pillRef} type="button" className="curriculum-pill"
     aria-haspopup="dialog" aria-expanded={curriculum}
     onClick={()=>setCurriculum(true)}>
-    <IconList size={19}/> Curriculum · {lesson.n}/9</button>
+    <IconList size={19}/> Curriculum · {lesson.n}/{publishedLessons(s.lessons).length}</button>
   {curriculum && <div className="drawer-backdrop sheet-backdrop"
       onClick={()=>{setCurriculum(false); pillRef.current?.focus();}}>
     <div className="curriculum-sheet" role="dialog" aria-modal="true"
       aria-label="Course curriculum" onClick={e=>e.stopPropagation()}>
       <div className="drawer-head">
         <span className="drawer-title">Curriculum</span>
-        <span className="small muted">{s.completed.length} of 9 done</span>
+        <span className="small muted">{visibleLessons.filter(l=>s.completed.includes(l.slug)).length} of {visibleLessons.length} done</span>
         <button ref={sheetCloseRef} type="button" className="icon-btn drawer-close"
           aria-label="Close curriculum"
           onClick={()=>{setCurriculum(false); pillRef.current?.focus();}}>
           <IconX size={20}/></button>
       </div>
       <nav aria-label="Lessons">
-        {s.lessons.map(l=>{ const d=s.completed.includes(l.slug); const here=l.slug===slug;
+        {visibleLessons.map(l=>{ const d=s.completed.includes(l.slug); const here=l.slug===slug;
           return <Link key={l.slug} href={`/learn/${l.slug}`}
             className={`drawer-item${here?" current":""}`}
             aria-current={here?"page":undefined} onClick={()=>setCurriculum(false)}>

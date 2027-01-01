@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useStore, PRODUCTION } from "@/components/store";
+import { publishedLessons } from "@/lib/lessons";
 import { NeedLogin } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/supabase";
@@ -19,7 +20,7 @@ export default function Profile(){
     <strong>Account type:</strong> {s.user.role==="admin"?"Admin":"Student"}</p>
     <p><strong>Access:</strong> Free course
       {s.access.resources && " · Resources + Community"}{s.access.cohort && " · Cohort"}{s.access.private && " · Private lessons"}</p>
-    <p><strong>Progress:</strong> {s.completed.length} of 9 lessons completed</p>
+    <p><strong>Progress:</strong> {publishedLessons(s.lessons).filter(l=>s.completed.includes(l.slug)).length} of {publishedLessons(s.lessons).length} lessons completed</p>
     <form onSubmit={e=>{e.preventDefault(); if(name.trim()) set(x=>({...x,user:{...x.user!,name}})); setSaved(true);}}>
       <label htmlFor="name">Change display name</label>
       <input id="name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder={s.user.name}/>

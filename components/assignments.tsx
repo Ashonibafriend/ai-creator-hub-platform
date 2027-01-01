@@ -15,8 +15,9 @@ export function AssignmentPanel({ lesson, hideTeaser = false }: { lesson: Lesson
   const { s, set } = useStore();
   const [url, setUrl] = useState(""); const [note, setNote] = useState("");
   const [error, setError] = useState(""); const [sent, setSent] = useState(false);
-  const a = ASSIGNMENTS[lesson.slug];
-  if (!a) return null;
+  const a = ASSIGNMENTS[lesson.slug] || { title:`Create your ${lesson.title} video`,
+    prompt:"Make one video using this lesson's workflow, then submit the link for Sam's feedback.",
+    checklist:["Follow the lesson workflow","Add captions","Export at 1080p"] };
 
   if (!s.access.resources) return hideTeaser ? null : (
     <div className="locked" role="note" style={{ marginTop: 28 }}>
@@ -24,7 +25,7 @@ export function AssignmentPanel({ lesson, hideTeaser = false }: { lesson: Lesson
       <h3>Lesson assignment — for Resources + Community students</h3>
       <p><strong>{a.title}.</strong> Paid students submit their video for this
         lesson and get feedback from Sam. Free students keep watching all
-        9 lessons free — assignments and feedback are inside the unlock.</p>
+        lessons free — assignments and feedback are inside the unlock.</p>
       <p><Link className="btn" href="/pricing">
         Unlock assignments + feedback — {naira(s.settings.prices.resources)}</Link></p>
     </div>);

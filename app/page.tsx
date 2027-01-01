@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/store";
+import { publishedLessons } from "@/lib/lessons";
 import { LessonCard, Reveal } from "@/components/ui";
 import { signupHref, lessonPath } from "@/lib/gate";
 export default function Home(){
@@ -24,13 +25,13 @@ export default function Home(){
   <div className="hero"><div className="wrap hero-grid">
     <Reveal>
     <p className="eyebrow">AI Creator Hub · Free Course</p>
-    <h1>Learn how to create videos with AI — all 9 types, step by step.</h1>
+    <h1>Learn how to create videos with AI — all {publishedLessons(s.lessons).length} types, step by step.</h1>
     <p className="lead">Talking head videos, UGC, product demos, cinematic adverts, short drama, 3D cartoons and more.
     The full course is free with a free account. You only pay if you want the ready-made prompts, the guides, and the student community.</p>
-    <p className="cta-row"><Link className="btn" href={signupHref(lessonPath(s.lessons[0]?.slug||"talking-head-videos"))}>Create free account — watch all 9 lessons free</Link>
-    <Link className="btn ghost" href="/course">See the 9 lessons</Link></p>
+    <p className="cta-row"><Link className="btn" href={signupHref(lessonPath(s.lessons[0]?.slug||"talking-head-videos"))}>Create free account — watch all {publishedLessons(s.lessons).length} lessons free</Link>
+    <Link className="btn ghost" href="/course">See the {publishedLessons(s.lessons).length} lessons</Link></p>
     <p className="small muted">No camera. No actors. No studio. Just your phone, AI tools, and a clear workflow.</p>
-    <p className="trust-line">9 free lessons with a free account · prompts &amp; guides inside · built by Sam, a working AI video creator</p>
+    <p className="trust-line">{publishedLessons(s.lessons).length} free lessons with a free account · prompts &amp; guides inside · built by Sam, a working AI video creator</p>
     </Reveal>
     <Reveal delay={120}><div className="hero-collage" aria-hidden="true">
       {[1,5,2,6].map(n=><img key={n} src={`/images/lessons/hero-${n}.jpg`} alt="" loading={n===1?"eager":"lazy"}/>)}
@@ -39,13 +40,13 @@ export default function Home(){
   <section><div className="wrap">
     <Reveal><h2>What you will learn</h2>
     <p>Every lesson follows the same simple structure: what it is, why it matters, who it is for, and the exact step-by-step workflow to create it.</p></Reveal>
-    <div className="lesson-list">{s.lessons.map(l=><LessonCard key={l.slug} lesson={l}/>)}</div>
+    <div className="lesson-list">{publishedLessons(s.lessons).map(l=><LessonCard key={l.slug} lesson={l}/>)}</div>
     <p className="section-cta"><Link className="btn" href={signupHref(lessonPath(s.lessons[0]?.slug||"talking-head-videos"))}>Create free account — start Lesson 1</Link></p>
   </div></section>
   <section className="section-warm"><div className="wrap"><Reveal>
     <h2>How it works</h2>
     <div className="grid">
-      <div className="card"><h3>1. Learn free</h3><p>Create a free account and watch all 9 lessons. Nothing is hidden — the teaching itself is free.</p></div>
+      <div className="card"><h3>1. Learn free</h3><p>Create a free account and watch all {publishedLessons(s.lessons).length} lessons. Nothing is hidden — the teaching itself is free.</p></div>
       <div className="card"><h3>2. Get the shortcuts</h3><p>Unlock the prompt packs and guides for every lesson, so you copy, paste, and get results faster instead of guessing.</p>
       <Link href="/pricing">See Resources + Community →</Link></div>
       <div className="card"><h3>3. Learn with people</h3><p>Inside the community, students post their first results, ask questions and help each other. One person&apos;s win encourages everybody.</p>

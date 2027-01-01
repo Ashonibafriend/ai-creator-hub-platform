@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useStore, PRODUCTION } from "@/components/store";
+import { certificateState, publishedLessons } from "@/lib/lessons";
 import { NeedLogin, CopyButton } from "@/components/ui";
 import { IconAward, IconCheck, IconDownload, IconShare } from "@/components/icons";
 
@@ -16,13 +17,11 @@ function makeId(email: string) {
 export default function Certificate() {
   const { s, set, ready } = useStore();
   const [msg, setMsg] = useState("");
-  const total = s.lessons.length;
-  const done = s.lessons.filter(l => s.completed.includes(l.slug)).length;
-  const earned = done >= total && total > 0;
+  const { total, done, allDone, earned } = certificateState(s.lessons, s.completed, !!s.certificate);
   useEffect(() => {
-    if (ready && s.user && earned && !s.certificate)
+    if (ready && s.user && allDone && !s.certificate)
       set(x => ({ ...x, certificate: { id: makeId(s.user!.email), name: s.user!.name, issuedAt: new Date().toISOString() } }));
-  }, [ready, s.user, earned, s.certificate, set]);
+  }, [ready, s.user, allDone, s.certificate, set]);
   if (!s.user) return <NeedLogin what="see your certificate" />;
   if (!earned) return <section><div className="wrap form" style={{ maxWidth: 620 }}>
     <p className="eyebrow"><IconAward size={15} /> Certificate</p>
@@ -37,7 +36,7 @@ export default function Certificate() {
     {!PRODUCTION && <div className="card"><h3>Demo preview shortcut</h3>
       <p className="small muted">For checking this page before launch only:</p>
       <button className="btn ghost small" onClick={() =>
-        set(x => ({ ...x, completed: x.lessons.map(l => l.slug) }))}>
+        set(x => ({ ...x, completed: publishedLessons(x.lessons).map(l => l.slug) }))}>
         Demo: mark all {total} lessons complete</button></div>}
   </div></section>;
 

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext, withNext } from "@/lib/gate";
+import { publishedLessons } from "@/lib/lessons";
 import { useStore } from "@/components/store";
 import { LessonCard, NeedLogin, SkeletonPage } from "@/components/ui";
 import { IconAward, IconCheck, IconCheckCircle, IconCircle, IconHeart, IconLock, IconSend, IconTarget } from "@/components/icons";
@@ -26,11 +27,11 @@ function Inner(){
     [ready,s.user,needsOnboarding,returnTo,router]);
   if(!ready) return <SkeletonPage label="Loading your dashboard…"/>;
   if(!s.user) return <NeedLogin what="see your dashboard"/>;
-  const total=s.lessons.length;
-  const done=s.lessons.filter(l=>s.completed.includes(l.slug)).length;
+  const lessons=publishedLessons(s.lessons); const total=lessons.length;
+  const done=lessons.filter(l=>s.completed.includes(l.slug)).length;
   const pct=total?Math.round(done/total*100):0;
   const remaining=total-done;
-  const next=s.lessons.find(l=>!s.completed.includes(l.slug));
+  const next=lessons.find(l=>!s.completed.includes(l.slug));
   const privateBookings=s.bookings.filter(b=>b.type==="private");
   const recentPosts=[...s.posts].filter(p=>!p.hidden)
     .sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,3);
@@ -64,11 +65,11 @@ function Inner(){
     </div>
 
     {(()=>{ const g=s.onboarding?.done?goalInfo(s.onboarding.goal):undefined;
-      const pathLessons=(g?g.path.map(slug=>s.lessons.find(l=>l.slug===slug)).filter(Boolean):[]) as typeof s.lessons;
+      const pathLessons=(g?g.path.map(slug=>lessons.find(l=>l.slug===slug)).filter(Boolean):[]) as typeof s.lessons;
       const pathNext=pathLessons.find(l=>!s.completed.includes(l.slug));
       const introPosted=s.posts.some(p=>p.author===s.user!.name);
       const wins=[
-        {label:"Watch Lesson 1",done:s.started.includes(s.lessons[0]?.slug)||s.completed.length>0,href:`/learn/${s.lessons[0]?.slug}`},
+        {label:"Watch Lesson 1",done:s.started.includes(lessons[0]?.slug)||s.completed.length>0,href:`/learn/${lessons[0]?.slug}`},
         {label:"Complete your first lesson",done:s.completed.length>0,href:"/course"},
         {label:"Unlock resources + assignments",done:s.access.resources,href:"/pricing"},
         ...(s.access.resources?[{label:"Post your introduction in the community",done:introPosted,href:"/community"}]:[]),
@@ -84,7 +85,7 @@ function Inner(){
               : pathNext?.slug===l.slug?<> <span className="badge">Start here</span></>:null}
             {" "}<Link href={`/learn/${l.slug}`}>Open →</Link></p>)}
         </div>
-        <p className="small muted">All 9 lessons stay open — this is just the order that fits your goal.
+        <p className="small muted">All {total} lessons stay open — this is just the order that fits your goal.
           Change it in <Link href="/profile">your profile</Link>.</p>
       </div>}
       <div className="grid" style={{marginBottom:20}}>
@@ -97,7 +98,7 @@ function Inner(){
           </ul>
         </div>
         <div className="card"><h3><IconAward size={18}/> Your certificate</h3>
-          {done>=total
+          {done>=total || !!s.certificate
             ? <p><span className="status-ok"><IconCheck size={16}/> Earned</span><br/>
                 Download and share your certificate of completion.<br/>
                 <Link className="btn small" href="/certificate" style={{marginTop:8}}>View certificate</Link></p>
@@ -118,9 +119,9 @@ function Inner(){
       </>; })()}
 
     <h2 style={{marginTop:36}}>Your lessons</h2>
-    {s.lessons.some(l=>!l.videoId) && <p className="form-status" role="note"><strong>Lesson videos are landing soon</strong> — the written lessons are complete, so keep learning.</p>}
+    {lessons.some(l=>!l.videoId) && <p className="form-status" role="note"><strong>Lesson videos are landing soon</strong> — the written lessons are complete, so keep learning.</p>}
     <div className="lesson-list">
-      {s.lessons.map(l=><LessonCard key={l.slug} lesson={l}/>)}
+      {lessons.map(l=><LessonCard key={l.slug} lesson={l}/>)}
     </div>
 
     <h2 style={{marginTop:36}}>Go further</h2>
